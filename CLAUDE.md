@@ -42,7 +42,7 @@ Read this first. It holds everything needed to continue the work without startin
 | `nurse` | Names, day schedule (they land on `#day`), alerts board, team messages. |
 | `reception` | Same as nurse, plus logging changes and case counts (`S.canChange`). |
 | `clinics_manager` / `nursing_manager` | Same as reception. They sign in from «دخول الإدارة». |
-| `admin` | Everything (`S.canEdit`): admin tiles, accounts, internal items, placement (التسكين). |
+| `admin` | Everything (`S.canEdit`): admin tiles, accounts, internal items. |
 
 - First page: a landing page (`#land`) with «دخول التمريض», «دخول الاستعلامات», «جدول الزوار», and «دخول الإدارة» in the corner.
 - Admin page: icon tiles (`#admTiles`). Each tile opens one panel (`S.admSec`). People with `canChange` see only `#chPanel`.
@@ -78,14 +78,8 @@ Read this first. It holds everything needed to continue the work without startin
 
 ## Open items (as of 2026-12-24)
 
-1. **Data move:**
-   - The data from the old system was exported to a JSON file and given to the owner.
-   - It is imported from Admin ← «نسخة البيانات» ← «استيراد من ملف».
-   - Make sure the import is done.
-2. **«التسكين» by rooms:**
-   - The owner wants places shown as «حجرة + رقمها», like the queue system (clinic-queue), with the section named «التسكين».
-   - Room numbers are **not in the data**. The places are names such as «عيادة الأسنان».
-   - Ask the owner for each clinic's room number, or for a field to enter them. Also ask what the room tile shows.
+1. **Done:** the old data was imported (46 items) from Admin ← «نسخة البيانات».
+2. **Done:** places are shown as «حجرة … + number» (`ROOM_NEW` map next to `const D`; the sheet keeps the old clinic names and the code translates them), and the «التسكين» page (`#rooms`, `renderRooms`) shows each room as a card per floor with its doctors, times, case counts and status. Staff only, not visitors. Nurse name and ticket number are not part of this system.
 3. **Wednesday 23 Dec, still unanswered:**
    - د أميرة الحسيني vs د نهلة مجدي (sonar 12–3).
    - The two unnamed female doctors in pediatrics.
@@ -100,4 +94,4 @@ Read this first. It holds everything needed to continue the work without startin
 5. Mostafa Shokry: «الكلى» or «الكبد»?
 6. The «انضمت إلينا» image for د هبة العجمي: no reply yet.
 7. The custom domain `schedule.islah.me`: not set up yet. It needs `CNAME` and a DNS record.
-8. When the system moves fully to admin entry, the sheet sync is stopped by disabling the workflow.
+8. The sheet is synced from two places: the GitHub workflow (this repo) and the owner's Claude task, which updates the old Claude artifact link. The owner asked to keep both running. When the system moves fully to admin entry, disable the workflow, and ask the owner before stopping the Claude task.
