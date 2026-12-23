@@ -1503,9 +1503,9 @@ async function newsCanvas(p){
 }
 
 /* backup */
-const BK_COLS = ['changes','added','drafts','slotEdits','alerts','news'];
+const BK_COLS = ['changes','added','drafts','slotEdits','counts','alerts','news'];
 async function backupOut(){
-  const data = {app:'islah-clinic-schedule', v:1, at:new Date().toISOString(), ov:S.ov, spRen:S.spRen, rooms:S.rooms};
+  const data = {app:'islah-clinic-schedule', v:2, at:new Date().toISOString(), ov:S.ov, spRen:S.spRen, rooms:S.rooms, phys:S.phys};
   BK_COLS.forEach(c => data[c] = S[c]);
   const blob = new Blob([JSON.stringify(data, null, 1)], {type:'application/json'}), filename = `islah-schedule-backup-${todayStr()}.json`;
   const C = window.claude; let dl = null;
@@ -1517,13 +1517,14 @@ async function backupIn(file){
   let d; try{ d = JSON.parse(await file.text()); }catch(e){ toast('الملف ده مش نسخة من الجدول'); return; }
   if(d?.app !== 'islah-clinic-schedule'){ toast('الملف ده مش نسخة من الجدول'); return; }
   const n = BK_COLS.reduce((s, c) => s + (Array.isArray(d[c]) ? d[c].length : 0), 0);
-  if(!confirm(`هتضيف ${n} عنصر من النسخة (تعديلات وتنبيهات وأخبار) وتحدّث الأدوار وأسماء التخصصات. تكمّل؟`)) return;
+  if(!confirm(`هتضيف ${n} عنصر من النسخة (تعديلات وعدد حالات وتنبيهات وأخبار) وتحدّث الأدوار وأسماء التخصصات والعلاج الطبيعي. تكمّل؟`)) return;
   $('#bkNote').textContent = 'بنستورد…';
   try{
     for(const c of BK_COLS) for(const x of (Array.isArray(d[c]) ? d[c] : [])){ if(!x || !x.id) continue; const {id, ...body} = x; await put(c, String(id), body); }
     if(d.ov) await saveOv({...S.ov, ...d.ov});
     if(d.spRen) await saveSpRen({...S.spRen, ...d.spRen});
     if(d.rooms) await saveRooms({...S.rooms, ...d.rooms});
+    if(d.phys && Object.keys(d.phys).length) await savePhys({...S.phys, ...d.phys});
     $('#bkNote').textContent = `اتستورد ${n} عنصر`; toast('الاستيراد خلص');
   }catch(err){ $('#bkNote').textContent = 'الاستيراد وقف في النص، جرّب تاني'; fail(err); }
 }
