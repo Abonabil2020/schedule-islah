@@ -813,6 +813,16 @@ window.ISLAH_FIREBASE = {
 <script>
 {
 const D = JSON.parse(document.getElementById('data').textContent);
+/* places are shown by room name + number (like the queue system); the sheet keeps the old clinic names */
+const ROOM_NEW = {'عيادة الجراحة':'حجرة الجراحة 301', 'عيادة الجلدية':'حجرة الجلدية 303', 'عيادة الأطفال':'حجرة الأطفال 307', 'عيادة العظام':'حجرة العظام 308',
+  'عيادة الأنف والأذن':'حجرة الأنف والأذن 309', 'عيادة الأسنان':'حجرة الأسنان 311', 'عيادة الرمد':'حجرة الرمد 312', 'عيادة الباطنة':'حجرة النسا 310',
+  'عيادة الدور الأرضي':'حجرة التغذية العلاجية 104', 'عيادة الأشعة والعلاج الطبيعي':'حجرة السونار 105', 'عيادة القلب والإيكو':'حجرة القلب 109', 'العيادة العامة':'حجرة العيادة العامة 320'};
+const nr = r => ROOM_NEW[r] || r;
+const roomNo = r => +((/(\d+)\s*$/.exec(r || '') || [])[1] || 9999);
+const nrMap = m => { const o = {}; Object.keys(m || {}).forEach(k => { o[nr(k)] = m[k]; }); return o; };
+const nrRow = x => { if(!x || typeof x !== 'object') return x; const y = {...x}; if(y.r) y.r = nr(y.r); if(Array.isArray(y.slots)) y.slots = y.slots.map(z => z && z.r ? {...z, r: nr(z.r)} : z); return y; };
+D.slots.forEach(x => { x.r = nr(x.r); }); (D.empty || []).forEach(x => { if(x.r) x.r = nr(x.r); });
+D.rooms = [...new Set(D.rooms.map(nr))].sort((a, b) => roomNo(a) - roomNo(b));
 const DAYN = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const ORDER = [6,0,1,2,3,4,5];
 const KIND = {
@@ -1090,7 +1100,7 @@ function syncForm(){
 /* ---------- storage ---------- */
 const LS = 'islah-schedule-local';
 function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify({changes:S.changes, added:S.added, drafts:S.drafts, ov:S.ov, phys:S.phys, slotEdits:S.slotEdits, counts:S.counts, spRen:S.spRen, rooms:S.rooms, alerts:S.alerts, msgs:S.msgs, acks:S.acks, news:S.news})); }catch(e){} }
-function loadLocal(){ try{ const v = JSON.parse(localStorage.getItem(LS) || 'null'); if(v){ Object.assign(S, v); } }catch(e){} }
+function loadLocal(){ try{ const v = JSON.parse(localStorage.getItem(LS) || 'null'); if(v){ Object.assign(S, v); S.rooms = nrMap(S.rooms); ['slotEdits','added','drafts'].forEach(k => { if(Array.isArray(S[k])) S[k] = S[k].map(nrRow); }); } }catch(e){} }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 async function put(col, id, body){
   if(S.local){ const arr = S[col]; const i = arr.findIndex(x => x.id === id); if(i >= 0) arr[i] = {id, ...body}; else arr.push({id, ...body}); saveLocal(); render(); return; }
@@ -1452,6 +1462,7 @@ function notify(title, body, strong){
 const loaded = {};
 function onData(key, arr){
   const prev = new Set(S[key].map(x => x.id)), first = !loaded[key];
+  if(['slotEdits','added','drafts'].includes(key)) arr = arr.map(nrRow);
   S[key] = arr; loaded[key] = true;
   if(S.fb) arr.forEach(x => { if(key === 'msgs' && x.nm && !S.names[x.by]) S.names[x.by] = x.nm; if(key === 'acks' && x._nm && !S.names[x.id]) S.names[x.id] = x._nm; });
   if(first) return;
@@ -3036,7 +3047,7 @@ function attach(db){
   const keep = u => { if(typeof u === 'function') S.unsubs.push(u); };
   const rows = snap => snap.docs.map(d => ({id:d.id, ...(d.data() || {})}));
   const sub = (col, key, quiet) => keep(db.collection(col).onSnapshot(snap => { onData(key, rows(snap)); done(snap); render(); }, quiet ? () => {} : onErr));
-  const meta = (name, key) => keep(db.doc('meta/' + name).onSnapshot(snap => { S[key] = snap.exists ? ((snap.data() || {}).map || {}) : {}; render(); }, onErr));
+  const meta = (name, key) => keep(db.doc('meta/' + name).onSnapshot(snap => { S[key] = snap.exists ? ((snap.data() || {}).map || {}) : {}; if(key === 'rooms') S.rooms = nrMap(S.rooms); render(); }, onErr));
   sub('changes','changes'); sub('added','added'); sub('slotEdits','slotEdits'); sub('counts','counts', true);
   meta('rooms','rooms'); meta('specs','spRen'); meta('overrides','ov'); meta('physio','phys');
   sub('alerts','alerts', true); sub('acks','acks', true); sub('news','news', true);
