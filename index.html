@@ -20,6 +20,13 @@
 .land{position:fixed;inset:0;z-index:60;background:radial-gradient(1200px 600px at 50% -10%,#f8edf1,#f4f5f7 60%);overflow:auto;display:flex;flex-direction:column}
 .land[hidden]{display:none!important}
 #ov{z-index:70}
+.adm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:6px 0 18px}
+.adm-tile{font:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 16px;background:#fff;border:1px solid var(--line);border-radius:18px;cursor:pointer;text-align:right;color:var(--ink);box-shadow:0 4px 14px #0f172a0a}
+.adm-tile:hover{border-color:var(--brand);transform:translateY(-1px)}
+.adm-tile svg{width:30px;height:30px;color:var(--brand);margin-bottom:4px}
+.adm-tile b{font-size:16px}.adm-tile small{color:var(--mute);font-size:12.5px}
+.adm-back{margin:0 0 14px}
+@media(max-width:640px){.adm-tiles{grid-template-columns:1fr 1fr;gap:10px}.adm-tile{padding:14px 12px}}
 @media(max-width:640px){
  .top{padding:10px 14px}
  .top-row{gap:8px;flex-wrap:nowrap}
@@ -684,7 +691,7 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
 
   <section class="view" id="v-manage">
     <div class="bar"><h2>الإدارة</h2><span class="note" id="admNote"></span></div>
-    <div class="admin-jump"><a href="#manage" data-jump="edPanel">تعديل الجدول</a><a href="#manage" data-jump="flPanel">الأدوار</a><a href="#manage" data-jump="infoPanel">التخصص الدقيق والخدمات</a><a href="#manage" data-jump="phPanel">العلاج الطبيعي</a><a href="#manage" data-jump="chForm">تسجيل تعديل</a><a href="#manage" data-jump="drForm">دكتور جديد</a><a href="#manage" data-jump="rvList">تحتاج مراجعة</a><a href="#manage" data-jump="emList">المواعيد الفاضية</a><a href="#manage" data-jump="bkPanel">نسخة من البيانات</a></div>
+    <div class="admin-jump" hidden></div><div class="adm-tiles" id="admTiles"><button type="button" class="adm-tile" data-sec="edPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg><b>تعديل الجدول</b><small>مواعيد الدكاترة</small></button><button type="button" class="adm-tile" data-sec="chPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><b>تسجيل تعديل</b><small>اعتذار، إجازة، تأخير</small></button><button type="button" class="adm-tile" data-sec="accPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg><b>الحسابات</b><small>الموظفين والصلاحيات</small></button><button type="button" class="adm-tile" data-sec="drPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21a7 7 0 0 1 14 0M12 14v4M10 16h4"/></svg><b>دكتور جديد</b><small>إضافة والتسكين</small></button><button type="button" class="adm-tile" data-sec="flPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg><b>الأدوار</b><small>مين في أنهي أوضة</small></button><button type="button" class="adm-tile" data-sec="infoPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><b>التخصص الدقيق</b><small>وخدمات العيادات</small></button><button type="button" class="adm-tile" data-sec="phPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/></svg><b>العلاج الطبيعي</b><small>مواعيد الجلسات</small></button><button type="button" class="adm-tile" data-sec="rvPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><b>تحتاج مراجعة</b><small>بيانات ناقصة</small></button><button type="button" class="adm-tile" data-sec="emPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 15h6"/></svg><b>مواعيد فاضية</b><small>في الجدول القديم</small></button><button type="button" class="adm-tile" data-sec="srcPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><b>الجدول المعلن</b><small>المزامنة مع الشيت</small></button><button type="button" class="adm-tile" data-sec="bkPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><b>نسخة البيانات</b><small>حفظ واسترجاع</small></button></div><button type="button" class="btn ghost sm adm-back" id="admBack" hidden>→ كل الأقسام</button>
     <div class="adm">
       <div class="panel" id="edPanel">
         <div class="ed-head"><h3>تعديل الجدول</h3><div class="seg" id="edMode" role="group" aria-label="نوع التعديل"><button type="button" data-m="week" aria-pressed="true">الأسبوعي</button><button type="button" data-m="day" aria-pressed="false">يوم معيّن</button></div></div>
@@ -734,7 +741,7 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
           <button class="btn" type="submit">حفظ التعديل</button>
         </form>
       </div>
-      <div class="panel">
+      <div class="panel" id="drPanel">
         <h3>إضافة دكتور جديد</h3>
         <p class="note">اكتب بيانات الدكتور وعلّم على أيامه ومواعيده. «إضافة للجدول» تنزّله على طول ويطلع إعلان انضمام جاهز للنشر. «حفظ في التسكين» تخليه مسودة خاصة بيك لحد ما تتفقوا.</p>
         <form class="f" id="drForm">
@@ -751,7 +758,7 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
         <h3 class="sec" style="font-size:17px;margin-top:22px">التسكين</h3>
         <div id="drList"></div>
       </div>
-      <div class="panel">
+      <div class="panel" id="rvPanel">
         <h3>تحتاج مراجعة</h3>
         <p class="note">بيانات اتنقلت من الجدول القديم ومحتاجة تأكيد. صحّح واضغط «تم». راجعها قبل نشر النسخة العامة.</p>
         <div class="ctrls" style="margin-bottom:6px"><input type="text" id="anyDoc" list="docList" placeholder="أو اختار أي دكتور تعدّله"><button class="btn ghost sm" type="button" id="anyGo">تعديل</button></div>
@@ -773,7 +780,7 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
         <p class="note">نزّل كل التعديلات والتنبيهات والأخبار في ملف، علشان تحتفظ بنسخة أو تنقلها للنسخة اللي على Firebase. الاستيراد بيضيف اللي في الملف فوق الموجود.</p>
         <div class="ctrls"><button type="button" class="btn ghost" id="bkOut">تنزيل نسخة</button><label class="btn ghost" style="cursor:pointer">استيراد من ملف<input type="file" id="bkIn" accept="application/json,.json" hidden></label><span class="note" id="bkNote"></span></div>
       </div>
-      <details class="panel"><summary class="disp" style="cursor:pointer;font-size:18px">مواعيد فاضية في الجدول القديم (<span id="emCount"></span>)</summary><div class="list" id="emList" style="margin-top:12px"></div></details>
+      <details class="panel" id="emPanel" open><summary class="disp" style="cursor:pointer;font-size:18px">مواعيد فاضية في الجدول القديم (<span id="emCount"></span>)</summary><div class="list" id="emList" style="margin-top:12px"></div></details>
     </div>
   </section>
 </main>
@@ -1566,7 +1573,8 @@ function render(){
   $('#mIn').setAttribute('aria-pressed', String(!pub())); $('#mPub').setAttribute('aria-pressed', String(pub()));
   $('#pubNote').hidden = !pub();
   $('#tabAdmin').hidden = !(S.canEdit || S.canChange) || pub(); $('#changeAction').hidden = !(S.canEdit || S.canChange) || pub();
-  document.querySelectorAll('#v-manage .panel').forEach(p => { if(p.id !== 'accPanel') p.hidden = !S.canEdit && p.id !== 'chPanel'; }); $('#v-manage .admin-jump').hidden = !S.canEdit;
+  if(S.canEdit){ $('#admTiles').hidden = !!S.admSec; $('#admBack').hidden = !S.admSec; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== S.admSec || (p.id === 'accPanel' && !S.fb)); document.querySelectorAll('#v-manage .adm-tile').forEach(t => t.hidden = t.dataset.sec === 'accPanel' && !S.fb); }
+  else { $('#admTiles').hidden = true; $('#admBack').hidden = true; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== 'chPanel'); }
   $('#tabBoard').hidden = pub(); $('#tabToday').hidden = pub(); $('#tabGuide').hidden = pub(); document.querySelectorAll('.tabs .tgrp').forEach(g => g.hidden = pub()); if(S.view === 'guide'){ if(pub()){ S.view = 'day'; return render(); } renderGuide(); } if(S.view === 'today' && pub()){ S.view = 'day'; return render(); } $('#tabReply').hidden = pub(); $('#tabTeam').hidden = pub(); $('#tabPost').hidden = !S.canEdit || pub();
   $('#crumb').textContent = TITLES[S.view]; $('#pageTitle').textContent = TITLES[S.view];
   fillSpecSelect($('#wkSpec'), S.wkSpec); fillSpecSelect($('#daySpec'), S.daySpec);
@@ -2908,6 +2916,8 @@ $('#pfList').onclick = async e => {
 $('#bkOut').onclick = backupOut;
 $('#bkIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) backupIn(f); };
 $('#authBtn').onclick = async () => { if(S.me && S.fb){ if(confirm('تخرج من حسابك؟')){ await firebase.auth().signOut(); location.hash = 'start'; } } else if(S.fb){ location.hash = 'start'; showLand(); } else loginDialog(); };
+$('#admTiles').onclick = e => { const t = e.target.closest('[data-sec]'); if(!t) return; S.admSec = t.dataset.sec; render(); window.scrollTo(0, 0); };
+$('#admBack').onclick = () => { S.admSec = ''; render(); window.scrollTo(0, 0); };
 $('.admin-jump').onclick = e => { const a = e.target.closest('[data-jump]'); if(a){ e.preventDefault(); const target = document.getElementById(a.dataset.jump); if(target){ if(target.closest('details')) target.closest('details').open = true; target.scrollIntoView({block:'start', behavior:'smooth'}); } } };
 const dayShareList = () => daySlots(S.date).filter(s => (!S.daySpec || s.sp === S.daySpec) && !(pub() && s.sp === NOSP));
 $('#dayShare').onclick = () => openShare('day', dayShareList());
@@ -3079,7 +3089,7 @@ function bootFirebase(cfg){
 }
 function renderAcc(){
   const p = $('#accPanel'); if(!p) return;
-  p.hidden = !S.fb || !S.canEdit; if(p.hidden) return;
+  if(!S.fb || !S.canEdit){ p.hidden = true; return; } p.hidden = S.admSec !== 'accPanel';
   if(!S.accSub){ S.accSub = true; S.rdb.ref('roles').on('value', s => { S.accs = s.val() || {}; renderAcc(); }, () => {}); }
   const a = Object.entries(S.accs || {}).sort((x, y) => (x[1].name || '').localeCompare(y[1].name || '', 'ar'));
   $('#accList').innerHTML = a.length ? a.map(([id, v]) => `<div class="row"><div class="t" dir="ltr">${esc(v.user || '')}</div><div><h3>${esc(v.name || '')}</h3></div><div><select aria-label="الدور" data-acc="${esc(id)}">${Object.entries(ROLES).map(([k, t]) => `<option value="${k}"${v.role === k ? ' selected' : ''}>${t}</option>`).join('')}<option value=""${v.role ? '' : ' selected'}>موقوف</option></select></div></div>`).join('') : '<div class="empty">مفيش حسابات لسه</div>';
