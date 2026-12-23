@@ -20,6 +20,25 @@
 .land{position:fixed;inset:0;z-index:60;background:radial-gradient(1200px 600px at 50% -10%,#f8edf1,#f4f5f7 60%);overflow:auto;display:flex;flex-direction:column}
 .land[hidden]{display:none!important}
 #ov{z-index:70}
+.rm-floor{margin:0 0 26px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px}
+.rm-flh{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 4px 12px;margin-bottom:14px}
+.rm-flh h3{margin:0;font-size:22px;color:var(--brand2)}.rm-flh span{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:2px 9px}
+.rm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.rm-card{border:1.5px solid #e7c6cf;border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.rm-card header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:linear-gradient(160deg,#b02e48,#8e1f36);color:#fff}
+.rm-card header b{display:block;font-size:17px}.rm-card header small{display:block;font-size:12px;opacity:.85;margin-top:2px}
+.rm-no{flex:0 0 auto;font-weight:800;font-size:15px;background:#ffffff26;border:1px solid #ffffff55;border-radius:9px;padding:4px 10px}
+.rm-card.is-live{box-shadow:0 0 0 3px #16a34a33;border-color:#16a34a}
+.rm-card.empty{opacity:.6}.rm-card.empty header{background:#9ca3af}
+.rm-body{padding:10px 12px;display:grid;gap:8px}
+.rm-dr{border-radius:12px;padding:9px 11px;background:#f8fafc;border:1px solid var(--line)}
+.rm-drh{display:flex;align-items:center;justify-content:space-between;gap:8px}.rm-drh strong{font-size:16px}
+.rm-t{font-size:13px;color:#1d4ed8;font-weight:700;margin-top:3px}.rm-m{font-size:12.5px;color:var(--mute);margin-top:2px}
+.rm-st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#e2e8f0;color:#334155;white-space:nowrap}
+.rm-dr.live{background:#f0fdf4;border-color:#86efac}.rm-dr.live .rm-st{background:#16a34a;color:#fff}
+.rm-dr.done{opacity:.6}.rm-dr.off{background:#fef2f2;border-color:#fecaca}.rm-dr.off .rm-st{background:#dc2626;color:#fff}.rm-dr.off strong{text-decoration:line-through}
+.rm-none{margin:6px 0;color:var(--mute);font-size:14px}
+@media(max-width:640px){.rm-floor{padding:12px}.rm-grid{grid-template-columns:1fr}}
 .adm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:6px 0 18px}
 .adm-tile{font:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 16px;background:#fff;border:1px solid var(--line);border-radius:18px;cursor:pointer;text-align:right;color:var(--ink);box-shadow:0 4px 14px #0f172a0a}
 .adm-tile:hover{border-color:var(--brand);transform:translateY(-1px)}
@@ -524,6 +543,7 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
     <b class="tgrp">الجدول</b>
     <a href="#today" data-v="today" id="tabToday"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>النهارده<i class="th">اعتذارات وجدول وتنبيهات اليوم</i></span></a>
     <a href="#day" data-v="day"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 15h2m4 0h2"/></svg><span>جدول اليوم<i class="th">مواعيد يوم معيّن وصورته</i></span></a>
+    <a href="#rooms" data-v="rooms" id="tabRooms"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M2 21h20M16 7h3a1 1 0 0 1 1 1v13"/><path d="M12 12h.01"/></svg><span>التسكين<i class="th">الحجرات والدكاترة فيها</i></span></a>
     <a href="#week" data-v="week"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11M3 14h18"/></svg><span>الجدول الأسبوعي<i class="th">كل الأيام في جدول واحد</i></span></a>
     <a href="#search" data-v="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>بحث<i class="th">دوّر على دكتور أو تخصص</i></span></a>
     <b class="tgrp" id="grpTalk">الناس والفريق</b>
@@ -582,6 +602,10 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
     <div class="gd-cards" id="gdCards"></div>
   </section>
 
+  <section class="view" id="v-rooms">
+    <div class="bar"><div><div class="eyebrow">للتمريض والاستعلامات</div><h2>التسكين</h2><p class="note">كل حجرة برقمها، والدكاترة اللي فيها في اليوم ده بمواعيدهم.</p></div><div class="ctrls"><input type="date" id="rmDate" aria-label="التاريخ"></div></div>
+    <div id="rmList"></div>
+  </section>
   <section class="view" id="v-today">
     <div class="bar"><div><div class="eyebrow">للاستقبال والتمريض وفريق العمل</div><h2>النهارده في المجمع</h2><p class="note">الاعتذارات وجدول اليوم وتفاصيل الأدوار والتنبيهات في صفحة واحدة، وبتتحدّث لوحدها مع أي تعديل.</p></div>
       <div class="ctrls"><button type="button" class="btn" id="tdChImg">صورة تعديلات النهارده</button><button type="button" class="btn ghost" id="tdSheet">صورة الشيت الداخلي</button><button type="button" class="btn ghost" id="tdPoster">صورة الجدول للناس</button></div></div>
@@ -1578,7 +1602,7 @@ function loginDialog(kind){
 }
 
 /* ---------- render & routing ---------- */
-const TITLES = {guide:'دليل السيستم', today:'النهارده', day:'جدول اليوم', week:'الجدول الأسبوعي', search:'بحث', reply:'ردود جاهزة', changes:'التعديلات والإعلانات', board:'لوحة التنبيهات', team:'رسايل الفريق', post:'نشر خبر', manage:'الإدارة'};
+const TITLES = {rooms:'التسكين', guide:'دليل السيستم', today:'النهارده', day:'جدول اليوم', week:'الجدول الأسبوعي', search:'بحث', reply:'ردود جاهزة', changes:'التعديلات والإعلانات', board:'لوحة التنبيهات', team:'رسايل الفريق', post:'نشر خبر', manage:'الإدارة'};
 function render(){
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === S.view ? 'page' : 'false'));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + S.view));
@@ -1587,11 +1611,12 @@ function render(){
   $('#tabAdmin').hidden = !(S.canEdit || S.canChange) || pub(); $('#changeAction').hidden = !(S.canEdit || S.canChange) || pub();
   if(S.canEdit){ $('#admTiles').hidden = !!S.admSec; $('#admBack').hidden = !S.admSec; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== S.admSec || (p.id === 'accPanel' && !S.fb)); document.querySelectorAll('#v-manage .adm-tile').forEach(t => t.hidden = t.dataset.sec === 'accPanel' && !S.fb); }
   else { $('#admTiles').hidden = true; $('#admBack').hidden = true; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== 'chPanel'); }
-  $('#tabBoard').hidden = pub(); $('#tabToday').hidden = pub(); $('#tabGuide').hidden = pub(); document.querySelectorAll('.tabs .tgrp').forEach(g => g.hidden = pub()); if(S.view === 'guide'){ if(pub()){ S.view = 'day'; return render(); } renderGuide(); } if(S.view === 'today' && pub()){ S.view = 'day'; return render(); } $('#tabReply').hidden = pub(); $('#tabTeam').hidden = pub(); $('#tabPost').hidden = !S.canEdit || pub();
+  $('#tabBoard').hidden = pub(); $('#tabRooms').hidden = pub(); $('#tabToday').hidden = pub(); $('#tabGuide').hidden = pub(); document.querySelectorAll('.tabs .tgrp').forEach(g => g.hidden = pub()); if(S.view === 'guide'){ if(pub()){ S.view = 'day'; return render(); } renderGuide(); } if(S.view === 'today' && pub()){ S.view = 'day'; return render(); } $('#tabReply').hidden = pub(); $('#tabTeam').hidden = pub(); $('#tabPost').hidden = !S.canEdit || pub();
   $('#crumb').textContent = TITLES[S.view]; $('#pageTitle').textContent = TITLES[S.view];
   fillSpecSelect($('#wkSpec'), S.wkSpec); fillSpecSelect($('#daySpec'), S.daySpec);
   document.querySelectorAll('#grpSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === S.group)));
   if(S.view === 'today') renderToday();
+  if(S.view === 'rooms') renderRooms();
   if(S.view === 'week') renderWeek();
   if(S.view === 'day') renderDay();
   if(S.view === 'search') renderSearch();
@@ -1768,10 +1793,10 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-doc
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches?.('.time-block[data-doc]')) docCard(e.target.dataset.doc); });
 function route(){
   const h = location.hash.slice(1);
-  S.view = ['guide','today','week','day','search','reply','changes','board','team','post','manage'].includes(h) ? h : (pub() ? 'day' : 'today');
+  S.view = ['rooms','guide','today','week','day','search','reply','changes','board','team','post','manage'].includes(h) ? h : (pub() ? 'day' : 'today');
   if((S.view === 'today' || S.view === 'guide') && pub()) S.view = 'day';
   if((S.view === 'manage' || S.view === 'post') && (!(S.canEdit || (S.canChange && S.view === 'manage')) || pub())) S.view = 'day';
-  if((S.view === 'board' || S.view === 'team' || S.view === 'reply') && pub()) S.view = 'day';
+  if((S.view === 'board' || S.view === 'team' || S.view === 'reply' || S.view === 'rooms') && pub()) S.view = 'day';
   if(S.view === 'team') tmJump = true;
   render();
 }
@@ -2806,6 +2831,26 @@ async function downloadImage(kind, payload){
 /* ---------- events ---------- */
 
 /* ---------- today page (internal) ---------- */
+function renderRooms(){
+  const t = S.rmDate || todayStr(), today = t === todayStr(), now = new Date(), hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  $('#rmDate').value = t;
+  const list = daySlots(t).filter(s => s.sp !== NOSP);
+  const rooms = [...new Set(D.rooms.concat(list.map(s => s.r).filter(Boolean)))];
+  const fl = r => floorOf(r) || NOFL, floors = [...new Set(rooms.map(fl))].sort((a, b) => floorIdx(a) - floorIdx(b));
+  const no = r => (/(\d+)\s*$/.exec(r) || [])[1] || '', base = r => r.replace(/\s*\d+\s*$/, '');
+  $('#rmList').innerHTML = floors.map(f => { const rs = rooms.filter(r => fl(r) === f).sort(roomOrder);
+    return `<section class="rm-floor"><div class="rm-flh"><h3>${esc(f)}</h3><span>${rs.length} ${rs.length > 2 && rs.length < 11 ? 'حجرات' : 'حجرة'}</span></div><div class="rm-grid">${rs.map(r => {
+      const rr = list.filter(s => s.r === r).sort((a, b) => a.s.localeCompare(b.s));
+      const live = today && rr.some(s => s.st?.k !== 'abs' && s.s <= hm && hm < s.e);
+      const sps = [...new Set(rr.map(s => s.sp))].join(' · ');
+      const rows = rr.map(s => { const d = doc(s.d), k = s.st?.k, who = k === 'sub' ? s.st.sub : d.n;
+        const state = k === 'abs' ? s.st.txt : !today ? '' : s.e <= hm ? 'خلصت' : s.s <= hm ? 'شغالة دلوقتي' : 'لسه';
+        const cls = k === 'abs' ? 'off' : !today ? '' : s.e <= hm ? 'done' : s.s <= hm ? 'live' : 'soon';
+        const note = k === 'sub' ? 'بدل ' + d.n : k && k !== 'abs' ? s.st.txt : '';
+        return `<div class="rm-dr ${cls}"><div class="rm-drh"><strong class="dlink" data-doc="${esc(s.d)}">${esc(who)}</strong>${state ? `<span class="rm-st">${esc(state)}</span>` : ''}</div><div class="rm-t">موعد العيادة: من ${esc(fmtT(s.s))} إلى ${esc(fmtT(s.e))}</div><div class="rm-m">${esc(s.sp)}${s.ds ? ' (' + esc(s.ds) + ')' : ''}${k !== 'abs' && s.n ? ' · عدد الحالات المقرر: ' + esc(s.n) : ''}${note ? ' · ' + esc(note) : ''}</div></div>`; }).join('');
+      return `<article class="rm-card${live ? ' is-live' : ''}${rr.length ? '' : ' empty'}"><header><div><b>${esc(base(r))}</b><small>${esc(sps || 'مفيش عيادات في اليوم ده')}</small></div>${no(r) ? `<span class="rm-no">${esc(no(r))}</span>` : ''}</header><div class="rm-body">${rows || '<p class="rm-none">الحجرة فاضية</p>'}</div></article>`;
+    }).join('')}</div></section>`; }).join('');
+}
 function renderToday(){
   const t = todayStr(), now = new Date(), hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
   const list = daySlots(t).filter(s => s.sp !== NOSP);
@@ -2927,6 +2972,7 @@ $('#pfList').onclick = async e => {
 };
 $('#bkOut').onclick = backupOut;
 $('#bkIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) backupIn(f); };
+$('#rmDate').onchange = e => { S.rmDate = e.target.value || todayStr(); render(); };
 $('#authBtn').onclick = async () => { if(S.me && S.fb){ if(confirm('تخرج من حسابك؟')){ await firebase.auth().signOut(); location.hash = 'start'; } } else if(S.fb){ location.hash = 'start'; showLand(); } else loginDialog(); };
 $('#admTiles').onclick = e => { const t = e.target.closest('[data-sec]'); if(!t) return; S.admSec = t.dataset.sec; render(); window.scrollTo(0, 0); };
 $('#admBack').onclick = () => { S.admSec = ''; render(); window.scrollTo(0, 0); };
