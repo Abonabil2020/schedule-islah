@@ -1886,7 +1886,7 @@ function render(){
 }
 /* ---------- quick replies for the page's inbox ---------- */
 const RP = {t:'doc', doc:'', dep:'', sp:'', g:'f', date:'', addr:false};
-const RTYPES = [['general','الجدول العام'],['doc','مواعيد دكتور'],['dep','أطباء عيادة'],['today','جدول يوم'],['week','الأسبوع كامل'],['spec','أطباء تخصص'],['gender','دكتورة / دكتور في تخصص']];
+const RTYPES = [['general','الجدول العام'],['doc','مواعيد دكتور'],['dep','أطباء عيادة'],['today','جدول يوم'],['week','الأسبوع كامل'],['spec','أطباء تخصص'],['gender','طبيب / طبيبة في تخصص']];
 const RICON = {general:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>', doc:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', dep:'<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M10 12h4M12 10v4"/>', today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', week:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M9 10v11M15 10v11"/>', spec:'<path d="M6 3v6a6 6 0 0 0 12 0V3"/><circle cx="18" cy="17" r="3"/><path d="M12 15v1a5 5 0 0 0 5 4"/>', gender:'<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="10" r="2.8"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M14.5 20a4.5 4.5 0 0 1 7-3.6"/>'};
 const RP_DEF = () => ({hi:'أهلًا بحضرتك،', note:`${PINFO.note[0]} ${PINFO.note[1]} ${PINFO.note[2].replace('|', '').replace(/\s+/g, ' ')}.`.replace('بالحضور للمجمع بنصف ساعة', 'بنص ساعة بالحضور للمجمع'), phones:PINFO.phones.join(' أو '), addr:PINFO.addr, sign:'', showNote:true, showPh:true, addrDef:false});
 let rpDraft = null;
@@ -1949,8 +1949,8 @@ function replyText(){
   }
   if(RP.t === 'spec' || RP.t === 'gender'){
     if(!RP.sp) return ''; const docs = rDocsOf(s => s.sp === RP.sp).filter(d => RP.t !== 'gender' || d.g === RP.g);
-    const head = RP.t === 'gender' ? (RP.g === 'f' ? `الدكتورات في تخصص ${RP.sp}:` : `الدكاترة الرجالة في تخصص ${RP.sp}:`) : `أطباء ${RP.sp} ومواعيدهم:`;
-    if(!docs.length) return hi + (RP.t === 'gender' ? `للأسف مفيش ${RP.g === 'f' ? 'دكتورة' : 'دكتور راجل'} في تخصص ${RP.sp} حاليًا.` : `للأسف مفيش أطباء ${RP.sp} حاليًا.`) + (RP.t === 'gender' ? '\n\nالمتاح في التخصص ده:\n' + rBlockFor(rDocsOf(s => s.sp === RP.sp), RP.sp) : '') + rFoot();
+    const head = RP.t === 'gender' ? (RP.g === 'f' ? `الطبيبات في تخصص ${RP.sp}:` : `الأطباء في تخصص ${RP.sp}:`) : `أطباء ${RP.sp} ومواعيدهم:`;
+    if(!docs.length) return hi + (RP.t === 'gender' ? `للأسف مفيش ${RP.g === 'f' ? 'طبيبة' : 'طبيب'} في تخصص ${RP.sp} حاليًا.` : `للأسف مفيش أطباء ${RP.sp} حاليًا.`) + (RP.t === 'gender' ? '\n\nالمتاح في التخصص ده:\n' + rBlockFor(rDocsOf(s => s.sp === RP.sp), RP.sp) : '') + rFoot();
     const ids = new Set(docs.map(d => d.id));
     return hi + head + '\n\n' + rBlockFor(docs, RP.sp) + rExcept(s => ids.has(s.d) && s.sp === RP.sp) + rFoot();
   }
@@ -1983,9 +1983,9 @@ function renderReply(){
   if(RP.t === 'doc') c = `<label>اسم الدكتور<input type="search" id="rpDoc" list="rpNames" value="${esc(RP.doc)}" placeholder="اكتب جزء من الاسم…" autocomplete="off"></label><datalist id="rpNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>`;
   if(RP.t === 'dep') c = `<label>العيادة<select id="rpDep">${opt(deps, RP.dep, 'اختار العيادة')}</select></label>`;
   if(RP.t === 'spec') c = `<label>التخصص<select id="rpSp">${opt(sps, RP.sp, 'اختار التخصص')}</select></label>`;
-  if(RP.t === 'gender') c = `<label>التخصص<select id="rpSp">${opt(sps, RP.sp, 'اختار التخصص')}</select></label><div class="seg" role="group" aria-label="النوع"><button type="button" data-rg="f" aria-pressed="${RP.g === 'f'}">دكتورة</button><button type="button" data-rg="m" aria-pressed="${RP.g === 'm'}">دكتور راجل</button></div>`;
+  if(RP.t === 'gender') c = `<label>التخصص<select id="rpSp">${opt(sps, RP.sp, 'اختار التخصص')}</select></label><div class="seg" role="group" aria-label="النوع"><button type="button" data-rg="f" aria-pressed="${RP.g === 'f'}">طبيبة</button><button type="button" data-rg="m" aria-pressed="${RP.g === 'm'}">طبيب</button></div>`;
   if(RP.t === 'today') c = `<label>اليوم<input type="date" id="rpDate" value="${RP.date || todayStr()}"></label><label>العيادة<select id="rpDep">${opt(deps, RP.dep, 'كل العيادات')}</select></label>`;
-  $('#rpCtl').innerHTML = c + `<label class="rp-chk"><input type="checkbox" id="rpAddr"${RP.addr ? ' checked' : ''}> ضيف العنوان</label>`;
+  $('#rpCtl').innerHTML = c + `<label class="rp-chk"><input type="checkbox" id="rpAddr"${RP.addr ? ' checked' : ''}> ضيف عنوان المجمع في آخر الرد</label>`;
   const t = replyText();
   $('#rpOut').value = t; $('#rpOut').placeholder = RP.t === 'doc' ? 'اكتب اسم الدكتور واختاره من القايمة، والرد هيظهر هنا.' : 'اختار من فوق، والرد هيظهر هنا.';
   $('#rpCopy').disabled = !t; $('#rpImg').hidden = RP.t !== 'today';
@@ -2012,7 +2012,7 @@ function renderRpTpl(){
     + f('hi', 'التحية في الأول', 'أهلًا بحضرتك،')
     + f('note', 'ملحوظة الحجز', 'يتم فتح الحجز…', 1) + c('showNote', 'تظهر في الرد')
     + f('phones', 'التليفونات', '050 … أو 010 …') + c('showPh', 'تظهر في الرد')
-    + f('addr', 'العنوان', 'المنصورة: …') + c('addrDef', '«ضيف العنوان» متعلّم من الأول')
+    + f('addr', 'العنوان', 'المنصورة: …') + c('addrDef', 'العنوان يتحط في كل رد من الأول')
     + f('sign', 'الختام (اختياري)', 'مثلًا: مجمع الإصلاح الطبي.. خيرٌ يبقى ومريضٌ يُشفى', 1)
     + (ro ? '' : `<div class="rx-tact"><button type="button" class="btn" id="rpTplSave"${rpDraft ? '' : ' disabled'}>حفظ الفورمة</button><button type="button" class="btn ghost" id="rpTplReset">رجّع الأصلي</button><span class="note" id="rpTplNote">${rpDraft ? 'فيه تعديل ماتحفظش' : ''}</span></div>`);
 }
