@@ -2411,7 +2411,7 @@ $q('hjClear').onclick = () => { ['hjName','hjNote','hjPhone','hjDate'].forEach(i
 const sh = (d, t) => { const [y, m, dd] = d.split('-').map(Number); return {day: DAYS[new Date(y, m - 1, dd).getDay()], date: arD(`${dd} / ${m} / ${y}`), time: t ? arD(`${(+t.split(':')[0]) % 12 || 12}:${t.split(':')[1]}`) + (+t.split(':')[0] < 12 ? ' صباحًا' : ' مساءً') : ''}; };
 async function hjCanvas(){
   await fontsReady(); const logo = await loadLogo();
-  const W = 1080, H = 1350, P = 64, [cv, ctx] = newCanvas(W, H), BR = '#7a1838', BR2 = '#a3264a';
+  const W = 1080, H = 1320, P = 64, [cv, ctx] = newCanvas(W, H), BR = '#7a1838', BR2 = '#a3264a';
   const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#fbf6f8'); bg.addColorStop(1, '#f1e6ec'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.globalAlpha = .5; ctx.strokeStyle = '#e7d3dc'; ctx.lineWidth = 60; ctx.beginPath(); ctx.arc(W + 60, -40, 300, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(-80, H + 40, 340, 0, 7); ctx.stroke(); ctx.restore();
   // card
@@ -2441,10 +2441,6 @@ async function hjCanvas(){
   if(w0.time){ ctx.textAlign = 'left'; ctx.font = F(800, 58); const tw2 = ctx.measureText(w0.time).width + 60; ctx.fillStyle = BR; rrect(ctx, P + 90, y + bh / 2 - 50, tw2, 100, 50); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(w0.time, P + 120, y + bh / 2 - 34); ctx.textAlign = 'right'; }
   y += bh + 40;
   label('الدكتور', y); y += 46; ctx.fillStyle = '#1d2433'; ctx.font = F(800, 50); ctx.fillText(doc || '—', R0, y, cw);
-  // footer
-  const fy = H - 60 - 120; ctx.save(); rrect(ctx, P, fy, W - 2 * P, 120, [0, 0, 44, 44]); ctx.clip(); const fg = ctx.createLinearGradient(0, 0, W, 0); fg.addColorStop(0, '#3d0b20'); fg.addColorStop(1, BR); ctx.fillStyle = fg; ctx.fillRect(P, fy, W - 2 * P, 120); ctx.restore();
-  ctx.fillStyle = '#fff'; ctx.font = F(800, 36); ctx.fillText(arD(PINFO.phones.join('  •  ')), R0, fy + 22);
-  ctx.fillStyle = '#f2c2d1'; ctx.font = F(400, 27); ctx.fillText(PINFO.addr, R0, fy + 72, cw);
   return cv;
 }
 let hjBlob = null;
