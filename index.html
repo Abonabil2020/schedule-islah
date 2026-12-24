@@ -2045,7 +2045,7 @@ function renderTV(){
   $('#tvDate').textContent = `${DAYN[d0.getDay()]} ${arD(d0.getDate())} ${PMONTH[d0.getMonth()]} ${arD(d0.getFullYear())}`;
   $('#tvPh').textContent = arD(PINFO.phones.join('  •  ')); $('#tvAd').textContent = PINFO.addr;
   const L = daySlots(ds).filter(x => x.sp !== NOSP).sort((a, b) => a.s.localeCompare(b.s));
-  const F = {}; L.forEach(x => { const fl = floorOf(x.r) || NOFL, k = rDep(x.sp); F[fl] = F[fl] || {}; (F[fl][k] = F[fl][k] || []).push(x); });
+  const F = {}; L.forEach(x => { const fl = floorOf(x.r) || NOFL, k = VSP[x.sp] || x.sp; F[fl] = F[fl] || {}; (F[fl][k] = F[fl][k] || []).push(x); });
   let live = 0;
   const row = x => {
     const d = doc(x.d), f = d.g === 'f', k = x.st?.k, a = tvMin(x.s), e = tvMin(x.e), off = k === 'abs';
