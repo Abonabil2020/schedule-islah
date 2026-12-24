@@ -70,6 +70,14 @@ Read this first. It holds everything needed to continue the work without startin
   - Without `kind`: a doctor under negotiation (`R:<id>`).
   - `kind:'slot'`: an internal slot, optionally with `of:<public slot id>`.
 
+## Admin features added after the move
+
+- Admin page top: stats (`#admStats`: specialties, doctors, weekly slots, rooms) and a search over specialties and doctors (`asSearch`). Clicking a doctor opens `docCard`.
+- «التخصصات» tile (`#spPanel`): save a new specialty before any doctor has it (`meta/speclist`, `S.specSaved`), list all with doctor counts, rename (`spRenameDialog`) or remove unused ones. A new specialty typed in «دكتور جديد» is saved there too.
+- «التخصص الدقيق والخدمات» (`#infoPanel`) has a search by clinic or doctor (`infSearch`).
+- «دكتور جديد» (`#drPanel`) is a 3-step form with a live preview (`drPrev`). Doctors under negotiation are now called «دكاترة تحت التفاوض» (the name «التسكين» belongs to the rooms page).
+- Sidebar: one large logo (`img/logo.png`) in a white card at the top; styles in `<style id="side2">`.
+
 ## Testing
 
 - Playwright is available. To test Firebase, serve a copy of the site locally and replace the gstatic requests with a simple `window.firebase` stub (memory, `onAuthStateChanged`, `ref().on/once/set`).
@@ -80,18 +88,9 @@ Read this first. It holds everything needed to continue the work without startin
 
 1. **Done:** the old data was imported (46 items) from Admin ← «نسخة البيانات».
 2. **Done:** places are shown as «حجرة … + number» (`ROOM_NEW` map next to `const D`; the sheet keeps the old clinic names and the code translates them), and the «التسكين» page (`#rooms`, `renderRooms`) shows each room as a card per floor with its doctors, times, case counts and status. Staff only, not visitors. Nurse name and ticket number are not part of this system.
-3. **Wednesday 23 Dec, still unanswered:**
-   - د أميرة الحسيني vs د نهلة مجدي (sonar 12–3).
-   - The two unnamed female doctors in pediatrics.
-   - د أحمد الدداموني S261.
-   - Exercise echo, د يوسف العدوي (today only, or every Wednesday?).
-   - Wednesday physiotherapy hours.
-   - أسماء عوض/معوض (S018).
-   - The surgery row with no time.
-4. **Tuesday 22:**
-   - Is Eman's slot 6–8 or 8–10?
-   - Should «ميعاد متغير» for Ahmed El-Hofy and Ali Hegazy be removed?
-5. Mostafa Shokry: «الكلى» or «الكبد»?
-6. The «انضمت إلينا» image for د هبة العجمي: no reply yet.
+3. **Done (owner answered):** Wednesday sonar 12–3 stays د نهلة مجدي; pediatrics, د الدداموني and surgery stay as the sheet; Wednesday physio = kids sessions 9–5, men sessions 9–8, men exam 10–4, no behavior sessions; «إيكو بالمجهود» for د يوسف العدوي every Wednesday 5–6 pm (separate slot, room 109; his 3–5 cardiology slot is unchanged); name is د أسماء عوض; د إيمان فادي every Tuesday 6–8; «ميعاد متغير» removed for د الحوفي and د حجازي; د مصطفى شكري = الباطنة العامة والكلى. These were applied on the old Claude artifact and given to the owner as an import file for Firebase.
+4. **Not wanted:** the «انضمت إلينا» image for د هبة العجمي, and (for now) a story-size people's schedule.
+5. **Open:** an option to hide single empty slots («مواعيد فاضية») so they stay hidden even if the sheet still has them. The owner was asked how they want it; no answer yet.
+6. **Open:** 14 doctors still carry «مش موجود في سيستم الأدوار». That note came from the old 141-doctor list; the roles system now has 172 doctors in `staffDirectory`, which needs a login. The owner said they handled it.
 7. The custom domain `schedule.islah.me`: not set up yet. It needs `CNAME` and a DNS record.
 8. The sheet is synced from two places: the GitHub workflow (this repo) and the owner's Claude task, which updates the old Claude artifact link. The owner asked to keep both running. When the system moves fully to admin entry, disable the workflow, and ask the owner before stopping the Claude task.
