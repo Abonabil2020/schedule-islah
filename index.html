@@ -619,6 +619,29 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
 .rm-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:-6px}.k-live{background:#16a34a}.k-prep{background:#7c3aed}
 @media(max-width:640px){.rm-grid{grid-template-columns:1fr 1fr!important}.rm-card header small{display:none}}
 </style>
+<style id="sx">
+.sx-hero{position:relative;overflow:hidden;border-radius:24px;padding:26px 26px 24px;margin-bottom:22px;color:#fff;background:radial-gradient(90% 120% at 0% 0%,#b0325a 0%,transparent 55%),linear-gradient(135deg,#6b1734,#3f0d21)}
+.sx-hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:40px solid #ffffff0d;left:-60px;bottom:-120px}
+.sx-eb{display:inline-block;font-size:12.5px;font-weight:800;background:#ffffff1f;border:1px solid #ffffff33;border-radius:999px;padding:3px 12px}
+.sx-hero h2{color:#fff;font-size:34px;margin:10px 0 4px}.sx-hero p{margin:0 0 18px;color:#f6d6e1;font-size:15px}
+.sx-box{position:relative;z-index:1;display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:6px 16px;box-shadow:0 14px 34px #00000040}
+.sx-box svg{width:26px;height:26px;color:#a3264a;flex:none}
+.sx-box input{flex:1;border:0!important;outline:0;box-shadow:none!important;font-size:19px!important;font-weight:700;min-height:54px!important;background:transparent;padding:0!important}
+.sx-clr{font:inherit;font-weight:800;font-size:14px;border:0;background:#f4e6ec;color:#6b1734;border-radius:10px;padding:8px 14px;cursor:pointer}
+.sx-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 12px}.sx-h b{font-size:20px;color:var(--brand2)}.sx-h span{color:var(--mute);font-weight:700}
+.sx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.sx-sp{display:flex;align-items:center;gap:10px;text-align:right;font:inherit;background:#fff;border:1.5px solid #ead3db;border-radius:14px;padding:10px 12px;cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
+.sx-sp i{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:19px;color:#fff;background:linear-gradient(135deg,#a3264a,#6b1734)}
+.sx-sp b{display:block;font-size:15px;line-height:1.3;color:var(--ink)}.sx-sp small{color:var(--mute);font-size:12.5px;font-weight:700}
+.sx-sp:hover{transform:translateY(-2px);border-color:#c98aa0;box-shadow:0 8px 20px #6b173422}
+.sx-sp[aria-pressed=true]{background:linear-gradient(135deg,#6b1734,#a3264a);border-color:#6b1734}.sx-sp[aria-pressed=true] b,.sx-sp[aria-pressed=true] small{color:#fff}.sx-sp[aria-pressed=true] i{background:#fff;color:#6b1734}
+#v-search #results{scroll-margin-top:90px}
+#v-search #results .sec{font-size:22px;color:var(--brand2);border-bottom:2px solid #ead3db;padding-bottom:8px}
+#v-search #results .card{border:1.5px solid #ead3db;border-radius:16px;border-top:5px solid #a3264a}
+#v-search #results .card h3{font-size:19px}
+#v-search .empty{border:2px dashed #e2c3cf;background:#fff;border-radius:18px;font-size:16px;font-weight:700;color:#8a5a6b}
+@media(max-width:640px){.sx-hero{padding:18px 16px;border-radius:18px}.sx-hero h2{font-size:24px}.sx-box input{font-size:17px!important}.sx-grid{grid-template-columns:1fr 1fr;gap:8px}.sx-sp{padding:8px}.sx-sp i{width:32px;height:32px;font-size:15px}.sx-sp b{font-size:13.5px}}
+</style>
 <style id="side2">
 .sidebar{background:radial-gradient(120% 60% at 100% 0%,#8e2246 0%,transparent 60%),linear-gradient(185deg,#5a1230 0%,#3a0a1e 55%,#2a0716 100%)!important;box-shadow:-8px 0 30px #2a071633;padding-top:18px!important}
 .side-hero{padding:4px 4px 18px;margin-bottom:8px;border-bottom:1px solid #ffffff1f}
@@ -771,9 +794,10 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
   </section>
 
   <section class="view" id="v-search">
-    <div class="bar"><div><div class="eyebrow">دليل العيادات</div><h2>دوّر على دكتور أو تخصص</h2><p class="note" id="searchSub">اكتب الاسم أو اختار تخصص، وهتلاقي مواعيده طول الأسبوع.</p></div></div>
-    <input type="search" id="q" placeholder="اكتب اسم دكتور أو تخصص…" style="width:100%;margin-bottom:12px" autocomplete="off">
-    <div class="chips" id="specChips"></div>
+    <div class="sx-hero"><div class="sx-eb">دليل العيادات</div><h2>دوّر على دكتور أو تخصص</h2><p id="searchSub">اكتب الاسم أو اختار تخصص، وهتلاقي مواعيده طول الأسبوع.</p>
+      <div class="sx-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="q" placeholder="اكتب اسم دكتور أو تخصص…" autocomplete="off"><button type="button" id="qClr" class="sx-clr" hidden>مسح</button></div></div>
+    <div class="sx-h"><b>التخصصات</b><span id="sxCount"></span></div>
+    <div class="sx-grid" id="specChips"></div>
     <div id="results" style="margin-top:16px"></div>
   </section>
 
@@ -1162,8 +1186,11 @@ function slotHit(s, q){
 }
 function norm(t){ return String(t||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^د\.?\s*/,'').trim(); }
 function renderSearch(){
-  const counts = {}; allSlots().forEach(s => { counts[s.sp] = (counts[s.sp]||0)+1; });
-  $('#specChips').innerHTML = specs().map(s => `<button type="button" class="chip" data-sp="${esc(s)}" aria-pressed="${norm(S.q)===norm(s)}">${esc(s)} <span class="note">${counts[s]}</span></button>`).join('');
+  const goneS = leftBy(todayStr()), counts = {}; allSlots().forEach(s => { if(goneS.has(s.d)) return; (counts[s.sp] = counts[s.sp] || new Set()).add(s.d); });
+  const sl = specs();
+  $('#sxCount').textContent = sl.length + ' تخصص';
+  $('#qClr').hidden = !S.q;
+  $('#specChips').innerHTML = sl.map(s => { const n = counts[s] ? counts[s].size : 0; return `<button type="button" class="sx-sp" data-sp="${esc(s)}" aria-pressed="${norm(S.q)===norm(s)}"><i>${esc(s.replace(/^(ال)/, '').slice(0, 1))}</i><span><b>${esc(s)}</b><small>${n} ${n >= 3 && n <= 10 ? 'دكاترة' : 'دكتور'}</small></span></button>`; }).join('');
   $('#q').placeholder = pub() ? 'اكتب التخصص…' : 'اكتب اسم دكتور أو تخصص…';
   $('#searchSub').textContent = pub() ? 'اختار التخصص وهتلاقي مواعيده طول الأسبوع.' : 'اكتب الاسم أو اختار تخصص، وهتلاقي مواعيده طول الأسبوع.';
   const q = norm(S.q); const out = [];
@@ -3130,7 +3157,8 @@ $('#dayDate').onchange = e => { if(e.target.value){ S.date = e.target.value; ren
 $('#grpSeg').onclick = e => { const b = e.target.closest('[data-g]'); if(b){ S.group = b.dataset.g; render(); } };
 $('#wkDays').onclick = e => { const b = e.target.closest('[data-w]'); if(b){ S.wkDay = +b.dataset.w; render(); } };
 $('#q').oninput = e => { S.q = e.target.value; renderSearch(); };
-$('#specChips').onclick = e => { const b = e.target.closest('[data-sp]'); if(b){ S.q = b.dataset.sp; $('#q').value = S.q; renderSearch(); } };
+$('#specChips').onclick = e => { const b = e.target.closest('[data-sp]'); if(b){ S.q = b.dataset.sp; $('#q').value = S.q; renderSearch(); $('#results').scrollIntoView({behavior:'smooth', block:'start'}); } };
+$('#qClr').onclick = () => { S.q = ''; $('#q').value = ''; renderSearch(); $('#q').focus(); };
 $('#dayGroup').onchange = e => { dayGroup = e.target.value; renderDay(); };
 $('#dayViewMode').onclick = e => { const b = e.target.closest('[data-layout]'); if(b){ dayLayout = b.dataset.layout; renderDay(); } };
 function moveDay(delta){ const d = parseD(S.date); d.setDate(d.getDate()+delta); S.date = d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); renderDay(); }
