@@ -20,6 +20,15 @@
 .land{position:fixed;inset:0;z-index:60;background:radial-gradient(1200px 600px at 50% -10%,#f8edf1,#f4f5f7 60%);overflow:auto;display:flex;flex-direction:column}
 .land[hidden]{display:none!important}
 #ov{z-index:70}
+.sp-add{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px;padding:14px;border:1.5px solid #ead3db;border-radius:16px;background:#fffafb}
+.sp-add input{flex:1;min-width:200px;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px}
+.sp-add .btn{font-size:16px;padding:12px 22px}
+.sp-h{margin:18px 0 10px;font-size:16px;color:var(--brand2)}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.sp-it{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.sp-it b{display:block;font-size:15px}.sp-it small{color:var(--mute);font-size:12.5px}
+.sp-it.new{border-color:#86c5a4;background:#f3fbf6}.sp-it.new small{color:#1f7a4d;font-weight:700}
+.dr-sub{font-weight:400;color:var(--mute);font-size:12px}
 .dr-hero{display:flex;gap:16px;align-items:center;padding:18px 20px;margin:-4px -4px 18px;border-radius:18px;background:linear-gradient(135deg,#6b1734,#a3264a);color:#fff}
 .dr-hero h3{margin:0;color:#fff;font-size:24px}.dr-hero p{margin:4px 0 0;opacity:.88;font-size:14px}
 .dr-ic{flex:0 0 auto;width:56px;height:56px;border-radius:16px;background:#ffffff26;display:grid;place-items:center}.dr-ic svg{width:30px;height:30px}
@@ -750,7 +759,7 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
 
   <section class="view" id="v-manage">
     <div class="bar"><h2>الإدارة</h2><span class="note" id="admNote"></span></div>
-    <div class="admin-jump" hidden></div><div class="adm-tiles" id="admTiles"><button type="button" class="adm-tile" data-sec="edPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg><b>تعديل الجدول</b><small>مواعيد الدكاترة</small></button><button type="button" class="adm-tile" data-sec="chPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><b>تسجيل تعديل</b><small>اعتذار، إجازة، تأخير</small></button><button type="button" class="adm-tile" data-sec="accPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg><b>الحسابات</b><small>الموظفين والصلاحيات</small></button><button type="button" class="adm-tile" data-sec="drPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21a7 7 0 0 1 14 0M12 14v4M10 16h4"/></svg><b>دكتور جديد</b><small>إضافة وتحت التفاوض</small></button><button type="button" class="adm-tile" data-sec="flPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg><b>الأدوار</b><small>مين في أنهي أوضة</small></button><button type="button" class="adm-tile" data-sec="infoPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><b>التخصص الدقيق</b><small>وخدمات العيادات</small></button><button type="button" class="adm-tile" data-sec="phPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/></svg><b>العلاج الطبيعي</b><small>مواعيد الجلسات</small></button><button type="button" class="adm-tile" data-sec="rvPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><b>تحتاج مراجعة</b><small>بيانات ناقصة</small></button><button type="button" class="adm-tile" data-sec="emPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 15h6"/></svg><b>مواعيد فاضية</b><small>في الجدول القديم</small></button><button type="button" class="adm-tile" data-sec="srcPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><b>الجدول المعلن</b><small>المزامنة مع الشيت</small></button><button type="button" class="adm-tile" data-sec="bkPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><b>نسخة البيانات</b><small>حفظ واسترجاع</small></button></div><button type="button" class="btn ghost sm adm-back" id="admBack" hidden>→ كل الأقسام</button>
+    <div class="admin-jump" hidden></div><div class="adm-tiles" id="admTiles"><button type="button" class="adm-tile" data-sec="edPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg><b>تعديل الجدول</b><small>مواعيد الدكاترة</small></button><button type="button" class="adm-tile" data-sec="chPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><b>تسجيل تعديل</b><small>اعتذار، إجازة، تأخير</small></button><button type="button" class="adm-tile" data-sec="accPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg><b>الحسابات</b><small>الموظفين والصلاحيات</small></button><button type="button" class="adm-tile" data-sec="drPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21a7 7 0 0 1 14 0M12 14v4M10 16h4"/></svg><b>دكتور جديد</b><small>إضافة وتحت التفاوض</small></button><button type="button" class="adm-tile" data-sec="flPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg><b>الأدوار</b><small>مين في أنهي أوضة</small></button><button type="button" class="adm-tile" data-sec="infoPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><b>التخصص الدقيق</b><small>وخدمات العيادات</small></button><button type="button" class="adm-tile" data-sec="phPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/></svg><b>العلاج الطبيعي</b><small>مواعيد الجلسات</small></button><button type="button" class="adm-tile" data-sec="rvPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><b>تحتاج مراجعة</b><small>بيانات ناقصة</small></button><button type="button" class="adm-tile" data-sec="spPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><b>التخصصات</b><small>ضيف تخصص جديد أو غيّر اسمه</small></button><button type="button" class="adm-tile" data-sec="emPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 15h6"/></svg><b>مواعيد فاضية</b><small>في الجدول القديم</small></button><button type="button" class="adm-tile" data-sec="srcPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><b>الجدول المعلن</b><small>المزامنة مع الشيت</small></button><button type="button" class="adm-tile" data-sec="bkPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><b>نسخة البيانات</b><small>حفظ واسترجاع</small></button></div><button type="button" class="btn ghost sm adm-back" id="admBack" hidden>→ كل الأقسام</button>
     <div class="adm">
       <div class="panel" id="edPanel">
         <div class="ed-head"><h3>تعديل الجدول</h3><div class="seg" id="edMode" role="group" aria-label="نوع التعديل"><button type="button" data-m="week" aria-pressed="true">الأسبوعي</button><button type="button" data-m="day" aria-pressed="false">يوم معيّن</button></div></div>
@@ -808,7 +817,7 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
             <div class="dr-fields">
               <label class="dr-big">اسم الدكتور<input type="text" id="dN" required placeholder="د. "></label>
               <label>النوع<select id="dG"><option value="m">طبيب</option><option value="f">طبيبة</option></select></label>
-              <label>التخصص<input type="text" id="dSp" list="specList" required placeholder="مثلًا: باطنة"></label>
+              <label>التخصص<input type="text" id="dSp" list="specList" required placeholder="اختار أو اكتب تخصص جديد"><small class="dr-sub">تخصص جديد؟ اكتبه وهيتحفظ في «التخصصات».</small></label>
               <label>الحجرة الأساسية<select id="dR"></select></label>
               <label>يبدأ من تاريخ<input type="date" id="dFrom" required></label>
               <label class="dr-wide">ملاحظات داخلية (مش بتظهر للناس)<input type="text" id="dNote" placeholder="اختياري"></label>
@@ -844,6 +853,13 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
         <h3>نسخة من البيانات</h3>
         <p class="note">نزّل كل التعديلات والتنبيهات والأخبار في ملف، علشان تحتفظ بنسخة أو تنقلها للنسخة اللي على Firebase. الاستيراد بيضيف اللي في الملف فوق الموجود.</p>
         <div class="ctrls"><button type="button" class="btn ghost" id="bkOut">تنزيل نسخة</button><label class="btn ghost" style="cursor:pointer">استيراد من ملف<input type="file" id="bkIn" accept="application/json,.json" hidden></label><span class="note" id="bkNote"></span></div>
+      </div>
+      <div class="panel" id="spPanel">
+        <h3>التخصصات</h3>
+        <p class="note">اكتب أي تخصص جديد هنا وهيتحفظ في السيستم، ويظهر في الاقتراحات لما تضيف دكتور أو تعدّل ميعاد. ولو كتبت تخصص جديد وإنت بتضيف دكتور، بيتحفظ هنا لوحده.</p>
+        <form class="sp-add" id="spAddF"><input type="text" id="spNew" placeholder="اسم التخصص الجديد، مثلًا: سمعيات" required><button class="btn" type="submit">+ حفظ التخصص</button></form>
+        <div id="spNote" class="note"></div>
+        <div id="spAll"></div>
       </div>
       <details class="panel" id="emPanel" open><summary class="disp" style="cursor:pointer;font-size:18px">مواعيد فاضية في الجدول القديم (<span id="emCount"></span>)</summary><div class="list" id="emList" style="margin-top:12px"></div></details>
     </div>
@@ -905,7 +921,7 @@ const fmtT = hm => { if(!hm) return ''; let [h,m] = hm.split(':').map(Number); c
 const range = (s,e) => fmtT(s)+' – '+fmtT(e);
 
 const S = { mode:'in', view:'day', wkDay:new Date().getDay(), group:'sp', wkSpec:'', date:todayStr(), daySpec:'', q:'',
-  changes:[], added:[], drafts:[], counts:[], ov:{}, phys:{}, slotEdits:[], spRen:{}, rooms:{}, alerts:[], msgs:[], acks:[], news:[], me:null, names:{}, canPost:false, fb:false, unsubs:[], canEdit:false, db:null, local:true };
+  changes:[], added:[], drafts:[], counts:[], ov:{}, phys:{}, slotEdits:[], spRen:{}, specSaved:{}, rooms:{}, alerts:[], msgs:[], acks:[], news:[], me:null, names:{}, canPost:false, fb:false, unsubs:[], canEdit:false, db:null, local:true };
 
 const NOSP = 'تخصص غير محدد';
 D.slots.forEach(s => { if(!s.sp) s.sp = NOSP; }); D.doctors.forEach(d => { if(!d.sp) d.sp = NOSP; });
@@ -1135,7 +1151,8 @@ const docIdByName = name => { const n = norm(name); const all = D.doctors.map(d 
 function renderAdmin(){
   $('#admNote').textContent = S.local ? 'وضع تجريبي: التعديلات هتتحفظ في الجهاز ده بس' : 'التعديلات بتتحفظ وتظهر عند الكل';
   $('#docList').innerHTML = D.doctors.map(d => doc(d.id)).concat(S.added.map(a => doc('A:'+a.id))).map(d => `<option value="${esc(d.n)}">`).join('');
-  $('#specList').innerHTML = specs().map(s => `<option value="${esc(s)}">`).join('');
+  $('#specList').innerHTML = allSpecs().map(s => `<option value="${esc(s)}">`).join('');
+  renderSpecs();
   $('#drList').innerHTML = negDocs().length ? negDocs().map(r => `<div class="draft"><div><b>${esc(r.nm)}</b> · ${esc(r.sp)} <span class="st">تحت التفاوض</span><div class="note">${slotsOf(r).map(x => DAYN[+x.w] + ' ' + range(x.s, x.e)).map(esc).join('، ')} · من ${esc(fmtDate(r.from))}${r.note ? ' · ' + esc(r.note) : ''}</div></div><div class="ctrls"><button type="button" class="btn sm" data-ok="${esc(r.id)}">اعتماد</button><button type="button" class="btn ghost sm" data-dd="${esc(r.id)}">حذف</button></div></div>`).join('') : '<div class="empty">مفيش دكاترة تحت التفاوض.</div>';
   const pending = D.doctors.filter(d => (d.rv.length && !S.ov[d.id]?.ok) || S.editing === d.id).map(d => doc(d.id));
   $('#rvList').innerHTML = pending.length ? pending.map(d => `<div class="rv" data-id="${d.id}"><div><b>${esc(d.n)}</b>${d.rv.length ? `<ul>${d.rv.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}</div><select aria-label="النوع" data-f="g"><option value="m"${d.g==='m'?' selected':''}>طبيب</option><option value="f"${d.g==='f'?' selected':''}>طبيبة</option></select><input type="text" aria-label="الاسم" data-f="n" value="${esc(d.n)}"><button type="button" class="btn sm" data-rv="${d.id}">تم</button></div>`).join('') : '<div class="empty">كل البيانات اتراجعت.</div>';
@@ -1164,7 +1181,7 @@ function syncForm(){
 
 /* ---------- storage ---------- */
 const LS = 'islah-schedule-local';
-function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify({changes:S.changes, added:S.added, drafts:S.drafts, ov:S.ov, phys:S.phys, slotEdits:S.slotEdits, counts:S.counts, spRen:S.spRen, rooms:S.rooms, alerts:S.alerts, msgs:S.msgs, acks:S.acks, news:S.news})); }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify({changes:S.changes, added:S.added, drafts:S.drafts, ov:S.ov, phys:S.phys, slotEdits:S.slotEdits, counts:S.counts, spRen:S.spRen, specSaved:S.specSaved, rooms:S.rooms, alerts:S.alerts, msgs:S.msgs, acks:S.acks, news:S.news})); }catch(e){} }
 function loadLocal(){ try{ const v = JSON.parse(localStorage.getItem(LS) || 'null'); if(v){ Object.assign(S, v); S.rooms = nrMap(S.rooms); ['slotEdits','added','drafts'].forEach(k => { if(Array.isArray(S[k])) S[k] = S[k].map(nrRow); }); } }catch(e){} }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 async function put(col, id, body){
@@ -1212,6 +1229,29 @@ async function savePhys(next){
   if(S.local){ saveLocal(); render(); return; }
   await S.db.doc('meta/physio').set({map: next});
 }
+const savedSpecs = () => Object.keys(S.specSaved || {}).filter(k => S.specSaved[k]);
+const allSpecs = () => [...new Set(specs().concat(savedSpecs()))].filter(s => s !== NOSP).sort(byAr);
+async function saveSpecSaved(next){
+  S.specSaved = next;
+  if(S.local){ saveLocal(); render(); return; }
+  await S.db.doc('meta/speclist').set({map: next}); render();
+}
+function renderSpecs(){
+  const box = $('#spAll'); if(!box) return;
+  const cnt = {}; allSlots().forEach(s => { if(s.sp) (cnt[s.sp] = cnt[s.sp] || new Set()).add(s.d); });
+  const list = allSpecs();
+  box.innerHTML = `<h4 class="sp-h">كل التخصصات (${list.length})</h4><div class="sp-grid">` + list.map(sp => { const n = cnt[sp] ? cnt[sp].size : 0;
+    return `<div class="sp-it${n ? '' : ' new'}"><div><b>${esc(sp)}</b><small>${n ? n + (n >= 3 && n <= 10 ? ' دكاترة' : ' دكتور') : 'لسه مفيش دكاترة'}</small></div>${n ? `<button type="button" class="btn ghost sm" data-sp="${esc(sp)}">✎ غيّر الاسم</button>` : `<button type="button" class="btn ghost sm" data-spdel="${esc(sp)}">شيل</button>`}</div>`; }).join('') + '</div>';
+}
+async function addSpec(nm){
+  nm = String(nm || '').trim().replace(/\s+/g, ' '); if(!nm) return false;
+  const have = allSpecs().find(x => norm(x) === norm(nm)); if(have) return have;
+  await saveSpecSaved({...(S.specSaved || {}), [nm]: Date.now()}); return true;
+}
+document.addEventListener('submit', async e => { if(e.target.id !== 'spAddF') return; e.preventDefault();
+  const v = $('#spNew').value; try{ const r = await addSpec(v); if(r === true){ $('#spNew').value = ''; $('#spNote').textContent = ''; toast('اتحفظ التخصص'); } else if(r){ $('#spNote').textContent = `التخصص ده موجود فعلًا باسم «${r}».`; } }catch(err){ fail(err); } });
+document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-spdel]'); if(!b) return; if(!confirm(`تشيل تخصص «${b.dataset.spdel}» من القايمة؟`)) return;
+  const next = {...(S.specSaved || {})}; delete next[b.dataset.spdel]; try{ await saveSpecSaved(next); toast('اتشال'); }catch(err){ fail(err); } });
 async function saveSpRen(next){
   S.spRen = next;
   if(S.local){ saveLocal(); render(); return; }
@@ -1581,7 +1621,7 @@ async function newsCanvas(p){
 /* backup */
 const BK_COLS = ['changes','added','drafts','slotEdits','counts','alerts','news'];
 async function backupOut(){
-  const data = {app:'islah-clinic-schedule', v:2, at:new Date().toISOString(), ov:S.ov, spRen:S.spRen, rooms:S.rooms, phys:S.phys};
+  const data = {app:'islah-clinic-schedule', v:2, at:new Date().toISOString(), ov:S.ov, spRen:S.spRen, rooms:S.rooms, phys:S.phys, specSaved:S.specSaved};
   BK_COLS.forEach(c => data[c] = S[c]);
   const blob = new Blob([JSON.stringify(data, null, 1)], {type:'application/json'}), filename = `islah-schedule-backup-${todayStr()}.json`;
   const C = window.claude; let dl = null;
@@ -1599,6 +1639,7 @@ async function backupIn(file){
     for(const c of BK_COLS) for(const x of (Array.isArray(d[c]) ? d[c] : [])){ if(!x || !x.id) continue; const {id, ...body} = x; await put(c, String(id), body); }
     if(d.ov) await saveOv({...S.ov, ...d.ov});
     if(d.spRen) await saveSpRen({...S.spRen, ...d.spRen});
+    if(d.specSaved) await saveSpecSaved({...S.specSaved, ...d.specSaved});
     if(d.rooms) await saveRooms({...S.rooms, ...d.rooms});
     if(d.phys && Object.keys(d.phys).length) await savePhys({...S.phys, ...d.phys});
     $('#bkNote').textContent = `اتستورد ${n} عنصر`; toast('الاستيراد خلص');
@@ -3114,6 +3155,7 @@ $('#drForm').onsubmit = async e => {
   if(slots.some(x => !x.s || !x.e)){ toast('اكتب ميعاد البداية والنهاية لكل يوم'); return; }
   if(slots.some(x => x.e <= x.s)){ toast('ميعاد النهاية لازم بعد البداية'); return; }
   if(docIdByName(nm) && !confirm('فيه دكتور بنفس الاسم في الجدول. تكمّل؟')) return;
+  try{ await addSpec($('#dSp').value); }catch(err){}
   const base = {nm, g:$('#dG').value, sp:$('#dSp').value.trim(), r:$('#dR').value, from:$('#dFrom').value, slots, created:Date.now()};
   try{
     if(act === 'add'){
@@ -3167,7 +3209,7 @@ function attach(db){
   const sub = (col, key, quiet) => keep(db.collection(col).onSnapshot(snap => { onData(key, rows(snap)); done(snap); render(); }, quiet ? () => {} : onErr));
   const meta = (name, key) => keep(db.doc('meta/' + name).onSnapshot(snap => { S[key] = snap.exists ? ((snap.data() || {}).map || {}) : {}; if(key === 'rooms') S.rooms = nrMap(S.rooms); render(); }, onErr));
   sub('changes','changes'); sub('added','added'); sub('slotEdits','slotEdits'); sub('counts','counts', true);
-  meta('rooms','rooms'); meta('specs','spRen'); meta('overrides','ov'); meta('physio','phys');
+  meta('rooms','rooms'); meta('speclist','specSaved'); meta('specs','spRen'); meta('overrides','ov'); meta('physio','phys');
   sub('alerts','alerts', true); sub('acks','acks', true); sub('news','news', true);
   if(S.canEdit) sub('drafts','drafts');
   const mq = S.fb ? db.collection('msgs').recent('at', 300) : db.collection('msgs').orderBy('at','desc').limit(300);
@@ -3177,7 +3219,7 @@ function attach(db){
 function detach(){
   S.unsubs.forEach(u => { try{ u(); }catch(e){} }); S.unsubs = [];
   ['changes','added','slotEdits','counts','alerts','acks','news','drafts','msgs'].forEach(k => { S[k] = []; loaded[k] = false; });
-  S.rooms = {}; S.spRen = {}; S.ov = {}; S.phys = {};
+  S.rooms = {}; S.spRen = {}; S.ov = {}; S.phys = {}; S.specSaved = {};
 }
 const ROLES = {admin:'أدمن', clinics_manager:'مدير العيادات', nursing_manager:'مديرة التمريض', reception:'استعلامات', nurse:'تمريض'};
 function showLand(){ const l = $('#land'); if(!l) return; l.hidden = !(S.fb && !S.me && (!location.hash || location.hash === '#start')); }
