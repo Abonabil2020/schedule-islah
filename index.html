@@ -836,38 +836,38 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
 @keyframes tvP{50%{box-shadow:0 0 0 .9rem #22c55e00}}
 .tv-clock{font-size:5rem;font-weight:800;color:#1d2433;letter-spacing:.1rem;font-variant-numeric:tabular-nums;min-width:20rem;text-align:center;background:#f6edf1;border-radius:1.6rem;padding:.4rem 1.8rem}
 .tv-main{flex:1;min-height:0;padding:1.8rem 3rem 1.2rem;overflow:hidden}
-.tv-body{font-size:calc(var(--k,1) * 1rem)}
-.tv-floor{margin-bottom:1.2em}
-.tv-fh{display:flex;align-items:center;gap:.8em;margin:0 0 .9em;font-size:2.1em;font-weight:800;color:#fff}
-.tv-fh span{background:linear-gradient(270deg,#5a1230,#a3264a);border-radius:.6em;padding:.25em 1em;box-shadow:0 .4em 1em -.4em #5a123088}
-.tv-fh small{font-size:.6em;color:#8a5a6b;font-weight:700}
-.tv-fh::after{content:"";flex:1;height:.12em;background:linear-gradient(270deg,#e2c3cf,transparent)}
-.tv-floor.g .tv-fh span{background:linear-gradient(270deg,#0f5b8a,#1f7fbf);box-shadow:0 .4em 1em -.4em #0f5b8a88}
-.tv-cols{column-gap:1.6em}
-.tv-card{break-inside:avoid;background:#fff;border-radius:1.4em;margin:0 0 1.4em;box-shadow:0 .5em 1.6em -.6em #5a123033;overflow:hidden;border:.1em solid #f0e4ea}
-.tv-card h2{margin:0;display:flex;align-items:center;gap:.6em;font-size:1.75em;font-weight:800;color:#5a1230;padding:.65em .9em .5em;background:linear-gradient(270deg,#fbeef3,#fff)}
-.tv-card h2::before{content:"";width:.32em;height:1.1em;border-radius:.3em;background:linear-gradient(#a3264a,#5a1230)}
-.tv-card h2 small{margin-inline-start:auto;font-size:.62em;color:#a07a8a;font-weight:700}
-.tv-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.2em .7em;padding:.62em .9em;border-top:.1em solid #f4ecf0}
-.tv-row b{font-size:1.5em;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tv-row .tv-tm{font-size:1.35em;font-weight:800;color:#3d0b20;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tv-row .tv-ds{grid-column:2/4;display:flex;flex-wrap:wrap;align-items:center;gap:.4em .6em;font-size:1.08em;font-weight:700;color:#7d6470}
-.tv-row .tv-fl{background:#f3eef1;color:#5a1230;border-radius:99em;padding:.12em .7em}
-.tv-dot{width:.8em;height:.8em;border-radius:50%;background:#d9cfd4}
-.tv-tag{border-radius:99em;padding:.12em .7em;font-weight:800}
-.tv-row.live{background:linear-gradient(270deg,#eafaf0,#fff 85%)}
-.tv-row.live .tv-dot{background:#16a34a;box-shadow:0 0 0 .3em #16a34a2e;animation:tvP 2s infinite}
+.tv-body{font-size:calc(var(--k,1) * 1rem);display:flex;flex-direction:column;gap:1.3em}
+.tv-floor{background:#fff;border-radius:1.6em;box-shadow:0 .8em 2.4em -1em #5a123040;border:.1em solid #efe3e9;overflow:hidden;display:flex}
+.tv-fh{flex:none;width:5.2em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;color:#fff;background:linear-gradient(180deg,#a3264a,#5a1230);padding:1em 0}
+.tv-fh b{writing-mode:vertical-rl;font-size:2.3em;font-weight:800;letter-spacing:.05em}
+.tv-fh small{font-size:1.05em;font-weight:700;opacity:.85;text-align:center;line-height:1.3}
+.tv-floor.g .tv-fh{background:linear-gradient(180deg,#1f7fbf,#0f4f78)}
+.tv-cols{flex:1;min-width:0;column-gap:0;column-rule:.1em solid #f1e7ec;padding:.6em 0}
+.tv-grp{break-inside:avoid;padding-bottom:.2em}
+.tv-dep{display:flex;align-items:baseline;gap:.5em;padding:.75em 1.1em .3em;font-size:1.25em;font-weight:800;color:#a3264a}
+.tv-floor.g .tv-dep{color:#16679b}
+.tv-dep small{font-size:.75em;color:#b49aa6;font-weight:700}
+.tv-dep::after{content:"";flex:1;height:.1em;background:currentColor;opacity:.18;align-self:center}
+.tv-row{break-inside:avoid;display:flex;align-items:center;gap:.6em;margin:.15em .7em;padding:.42em .6em;border-radius:.7em;border-right:.32em solid transparent}
+.tv-row b{font-size:1.55em;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tv-row .tv-x{display:flex;gap:.35em;flex:none}
+.tv-row .tv-tm{margin-inline-start:auto;flex:none;font-size:1.3em;font-weight:800;color:#3d0b20;white-space:nowrap;font-variant-numeric:tabular-nums;background:#f6f0f3;border-radius:.5em;padding:.12em .5em}
+.tv-tag,.tv-sub{font-size:.95em;font-weight:800;border-radius:99em;padding:.1em .6em;white-space:nowrap}
+.tv-sub{background:#f1ecfe;color:#6d28d9}
+.tv-row.live{background:#ecfbf2;border-color:#16a34a}
 .tv-row.live .tv-tag{background:#16a34a;color:#fff}
-.tv-row.prep{background:linear-gradient(270deg,#f3edff,#fff 85%)}
-.tv-row.prep .tv-dot{background:#7c3aed}
+.tv-row.live .tv-tm{background:#16a34a;color:#fff}
+.tv-row.prep{background:#f4efff;border-color:#7c3aed}
 .tv-row.prep .tv-tag{background:#7c3aed;color:#fff}
-.tv-row.done{opacity:.45}
-.tv-row.off b{text-decoration:line-through;text-decoration-thickness:.08em;color:#9b8a91}
-.tv-row.off .tv-dot{background:#dc2626}
-.tv-row.off .tv-tag{background:#fde8e8;color:#b91c1c}
-.tv-row .tv-sub{color:#6d28d9}
-.tv-card.svc h2{color:#0f5b8a;background:linear-gradient(270deg,#e9f3fb,#fff)}
-.tv-card.svc h2::before{background:linear-gradient(#1f7fbf,#0f5b8a)}
+.tv-row.done{opacity:.4}
+.tv-row.off{background:#fff5f5;border-color:#dc2626}
+.tv-row.off b{text-decoration:line-through;text-decoration-thickness:.07em;color:#a1888f}
+.tv-row.off .tv-tag{background:#dc2626;color:#fff}
+.tv-svc{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem;padding:1rem 3rem;background:#fff;border-top:.1rem solid #efe3e9;font-size:1.45rem;font-weight:700;color:#0f4f78}
+.tv-svc>b{font-size:1.6rem;font-weight:800;color:#0f4f78;margin-inline-end:.4rem}
+.tv-svc span{display:inline-flex;align-items:center;gap:.6rem;background:#eef6fc;border:.1rem solid #d3e7f6;border-radius:99rem;padding:.35rem 1.1rem}
+.tv-svc span i{font-style:normal;color:#3d0b20;font-weight:800}
+.tv-svc span.on{background:#e8f8ee;border-color:#bfe8cf;color:#15603a}
 .tv-foot{display:flex;align-items:center;gap:2.4rem;padding:1.1rem 3rem;background:#3d0b20;color:#fff;font-size:1.7rem;font-weight:700}
 .tv-foot .tv-ph{font-size:2.1rem;font-weight:800;letter-spacing:.05rem}
 .tv-foot .tv-ad{color:#f2c2d1}
@@ -883,6 +883,7 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
   <div class="tv-top"><img class="tv-logo" src="img/logo.png" alt="مجمع الإصلاح الطبي"><div class="tv-ttl"><h1>جدول العيادات اليوم</h1><p id="tvDate"></p></div>
     <div class="tv-now"><span class="tv-live"><i></i><span id="tvCount">بيتحدّث لوحده</span></span><span class="tv-clock" id="tvClock"></span></div></div>
   <div class="tv-main"><div class="tv-body" id="tvBody"></div></div>
+  <div class="tv-svc" id="tvSvc"></div>
   <div class="tv-foot"><span>للاستفسار والحجز</span><span class="tv-ph" id="tvPh"></span><span class="tv-ad" id="tvAd"></span>
     <span class="tv-leg"><span><i style="background:#16a34a"></i>شغالة دلوقتي</span><span><i style="background:#7c3aed"></i>الحجز بدأ</span><span><i style="background:#dc2626"></i>معتذر</span></span></div>
 </div>
@@ -2050,38 +2051,40 @@ function renderTV(){
     const d = doc(x.d), f = d.g === 'f', k = x.st?.k, a = tvMin(x.s), e = tvMin(x.e), off = k === 'abs';
     let cls = '', tag = '', name = tName(d.n), extra = '';
     if(off){ cls = 'off'; tag = x.ch?.t === 'vac' || /اجاز|إجاز/.test(x.st.txt || '') ? 'إجازة' : (f ? 'معتذرة' : 'معتذر'); }
-    else if(nm >= a && nm < e){ cls = 'live'; tag = 'شغالة دلوقتي'; live++; }
+    else if(nm >= a && nm < e){ cls = 'live'; tag = 'شغالة'; live++; }
     else if(nm >= a - 30 && nm < a){ cls = 'prep'; tag = 'الحجز بدأ'; }
     else if(nm >= e) cls = 'done';
-    if(k === 'sub'){ const sn = x.ch && x.ch.show === false ? 'طبيب بديل' : tName(x.st.sub); extra = `<span class="tv-sub">بدل ${esc(name)}</span>`; name = sn; }
-    else if(k === 'cover') extra = `<span class="tv-sub">${esc(x.st.txt)}</span>`;
-    else if(k === 'late') extra = `<span class="tv-sub">${esc(x.st.txt)}</span>`;
-    else if(k === 'time') extra = '<span class="tv-sub">ميعاد متغير</span>';
-    return `<div class="tv-row ${cls}"><i class="tv-dot"></i><b>${esc(name)}</b><span class="tv-tm">${esc(tT(x.s, x.e))}</span>
-      ${tag || extra ? `<span class="tv-ds">${tag ? `<span class="tv-tag">${tag}</span>` : ''}${extra}</span>` : ''}</div>`;
+    if(k === 'sub'){ const sn = x.ch && x.ch.show === false ? 'طبيب بديل' : tName(x.st.sub); extra = `بدل ${name}`; name = sn; }
+    else if(k === 'cover') extra = x.st.txt;
+    else if(k === 'late') extra = x.st.txt;
+    else if(k === 'time') extra = 'ميعاد متغير';
+    return `<div class="tv-row ${cls}"><b>${esc(name)}</b><span class="tv-x">${tag ? `<span class="tv-tag">${tag}</span>` : ''}${extra ? `<span class="tv-sub">${esc(extra)}</span>` : ''}</span><span class="tv-tm">${esc(tT(x.s, x.e))}</span></div>`;
   };
-  const card = (k, list) => `<div class="tv-card"><h2>${esc(k)}<small>${arD(list.length)} ${list.length > 2 && list.length < 11 ? 'عيادات' : 'عيادة'}</small></h2>${list.map(row).join('')}</div>`;
-  const ground = 'الدور الأرضي';
-  // fixed services of the day
-  const w = d0.getDay(), sv = []; if(!F[ground]) F[ground] = {};
-  try{ physRows(w).forEach(p => sv.push({t: (p.t.startsWith('جلسات') ? '' : 'عيادة ') + p.t, s: p.s, e: p.e, fl: p.fl || 'الدور الأرضي'})); }catch(err){}
-  IFIX.filter(r => r[1] !== 'العلاج الطبيعي').forEach(r => sv.push({t: r[3], s: r[4], e: r[5], fl: r[0]}));
+  const cnt = n => `${arD(n)} ${n > 2 && n < 11 ? 'عيادات' : 'عيادة'}`;
+  // fixed services of the day, as a strip under the floors
+  const w = d0.getDay(), sv = [];
+  try{ physRows(w).forEach(p => sv.push({t: (p.t.startsWith('جلسات') ? '' : 'عيادة ') + p.t, s: p.s, e: p.e})); }catch(err){}
+  IFIX.filter(r => r[1] !== 'العلاج الطبيعي').forEach(r => sv.push({t: r[3], s: r[4], e: r[5]}));
   sv.push({t: 'استقبال الأطفال والحضانات والتمريض المنزلي', tm: '٢٤ ساعة'});
-  const svc = `<div class="tv-card svc"><h2>خدمات المجمع</h2>${sv.map(v => { const on = v.s && nm >= tvMin(v.s) && nm < tvMin(v.e);
-    return `<div class="tv-row${on || v.tm ? ' live' : ''}"><i class="tv-dot"></i><b style="font-size:1.3em;white-space:normal">${esc(v.t)}</b><span class="tv-tm">${esc(v.tm || (v.s ? tT(v.s, v.e) : ''))}</span>${v.fl ? `<span class="tv-ds"><span class="tv-fl">${esc(v.fl)}</span></span>` : ''}</div>`; }).join('')}</div>`;
+  $('#tvSvc').innerHTML = '<b>خدمات المجمع</b>' + sv.map(v => { const on = v.tm || (v.s && nm >= tvMin(v.s) && nm < tvMin(v.e));
+    return `<span class="${on ? 'on' : ''}">${esc(v.t)}${v.tm || v.s ? ` <i>${esc(v.tm || tT(v.s, v.e))}</i>` : ''}</span>`; }).join('');
   const floors = Object.keys(F).sort((a, b) => floorIdx(a) - floorIdx(b));
-  box.innerHTML = L.length ? floors.map(fl => { const ks = Object.keys(F[fl]).sort(byAr), cards = ks.map(k => card(k, F[fl][k])); if(fl === ground) cards.push(svc);
-    const n = ks.reduce((t, k) => t + F[fl][k].length, 0);
-    return `<div class="tv-floor${fl === ground ? ' g' : ''}"><div class="tv-fh"><span>${esc(fl)}</span><small>${arD(n)} ${n > 2 && n < 11 ? 'عيادات' : 'عيادة'}</small></div><div class="tv-cols" style="columns:${Math.min(5, cards.length)}">${cards.join('')}</div></div>`; }).join('')
+  box.innerHTML = L.length ? floors.map(fl => { const ks = Object.keys(F[fl]).sort(byAr), n = ks.reduce((t, k) => t + F[fl][k].length, 0);
+    const items = ks.map(k => `<div class="tv-grp"><div class="tv-dep">${esc(k)}<small>${cnt(F[fl][k].length)}</small></div>${F[fl][k].map(row).join('')}</div>`).join('');
+    return `<div class="tv-floor${fl === 'الدور الأرضي' ? ' g' : ''}" data-n="${n + ks.length}"><div class="tv-fh"><b>${esc(fl)}</b><small>${cnt(n)}</small></div><div class="tv-cols">${items}</div></div>`; }).join('')
     : '<p class="tv-empty">مفيش عيادات النهارده</p>';
   $('#tvCount').textContent = live ? `${arD(live)} ${live > 2 && live < 11 ? 'عيادات شغالة' : 'عيادة شغالة'} دلوقتي` : 'بيتحدّث لوحده';
   tvFit();
 }
 function tvFit(){
-  const box = $('#tvBody'), main = box.parentNode; let k = 1.6; box.style.setProperty('--k', k);
-  // shrink until every card fits on the screen at once
-  const lim = () => main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom), low = () => Math.max(0, ...[...box.querySelectorAll('.tv-card,.tv-fh')].map(c => c.getBoundingClientRect().bottom));
-  for(let i = 0; i < 40 && low() > lim() + 1; i++){ k *= .95; box.style.setProperty('--k', k.toFixed(3)); }
+  const box = $('#tvBody'), main = box.parentNode;
+  const lim = () => main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom);
+  const low = () => Math.max(0, ...[...box.querySelectorAll('.tv-floor')].map(c => c.getBoundingClientRect().bottom));
+  const port = innerHeight > innerWidth, cols = port ? 2 : 4;
+  box.querySelectorAll('.tv-cols').forEach(c => { c.style.columns = cols; });
+  // biggest text that still shows the whole day on one screen
+  let k = 1.7; box.style.setProperty('--k', k);
+  for(let i = 0; i < 50 && low() > lim() + 1; i++){ k *= .96; box.style.setProperty('--k', k.toFixed(3)); }
 }
 if(TV) setTimeout(() => {   // after the whole script has run
   const tick = () => { const n = new Date(), h = n.getHours(), m = n.getMinutes(); $('#tvClock').textContent = arD(`${h % 12 || 12}:${String(m).padStart(2, '0')}`) + (h < 12 ? ' ص' : ' م'); };
