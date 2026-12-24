@@ -805,6 +805,8 @@ opacity:0;transform:translateY(14px) scale(.9);pointer-events:none;transition:op
 .up-btn:hover .up-tip{opacity:1}
 @media(max-width:820px){.up-btn{left:14px;bottom:16px;width:46px;height:46px}.up-btn .up-tip{display:none}}
 @media print{.up-btn{display:none}}
+@media(min-width:1281px){.tp-grid{grid-template-columns:repeat(7,1fr)!important}}
+@media(min-width:641px) and (max-width:1280px){.tp-grid{grid-template-columns:repeat(4,1fr)!important}}
 </style>
 </head>
 <body>
@@ -1985,6 +1987,7 @@ function render(){
 const TPLS = {
   join:{t:'انضمام جديد', s:'طبيب جديد في أسرة المجمع', a:'#c9962e', b:'#f3d58a', d:'#8a6414', l:'#fbf3e1', ic:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M19 3v6M16 6h6"/>', need:'doc'},
   abs:{t:'اعتذارات', s:'الأطباء المعتذرين وتغيير المواعيد', a:'#e2556b', b:'#ff9aa8', d:'#b4233c', l:'#fdecef', ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>', need:'date'},
+  one:{t:'اعتذار طبيب', s:'صورة لاعتذار طبيب واحد', a:'#e0313f', b:'#ff9aa2', d:'#b21b28', l:'#eef6fc', ic:'<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/><path d="m9 9 6 6M15 9l-6 6"/>', need:'one'},
   vac:{t:'إجازات', s:'الأطباء في إجازة الفترة الجاية', a:'#1fa398', b:'#8de3d9', d:'#0f6f67', l:'#e4f6f4', ic:'<path d="M3 20h18"/><path d="M12 20V9"/><path d="M12 9c-3-4-7-3-9-1 3 0 6 1 9 1Zm0 0c3-4 7-3 9-1-3 0-6 1-9 1Z"/>', need:''},
   swap:{t:'تبديلات', s:'طبيب بديل في نفس الميعاد', a:'#7c5ce6', b:'#c9b5ff', d:'#5534c4', l:'#efeafd', ic:'<path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 0 8h-1"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/>', need:'date'},
   day:{t:'جدول اليوم', s:'كل عيادات اليوم بمواعيدها', a:'#f08a24', b:'#ffc98f', d:'#b45f0a', l:'#fef1e3', ic:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', need:'date'},
@@ -2023,9 +2026,15 @@ function tplData(p){
   }
   return {};
 }
+const oneList = ds => daySlots(ds).filter(s => s.sp !== NOSP && ['abs','sub'].includes(s.st?.k));
+const oneOpts = ds => { const L = oneList(ds); return L.length ? L.map(s => `<option value="${esc(s.id)}">${esc(tName(doc(s.d).n))} · ${esc(VSP[s.sp] || s.sp)} · ${esc(tT(s.s, s.e))}</option>`).join('') : '<option value="">مفيش اعتذارات في اليوم ده</option>'; };
 const fmtDateS = ds => { const d = parseD(ds); return `${d.getDate()} ${PMONTH[d.getMonth()]}`; };
 function tplText(p){
   const T = TPLS[p.k], D0 = tplData(p), when = p.k === 'vac' || p.k === 'week' || p.k === 'join' ? '' : ' ' + tDate(p.date || todayStr());
+  if(p.k === 'one'){ const s = oneList(p.date || todayStr()).find(x => x.id === p.slot); if(!s) return '';
+    const d = doc(s.d), f = d.g === 'f', isT = (p.date || todayStr()) === todayStr(), day = isT ? 'اليوم' : tDate(p.date);
+    const sub = s.st.k === 'sub' ? (s.ch && s.ch.show === false ? 'طبيب بديل' : tName(s.st.sub)) : '';
+    return `${tName(d.n)} ${f ? 'معتذرة' : 'معتذر'} عن الحضور ${day}\nعيادة ${VSP[s.sp] || s.sp}` + (sub ? `\nيحضر بدلاً ${f ? 'منها' : 'منه'} ${sub} في نفس الميعاد` : `\nالعيادة غير متاحة ${day}`) + `\n\nللاستفسار: ${PINFO.phones.join(' أو ')}\nمجمع الإصلاح الطبي`; }
   let b = '';
   if(p.k === 'join' && D0.doc) b = `يسعدنا انضمام ${tName(D0.doc.n)} لأسرة مجمع الإصلاح الطبي\nالتخصص: ${D0.sps.join(' و')}\n\nالمواعيد:\n` + D0.lines.map(l => '• ' + l).join('\n');
   else if(D0.rows) b = D0.rows.length ? D0.rows.map(r => `• ${r.n} (${r.sp}): ${r.tag}${r.sub ? ' · ' + r.sub : ''}`).join('\n') : 'لا يوجد';
@@ -2078,7 +2087,41 @@ function tPill(ctx, txt, xLeft, y, T, solid){
   ctx.fillStyle = solid ? solid : T.a + '22'; rrect(ctx, xLeft, y, w, 58, 29); ctx.fill();
   ctx.fillStyle = solid ? '#fff' : T.d; ctx.textAlign = 'left'; ctx.fillText(txt, xLeft + 22, y + 12); ctx.textAlign = 'right'; return w;
 }
+async function oneCanvas(p){
+  await fontsReady(); const logo = await loadLogo(), bld = await loadBuilding();
+  const W = 1080, H = 1080, ds = p.date || todayStr(), s = oneList(ds).find(x => x.id === p.slot);
+  const [cv, ctx] = newCanvas(W, H), RED = '#e0313f', DRED = '#b21b28';
+  // soft clinic-blue background with the building photo washed out behind
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#f3f9fd'); bg.addColorStop(1, '#dcebf6'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  if(bld){ const r = Math.max(W / bld.width, H / bld.height), w = bld.width * r, h = bld.height * r; ctx.save(); ctx.globalAlpha = .16; ctx.drawImage(bld, (W - w) / 2, (H - h) / 2, w, h); ctx.restore(); }
+  const wash = ctx.createRadialGradient(W / 2, H * .5, 80, W / 2, H * .5, 620); wash.addColorStop(0, 'rgba(255,255,255,.92)'); wash.addColorStop(1, 'rgba(255,255,255,.35)'); ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
+  // top red band with a curved edge
+  const band = (y0, y1, dir) => { ctx.beginPath(); if(dir > 0){ ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, y1); ctx.quadraticCurveTo(W / 2, y0, 0, y1); } else { ctx.moveTo(0, H); ctx.lineTo(W, H); ctx.lineTo(W, y1); ctx.quadraticCurveTo(W / 2, y0, 0, y1); } ctx.closePath(); };
+  ctx.save(); ctx.shadowColor = 'rgba(178,27,40,.35)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 8; band(250, 170, 1); const rg = ctx.createLinearGradient(0, 0, 0, 230); rg.addColorStop(0, '#f2434f'); rg.addColorStop(1, '#d4202f'); ctx.fillStyle = rg; ctx.fill(); ctx.restore();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, 186); ctx.quadraticCurveTo(W / 2, 268, W, 186); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = F(800, 96); ctx.fillText('اعتذار عن الحضور', W / 2, 44);
+  // bottom band with the logo
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.12)'; ctx.shadowBlur = 24; band(820, 900, -1); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+  ctx.strokeStyle = RED; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 892); ctx.quadraticCurveTo(W / 2, 808, W, 892); ctx.stroke();
+  if(logo){ const h = 118, w = h * logo.width / logo.height; ctx.drawImage(logo, (W - w) / 2, 918, w, h); }
+  if(!s){ ctx.fillStyle = DRED; ctx.font = F(700, 52); ctx.fillText('اختار الطبيب المعتذر', W / 2, 500); ctx.textAlign = 'right'; return cv; }
+  const d = doc(s.d), f = d.g === 'f', isT = ds === todayStr(), day = isT ? 'اليوم' : tDate(ds);
+  const sub = s.st.k === 'sub' ? (s.ch && s.ch.show === false ? 'طبيب بديل' : tName(s.st.sub)) : '';
+  const fit = (txt, w0, max, min) => { let z = max; ctx.font = F(800, z); while(z > min && ctx.measureText(txt).width > w0){ z -= 2; ctx.font = F(800, z); } return z; };
+  const tight = !!sub; let y = tight ? 272 : 300;
+  ctx.fillStyle = '#111827'; fit(tName(d.n), W - 140, tight ? 96 : 104, 60); ctx.fillText(tName(d.n), W / 2, y);
+  y += tight ? 128 : 150; ctx.fillStyle = DRED; fit(`${f ? 'معتذرة' : 'معتذر'} عن الحضور ${day}`, W - 140, 66, 40); ctx.fillText(`${f ? 'معتذرة' : 'معتذر'} عن الحضور ${day}`, W / 2, y);
+  y += tight ? 94 : 108; const clin = 'عيادة ' + (VSP[s.sp] || s.sp), z = fit(clin, W - 260, 58, 34), pw = ctx.measureText(clin).width + 110, ph = z + 58;
+  ctx.save(); ctx.shadowColor = 'rgba(178,27,40,.35)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8; const pg = ctx.createLinearGradient(0, y, 0, y + ph); pg.addColorStop(0, '#f2434f'); pg.addColorStop(1, '#cf1f2d'); ctx.fillStyle = pg; rrect(ctx, (W - pw) / 2, y, pw, ph, ph / 2); ctx.fill(); ctx.restore();
+  ctx.fillStyle = '#fff'; ctx.fillText(clin, W / 2, y + 24);
+  y += ph + (tight ? 34 : 52);
+  if(sub){ ctx.fillStyle = '#374151'; ctx.font = F(700, 40); ctx.fillText(`يحضر بدلاً ${f ? 'منها' : 'منه'}`, W / 2, y); y += 58; ctx.fillStyle = DRED; fit(sub, W - 160, 72, 44); ctx.fillText(sub, W / 2, y); }
+  else { ctx.fillStyle = DRED; fit(`غير متاحة ${day}`, W - 160, 100, 56); ctx.fillText(`غير متاحة ${day}`, W / 2, y); }
+  ctx.textAlign = 'right';
+  return cv;
+}
 async function tplCanvas(p){
+  if(p.k === 'one') return oneCanvas(p);
   await fontsReady(); const logo = await loadLogo();
   const T = TPLS[p.k], D0 = tplData(p), W = 1080, P = 70, cw = W - 2 * P;
   const sub = p.k === 'join' || p.k === 'week' ? '' : p.k === 'vac' ? 'الفترة القادمة' : tDate(p.date || todayStr());
@@ -2155,7 +2198,7 @@ function renderTpls(){
   if(!T){ c.hidden = true; return; }
   c.hidden = false;
   if(c.dataset.k === k) return; c.dataset.k = k;
-  c.innerHTML = (T.need === 'date' ? `<label>اليوم<input type="date" id="tplDate" value="${todayStr()}"></label>` : T.need === 'doc' ? `<label>الطبيب<input type="search" id="tplDoc" list="tplNames" placeholder="اكتب جزء من الاسم واختاره…" autocomplete="off"></label><datalist id="tplNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : `<p class="note" style="margin:0">${k === 'vac' ? 'هتطلع بكل الإجازات اللي جاية من التعديلات.' : 'هتطلع بالجدول الحالي كله.'}</p>`)
+  c.innerHTML = (T.need === 'one' ? `<label>اليوم<input type="date" id="tplDate" value="${todayStr()}"></label><label>الطبيب المعتذر<select id="tplOne">${oneOpts(todayStr())}</select></label>` : T.need === 'date' ? `<label>اليوم<input type="date" id="tplDate" value="${todayStr()}"></label>` : T.need === 'doc' ? `<label>الطبيب<input type="search" id="tplDoc" list="tplNames" placeholder="اكتب جزء من الاسم واختاره…" autocomplete="off"></label><datalist id="tplNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : `<p class="note" style="margin:0">${k === 'vac' ? 'هتطلع بكل الإجازات اللي جاية من التعديلات.' : 'هتطلع بالجدول الحالي كله.'}</p>`)
     + `<button type="button" class="btn" id="tplGo">طلّع صورة «${T.t}»</button>`;
 }
 document.addEventListener('click', e => {
@@ -2163,9 +2206,12 @@ document.addEventListener('click', e => {
   if(e.target.closest('#tplGo')){
     const k = $('#tplBox').dataset.k, p = {k, date: $('#tplDate')?.value || todayStr(), doc: $('#tplDoc')?.value || ''};
     if(k === 'join' && !docIdByName(p.doc)){ toast('اختار الطبيب من القايمة'); return; }
+    if(k === 'one'){ p.slot = $('#tplOne')?.value || ''; if(!p.slot){ toast('مفيش طبيب معتذر في اليوم ده'); return; } }
     openShare('tpl', p);
   }
 });
+
+document.addEventListener('change', e => { if(e.target.id === 'tplDate' && $('#tplOne')) $('#tplOne').innerHTML = oneOpts(e.target.value || todayStr()); });
 
 /* ---------- quick replies for the page's inbox ---------- */
 const RP = {t:'doc', doc:'', dep:'', sp:'', g:'f', date:'', addr:false};
