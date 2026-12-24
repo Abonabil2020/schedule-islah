@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.rp-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:16px 0 12px}.rp-ctl label{display:grid;gap:5px;font-size:13px;color:var(--mute);min-width:min(320px,100%)}.rp-ctl .rp-chk{display:flex;align-items:center;gap:7px;min-width:0;color:var(--ink);font-size:14px;min-height:42px}.rp-chk input{width:18px;height:18px}.rp-out{width:100%;min-height:220px;line-height:1.85;font-size:15px;background:#fff;white-space:pre-wrap}.rp-act{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+<!doctype html><html><head><script>if(/[?&]tv\b/.test(location.search))document.documentElement.classList.add("tv");</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.rp-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:16px 0 12px}.rp-ctl label{display:grid;gap:5px;font-size:13px;color:var(--mute);min-width:min(320px,100%)}.rp-ctl .rp-chk{display:flex;align-items:center;gap:7px;min-width:0;color:var(--ink);font-size:14px;min-height:42px}.rp-chk input{width:18px;height:18px}.rp-out{width:100%;min-height:220px;line-height:1.85;font-size:15px;background:#fff;white-space:pre-wrap}.rp-act{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
 [data-doc]{cursor:pointer}.dlink:hover,.e[data-doc]:hover b{text-decoration:underline;text-underline-offset:4px}.dcard{background:#fff;border-radius:16px;padding:22px 22px 16px;box-shadow:0 12px 40px #0003;max-width:560px;margin:0 auto 12px;text-align:right}.dcard h3{font-size:24px;color:var(--brand2);margin:2px 0 4px}.dcard dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:16px 0;font-size:15px}.dcard dt{color:var(--mute)}.dcard dd{margin:0;font-weight:700}.dcard h4{margin:18px 0 6px;color:var(--brand2)}.dc-form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:4px 0 8px}.dc-form label{display:grid;gap:5px;flex:1;min-width:220px;font-size:13px;color:var(--mute)}.dc-ex{margin:0;padding-inline-start:18px;line-height:1.9}.ml{white-space:pre-line}.dc-svc{line-height:1.9}.dc-form textarea{min-height:70px}.inf-pick{display:grid;gap:5px;max-width:360px;margin:10px 0 14px;font-size:13px;color:var(--mute)}.inf-l{display:grid;gap:6px;margin:0 0 14px}.inf-l b{font-size:15px;color:var(--ink)}.inf-l textarea{line-height:1.8}.inf-h{margin:18px 0 10px;color:var(--brand2)}</style></head><body>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -808,8 +808,78 @@ opacity:0;transform:translateY(14px) scale(.9);pointer-events:none;transition:op
 @media(min-width:1281px){.tp-grid{grid-template-columns:repeat(7,1fr)!important}}
 @media(min-width:641px) and (max-width:1280px){.tp-grid{grid-template-columns:repeat(4,1fr)!important}}
 </style>
+<style id="wr">
+.post-grid[hidden]{display:none!important}
+.wr-btn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:16px;font-weight:800;color:#5a1230;background:#fff;border:1.5px solid #e2c3cf;border-radius:999px;padding:10px 22px;cursor:pointer;box-shadow:0 6px 16px -10px #5a123055;transition:border-color .15s,background .15s}
+.wr-btn svg{width:18px;height:18px}
+.wr-btn i{font-style:normal;font-size:18px;line-height:1;transition:transform .2s}
+.wr-btn:hover{border-color:#a3264a;background:#fdf6f9}
+.wr-btn[aria-expanded=true]{background:#5a1230;color:#fff;border-color:#5a1230}
+.wr-btn[aria-expanded=true] i{transform:rotate(180deg)}
+</style>
+<style id="tvcss">
+html.tv{font-size:calc(100vw / 192);overflow:hidden;cursor:none}
+html.tv body{margin:0;overflow:hidden;background:#f4eef1}
+html.tv body>*:not(#tv){display:none!important}
+#tv{display:none}
+html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-family:inherit;color:#1d2433;
+  background:radial-gradient(60rem 40rem at 100% 0%,#f9dbe5 0%,transparent 70%),radial-gradient(60rem 40rem at 0% 100%,#e6eef9 0%,transparent 70%),#f6f1f4}
+.tv-top{display:flex;align-items:center;gap:2.4rem;padding:1.6rem 3rem;background:#fff;box-shadow:0 .4rem 2rem #5a123018;position:relative;z-index:2}
+.tv-top::after{content:"";position:absolute;inset:auto 0 0 0;height:.35rem;background:linear-gradient(270deg,#a3264a,#e05a7f 45%,#1f7fbf)}
+.tv-logo{height:6.4rem;width:auto}
+.tv-ttl{flex:1;min-width:0}
+.tv-ttl h1{margin:0;font-size:3.6rem;font-weight:800;color:#3d0b20;line-height:1.15}
+.tv-ttl p{margin:.3rem 0 0;font-size:1.9rem;font-weight:700;color:#a3264a}
+.tv-now{display:flex;align-items:center;gap:1.6rem}
+.tv-live{display:flex;align-items:center;gap:.9rem;background:#effaf3;border:.12rem solid #c8ecd5;color:#16653a;border-radius:99rem;padding:.8rem 1.6rem;font-size:1.6rem;font-weight:800}
+.tv-live i{width:1.1rem;height:1.1rem;border-radius:50%;background:#22c55e;box-shadow:0 0 0 .4rem #22c55e33;animation:tvP 2s infinite}
+@keyframes tvP{50%{box-shadow:0 0 0 .9rem #22c55e00}}
+.tv-clock{font-size:5rem;font-weight:800;color:#1d2433;letter-spacing:.1rem;font-variant-numeric:tabular-nums;min-width:20rem;text-align:center;background:#f6edf1;border-radius:1.6rem;padding:.4rem 1.8rem}
+.tv-main{flex:1;min-height:0;padding:1.8rem 3rem 1.2rem;overflow:hidden}
+.tv-body{font-size:calc(var(--k,1) * 1rem);columns:5;column-gap:1.6em;height:100%}
+.tv-card{break-inside:avoid;background:#fff;border-radius:1.4em;margin:0 0 1.4em;box-shadow:0 .5em 1.6em -.6em #5a123033;overflow:hidden;border:.1em solid #f0e4ea}
+.tv-card h2{margin:0;display:flex;align-items:center;gap:.6em;font-size:1.75em;font-weight:800;color:#5a1230;padding:.65em .9em .5em;background:linear-gradient(270deg,#fbeef3,#fff)}
+.tv-card h2::before{content:"";width:.32em;height:1.1em;border-radius:.3em;background:linear-gradient(#a3264a,#5a1230)}
+.tv-card h2 small{margin-inline-start:auto;font-size:.62em;color:#a07a8a;font-weight:700}
+.tv-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.2em .7em;padding:.62em .9em;border-top:.1em solid #f4ecf0}
+.tv-row b{font-size:1.5em;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-row .tv-tm{font-size:1.35em;font-weight:800;color:#3d0b20;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tv-row .tv-ds{grid-column:2/4;display:flex;flex-wrap:wrap;align-items:center;gap:.4em .6em;font-size:1.08em;font-weight:700;color:#7d6470}
+.tv-row .tv-fl{background:#f3eef1;color:#5a1230;border-radius:99em;padding:.12em .7em}
+.tv-dot{width:.8em;height:.8em;border-radius:50%;background:#d9cfd4}
+.tv-tag{border-radius:99em;padding:.12em .7em;font-weight:800}
+.tv-row.live{background:linear-gradient(270deg,#eafaf0,#fff 85%)}
+.tv-row.live .tv-dot{background:#16a34a;box-shadow:0 0 0 .3em #16a34a2e;animation:tvP 2s infinite}
+.tv-row.live .tv-tag{background:#16a34a;color:#fff}
+.tv-row.prep{background:linear-gradient(270deg,#f3edff,#fff 85%)}
+.tv-row.prep .tv-dot{background:#7c3aed}
+.tv-row.prep .tv-tag{background:#7c3aed;color:#fff}
+.tv-row.done{opacity:.45}
+.tv-row.off b{text-decoration:line-through;text-decoration-thickness:.08em;color:#9b8a91}
+.tv-row.off .tv-dot{background:#dc2626}
+.tv-row.off .tv-tag{background:#fde8e8;color:#b91c1c}
+.tv-row .tv-sub{color:#6d28d9}
+.tv-card.svc h2{color:#0f5b8a;background:linear-gradient(270deg,#e9f3fb,#fff)}
+.tv-card.svc h2::before{background:linear-gradient(#1f7fbf,#0f5b8a)}
+.tv-foot{display:flex;align-items:center;gap:2.4rem;padding:1.1rem 3rem;background:#3d0b20;color:#fff;font-size:1.7rem;font-weight:700}
+.tv-foot .tv-ph{font-size:2.1rem;font-weight:800;letter-spacing:.05rem}
+.tv-foot .tv-ad{color:#f2c2d1}
+.tv-leg{margin-inline-start:auto;display:flex;gap:1.4rem;font-size:1.45rem}
+.tv-leg span{display:flex;align-items:center;gap:.6rem}
+.tv-leg i{width:1.1rem;height:1.1rem;border-radius:50%}
+.tv-empty{font-size:3rem;font-weight:800;color:#a3264a;text-align:center;margin-top:20vh}
+@media (orientation:portrait){html.tv{font-size:calc(100vw / 108)}.tv-body{columns:3}}
+</style>
 </head>
 <body>
+<div id="tv" aria-live="polite">
+  <div class="tv-top"><img class="tv-logo" src="img/logo.png" alt="مجمع الإصلاح الطبي"><div class="tv-ttl"><h1>جدول العيادات اليوم</h1><p id="tvDate"></p></div>
+    <div class="tv-now"><span class="tv-live"><i></i><span id="tvCount">بيتحدّث لوحده</span></span><span class="tv-clock" id="tvClock"></span></div></div>
+  <div class="tv-main"><div class="tv-body" id="tvBody"></div></div>
+  <div class="tv-foot"><span>للاستفسار والحجز</span><span class="tv-ph" id="tvPh"></span><span class="tv-ad" id="tvAd"></span>
+    <span class="tv-leg"><span><i style="background:#16a34a"></i>شغالة دلوقتي</span><span><i style="background:#7c3aed"></i>الحجز بدأ</span><span><i style="background:#dc2626"></i>معتذر</span></span></div>
+</div>
+
 <aside class="sidebar">
   <div class="side-hero"><div class="side-logo"><img src="img/logo-side.png" alt="مجمع الإصلاح الطبي"></div><div class="side-app"><b>جدول العيادات</b><small id="sideDate"></small></div></div>
   <div class="nav-label">الأقسام</div>
@@ -983,8 +1053,8 @@ opacity:0;transform:translateY(14px) scale(.9);pointer-events:none;transition:op
     <div class="bar"><div><div class="eyebrow">للفيس بوك والواتساب</div><h2>نشر خبر</h2><p class="note">اكتب الخبر، وهتطلعلك صورة بشعار المجمع ونص جاهز للنشر.</p></div></div>
     <div class="tp-box" id="tplBox"><div class="tp-h"><b>قوالب جاهزة</b><span>اختار القالب، والصورة تطلع بالبيانات من الجدول لوحدها</span></div>
       <div class="tp-grid" id="tplGrid"></div><div class="tp-ctl" id="tplCtl" hidden></div></div>
-    <div class="tp-sep"><span>أو اكتب خبر بنفسك</span></div>
-    <div class="post-grid">
+    <div class="tp-sep"><button type="button" class="wr-btn" id="wrBtn" aria-expanded="false" aria-controls="wrBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>اكتب خبر بنفسك</span><i aria-hidden="true">⌄</i></button></div>
+    <div class="post-grid" id="wrBox" hidden>
       <form class="panel f" id="pfForm">
         <label>النوع<select id="pfK"></select></label>
         <label>التاريخ (اختياري)<input type="date" id="pfD"></label>
@@ -1958,7 +2028,59 @@ function loginDialog(kind){
 
 /* ---------- render & routing ---------- */
 const TITLES = {rooms:'التسكين', guide:'دليل السيستم', today:'النهارده', day:'جدول اليوم', week:'الجدول الأسبوعي', search:'بحث', reply:'ردود جاهزة', changes:'التعديلات والإعلانات', board:'لوحة التنبيهات', team:'رسايل الفريق', post:'نشر خبر', manage:'الإدارة'};
+/* ---------- TV screen (?tv): today's clinics, live ---------- */
+const TV = document.documentElement.classList.contains('tv');
+const tvMin = hm => { const [h, m] = String(hm || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+function renderTV(){
+  const box = $('#tvBody'); if(!box) return;
+  const ds = todayStr(), d0 = parseD(ds), now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+  $('#tvDate').textContent = `${DAYN[d0.getDay()]} ${arD(d0.getDate())} ${PMONTH[d0.getMonth()]} ${arD(d0.getFullYear())}`;
+  $('#tvPh').textContent = arD(PINFO.phones.join('  •  ')); $('#tvAd').textContent = PINFO.addr;
+  const L = daySlots(ds).filter(x => x.sp !== NOSP).sort((a, b) => a.s.localeCompare(b.s));
+  const g = {}; L.forEach(x => { const k = rDep(x.sp); (g[k] = g[k] || []).push(x); });
+  let live = 0;
+  const row = x => {
+    const d = doc(x.d), f = d.g === 'f', k = x.st?.k, a = tvMin(x.s), e = tvMin(x.e), off = k === 'abs';
+    let cls = '', tag = '', name = tName(d.n), extra = '';
+    if(off){ cls = 'off'; tag = x.ch?.t === 'vac' || /اجاز|إجاز/.test(x.st.txt || '') ? 'إجازة' : (f ? 'معتذرة' : 'معتذر'); }
+    else if(nm >= a && nm < e){ cls = 'live'; tag = 'شغالة دلوقتي'; live++; }
+    else if(nm >= a - 30 && nm < a){ cls = 'prep'; tag = 'الحجز بدأ'; }
+    else if(nm >= e) cls = 'done';
+    if(k === 'sub'){ const sn = x.ch && x.ch.show === false ? 'طبيب بديل' : tName(x.st.sub); extra = `<span class="tv-sub">بدل ${esc(name)}</span>`; name = sn; }
+    else if(k === 'cover') extra = `<span class="tv-sub">${esc(x.st.txt)}</span>`;
+    else if(k === 'late') extra = `<span class="tv-sub">${esc(x.st.txt)}</span>`;
+    else if(k === 'time') extra = '<span class="tv-sub">ميعاد متغير</span>';
+    const fl = floorOf(x.r);
+    return `<div class="tv-row ${cls}"><i class="tv-dot"></i><b>${esc(name)}</b><span class="tv-tm">${esc(tT(x.s, x.e))}</span>
+      <span class="tv-ds">${fl ? `<span class="tv-fl">${esc(fl)}</span>` : ''}${tag ? `<span class="tv-tag">${tag}</span>` : ''}${extra}</span></div>`;
+  };
+  const cards = Object.keys(g).sort(byAr).map(k => `<div class="tv-card"><h2>${esc(k)}<small>${arD(g[k].length)} ${g[k].length > 2 && g[k].length < 11 ? 'عيادات' : 'عيادة'}</small></h2>${g[k].map(row).join('')}</div>`);
+  // fixed services of the day
+  const w = d0.getDay(), sv = [];
+  try{ physRows(w).forEach(p => sv.push({t: (p.t.startsWith('جلسات') ? '' : 'عيادة ') + p.t, s: p.s, e: p.e, fl: p.fl || 'الدور الأرضي'})); }catch(err){}
+  IFIX.filter(r => r[1] !== 'العلاج الطبيعي').forEach(r => sv.push({t: r[3], s: r[4], e: r[5], fl: r[0]}));
+  sv.push({t: 'استقبال الأطفال والحضانات والتمريض المنزلي', tm: '٢٤ ساعة'});
+  cards.push(`<div class="tv-card svc"><h2>خدمات المجمع</h2>${sv.map(v => { const on = v.s && nm >= tvMin(v.s) && nm < tvMin(v.e);
+    return `<div class="tv-row${on || v.tm ? ' live' : ''}"><i class="tv-dot"></i><b style="font-size:1.3em;white-space:normal">${esc(v.t)}</b><span class="tv-tm">${esc(v.tm || (v.s ? tT(v.s, v.e) : ''))}</span>${v.fl ? `<span class="tv-ds"><span class="tv-fl">${esc(v.fl)}</span></span>` : ''}</div>`; }).join('')}</div>`);
+  box.innerHTML = L.length ? cards.join('') : '<p class="tv-empty">مفيش عيادات النهارده</p>';
+  $('#tvCount').textContent = live ? `${arD(live)} ${live > 2 && live < 11 ? 'عيادات شغالة' : 'عيادة شغالة'} دلوقتي` : 'بيتحدّث لوحده';
+  tvFit();
+}
+function tvFit(){
+  const box = $('#tvBody'), main = box.parentNode; let k = 1.6; box.style.setProperty('--k', k);
+  // shrink until every card fits on the screen at once
+  for(let i = 0; i < 40 && (box.scrollWidth > box.clientWidth + 2 || box.scrollHeight > main.clientHeight + 2); i++){ k *= .95; box.style.setProperty('--k', k.toFixed(3)); }
+}
+if(TV) setTimeout(() => {   // after the whole script has run
+  const tick = () => { const n = new Date(), h = n.getHours(), m = n.getMinutes(); $('#tvClock').textContent = arD(`${h % 12 || 12}:${String(m).padStart(2, '0')}`) + (h < 12 ? ' ص' : ' م'); };
+  tick(); setInterval(tick, 5000);
+  let lastDay = todayStr(), lastMin = -1;
+  setInterval(() => { const n = new Date(); if(todayStr() !== lastDay) location.reload(); if(n.getMinutes() !== lastMin){ lastMin = n.getMinutes(); renderTV(); } }, 15000);
+  setTimeout(() => location.reload(), 4 * 3600 * 1000);   // pick up page updates a few times a day
+  addEventListener('resize', () => renderTV());
+}, 0);
 function render(){
+  if(TV){ renderTV(); return; }
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === S.view ? 'page' : 'false'));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + S.view));
   $('#mIn').setAttribute('aria-pressed', String(!pub())); $('#mPub').setAttribute('aria-pressed', String(pub()));
@@ -3617,7 +3739,7 @@ $('#pfForm').onsubmit = async e => {
   openShare('news', p);
 };
 $('#pfList').onclick = async e => {
-  const u = e.target.closest('[data-pfuse]'); if(u){ const n = S.news.find(x => x.id === u.dataset.pfuse); if(!n) return; $('#pfK').value = n.k || 'news'; $('#pfT').value = n.title || ''; $('#pfB').value = n.body || ''; $('#pfD').value = n.date || ''; $('#pfImg').value = ''; pfImgEl = null; pfEdit = n.id; pfPreview(); $('#pfForm').scrollIntoView({behavior:'smooth'}); return; }
+  const u = e.target.closest('[data-pfuse]'); if(u){ const n = S.news.find(x => x.id === u.dataset.pfuse); if(!n) return; $('#pfK').value = n.k || 'news'; $('#pfT').value = n.title || ''; $('#pfB').value = n.body || ''; $('#pfD').value = n.date || ''; $('#pfImg').value = ''; pfImgEl = null; pfEdit = n.id; pfPreview(); if($('#wrBox').hidden) $('#wrBtn').click(); $('#pfForm').scrollIntoView({behavior:'smooth'}); return; }
   const d = e.target.closest('[data-pfdel]'); if(d && confirm('تمسح الخبر ده من الأرشيف؟')){ try{ await del('news', d.dataset.pfdel); if(pfEdit === d.dataset.pfdel) pfEdit = ''; }catch(err){ fail(err); } }
 };
 $('#bkOut').onclick = backupOut;
@@ -3868,4 +3990,5 @@ b.addEventListener('click',()=>{
   sc.scrollBy({top:dy,behavior:'smooth'});
 });
 })();</script>
+<script>(function(){const b=document.getElementById('wrBtn'),x=document.getElementById('wrBox');if(!b||!x)return;b.addEventListener('click',()=>{const o=x.hidden;x.hidden=!o;b.setAttribute('aria-expanded',o);b.querySelector('span').textContent=o?'اقفل كتابة الخبر':'اكتب خبر بنفسك';if(o)x.scrollIntoView({behavior:'smooth',block:'start'});});})();</script>
 </body></html>
