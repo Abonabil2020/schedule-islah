@@ -836,7 +836,14 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
 @keyframes tvP{50%{box-shadow:0 0 0 .9rem #22c55e00}}
 .tv-clock{font-size:5rem;font-weight:800;color:#1d2433;letter-spacing:.1rem;font-variant-numeric:tabular-nums;min-width:20rem;text-align:center;background:#f6edf1;border-radius:1.6rem;padding:.4rem 1.8rem}
 .tv-main{flex:1;min-height:0;padding:1.8rem 3rem 1.2rem;overflow:hidden}
-.tv-body{font-size:calc(var(--k,1) * 1rem);columns:5;column-gap:1.6em;height:100%}
+.tv-body{font-size:calc(var(--k,1) * 1rem)}
+.tv-floor{margin-bottom:1.2em}
+.tv-fh{display:flex;align-items:center;gap:.8em;margin:0 0 .9em;font-size:2.1em;font-weight:800;color:#fff}
+.tv-fh span{background:linear-gradient(270deg,#5a1230,#a3264a);border-radius:.6em;padding:.25em 1em;box-shadow:0 .4em 1em -.4em #5a123088}
+.tv-fh small{font-size:.6em;color:#8a5a6b;font-weight:700}
+.tv-fh::after{content:"";flex:1;height:.12em;background:linear-gradient(270deg,#e2c3cf,transparent)}
+.tv-floor.g .tv-fh span{background:linear-gradient(270deg,#0f5b8a,#1f7fbf);box-shadow:0 .4em 1em -.4em #0f5b8a88}
+.tv-cols{column-gap:1.6em}
 .tv-card{break-inside:avoid;background:#fff;border-radius:1.4em;margin:0 0 1.4em;box-shadow:0 .5em 1.6em -.6em #5a123033;overflow:hidden;border:.1em solid #f0e4ea}
 .tv-card h2{margin:0;display:flex;align-items:center;gap:.6em;font-size:1.75em;font-weight:800;color:#5a1230;padding:.65em .9em .5em;background:linear-gradient(270deg,#fbeef3,#fff)}
 .tv-card h2::before{content:"";width:.32em;height:1.1em;border-radius:.3em;background:linear-gradient(#a3264a,#5a1230)}
@@ -868,7 +875,7 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
 .tv-leg span{display:flex;align-items:center;gap:.6rem}
 .tv-leg i{width:1.1rem;height:1.1rem;border-radius:50%}
 .tv-empty{font-size:3rem;font-weight:800;color:#a3264a;text-align:center;margin-top:20vh}
-@media (orientation:portrait){html.tv{font-size:calc(100vw / 108)}.tv-body{columns:3}}
+@media (orientation:portrait){html.tv{font-size:calc(100vw / 108)}}
 </style>
 </head>
 <body>
@@ -2037,7 +2044,7 @@ function renderTV(){
   $('#tvDate').textContent = `${DAYN[d0.getDay()]} ${arD(d0.getDate())} ${PMONTH[d0.getMonth()]} ${arD(d0.getFullYear())}`;
   $('#tvPh').textContent = arD(PINFO.phones.join('  •  ')); $('#tvAd').textContent = PINFO.addr;
   const L = daySlots(ds).filter(x => x.sp !== NOSP).sort((a, b) => a.s.localeCompare(b.s));
-  const g = {}; L.forEach(x => { const k = rDep(x.sp); (g[k] = g[k] || []).push(x); });
+  const F = {}; L.forEach(x => { const fl = floorOf(x.r) || NOFL, k = rDep(x.sp); F[fl] = F[fl] || {}; (F[fl][k] = F[fl][k] || []).push(x); });
   let live = 0;
   const row = x => {
     const d = doc(x.d), f = d.g === 'f', k = x.st?.k, a = tvMin(x.s), e = tvMin(x.e), off = k === 'abs';
@@ -2050,26 +2057,31 @@ function renderTV(){
     else if(k === 'cover') extra = `<span class="tv-sub">${esc(x.st.txt)}</span>`;
     else if(k === 'late') extra = `<span class="tv-sub">${esc(x.st.txt)}</span>`;
     else if(k === 'time') extra = '<span class="tv-sub">ميعاد متغير</span>';
-    const fl = floorOf(x.r);
     return `<div class="tv-row ${cls}"><i class="tv-dot"></i><b>${esc(name)}</b><span class="tv-tm">${esc(tT(x.s, x.e))}</span>
-      <span class="tv-ds">${fl ? `<span class="tv-fl">${esc(fl)}</span>` : ''}${tag ? `<span class="tv-tag">${tag}</span>` : ''}${extra}</span></div>`;
+      ${tag || extra ? `<span class="tv-ds">${tag ? `<span class="tv-tag">${tag}</span>` : ''}${extra}</span>` : ''}</div>`;
   };
-  const cards = Object.keys(g).sort(byAr).map(k => `<div class="tv-card"><h2>${esc(k)}<small>${arD(g[k].length)} ${g[k].length > 2 && g[k].length < 11 ? 'عيادات' : 'عيادة'}</small></h2>${g[k].map(row).join('')}</div>`);
+  const card = (k, list) => `<div class="tv-card"><h2>${esc(k)}<small>${arD(list.length)} ${list.length > 2 && list.length < 11 ? 'عيادات' : 'عيادة'}</small></h2>${list.map(row).join('')}</div>`;
+  const ground = 'الدور الأرضي';
   // fixed services of the day
-  const w = d0.getDay(), sv = [];
+  const w = d0.getDay(), sv = []; if(!F[ground]) F[ground] = {};
   try{ physRows(w).forEach(p => sv.push({t: (p.t.startsWith('جلسات') ? '' : 'عيادة ') + p.t, s: p.s, e: p.e, fl: p.fl || 'الدور الأرضي'})); }catch(err){}
   IFIX.filter(r => r[1] !== 'العلاج الطبيعي').forEach(r => sv.push({t: r[3], s: r[4], e: r[5], fl: r[0]}));
   sv.push({t: 'استقبال الأطفال والحضانات والتمريض المنزلي', tm: '٢٤ ساعة'});
-  cards.push(`<div class="tv-card svc"><h2>خدمات المجمع</h2>${sv.map(v => { const on = v.s && nm >= tvMin(v.s) && nm < tvMin(v.e);
-    return `<div class="tv-row${on || v.tm ? ' live' : ''}"><i class="tv-dot"></i><b style="font-size:1.3em;white-space:normal">${esc(v.t)}</b><span class="tv-tm">${esc(v.tm || (v.s ? tT(v.s, v.e) : ''))}</span>${v.fl ? `<span class="tv-ds"><span class="tv-fl">${esc(v.fl)}</span></span>` : ''}</div>`; }).join('')}</div>`);
-  box.innerHTML = L.length ? cards.join('') : '<p class="tv-empty">مفيش عيادات النهارده</p>';
+  const svc = `<div class="tv-card svc"><h2>خدمات المجمع</h2>${sv.map(v => { const on = v.s && nm >= tvMin(v.s) && nm < tvMin(v.e);
+    return `<div class="tv-row${on || v.tm ? ' live' : ''}"><i class="tv-dot"></i><b style="font-size:1.3em;white-space:normal">${esc(v.t)}</b><span class="tv-tm">${esc(v.tm || (v.s ? tT(v.s, v.e) : ''))}</span>${v.fl ? `<span class="tv-ds"><span class="tv-fl">${esc(v.fl)}</span></span>` : ''}</div>`; }).join('')}</div>`;
+  const floors = Object.keys(F).sort((a, b) => floorIdx(a) - floorIdx(b));
+  box.innerHTML = L.length ? floors.map(fl => { const ks = Object.keys(F[fl]).sort(byAr), cards = ks.map(k => card(k, F[fl][k])); if(fl === ground) cards.push(svc);
+    const n = ks.reduce((t, k) => t + F[fl][k].length, 0);
+    return `<div class="tv-floor${fl === ground ? ' g' : ''}"><div class="tv-fh"><span>${esc(fl)}</span><small>${arD(n)} ${n > 2 && n < 11 ? 'عيادات' : 'عيادة'}</small></div><div class="tv-cols" style="columns:${Math.min(5, cards.length)}">${cards.join('')}</div></div>`; }).join('')
+    : '<p class="tv-empty">مفيش عيادات النهارده</p>';
   $('#tvCount').textContent = live ? `${arD(live)} ${live > 2 && live < 11 ? 'عيادات شغالة' : 'عيادة شغالة'} دلوقتي` : 'بيتحدّث لوحده';
   tvFit();
 }
 function tvFit(){
   const box = $('#tvBody'), main = box.parentNode; let k = 1.6; box.style.setProperty('--k', k);
   // shrink until every card fits on the screen at once
-  for(let i = 0; i < 40 && (box.scrollWidth > box.clientWidth + 2 || box.scrollHeight > main.clientHeight + 2); i++){ k *= .95; box.style.setProperty('--k', k.toFixed(3)); }
+  const lim = () => main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom), low = () => Math.max(0, ...[...box.querySelectorAll('.tv-card,.tv-fh')].map(c => c.getBoundingClientRect().bottom));
+  for(let i = 0; i < 40 && low() > lim() + 1; i++){ k *= .95; box.style.setProperty('--k', k.toFixed(3)); }
 }
 if(TV) setTimeout(() => {   // after the whole script has run
   const tick = () => { const n = new Date(), h = n.getHours(), m = n.getMinutes(); $('#tvClock').textContent = arD(`${h % 12 || 12}:${String(m).padStart(2, '0')}`) + (h < 12 ? ' ص' : ' م'); };
