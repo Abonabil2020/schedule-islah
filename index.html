@@ -793,6 +793,19 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
 .top .auth-btn:hover{background:#f6edf1!important}
 @media(max-width:820px){.top .ctrls{padding:3px!important}.top .sync{padding:0 6px!important}}
 </style>
+<style id="up">
+.up-btn{position:fixed;left:22px;bottom:22px;z-index:60;width:50px;height:50px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;
+background:linear-gradient(135deg,#a3264a,#5a1230);color:#fff;box-shadow:0 10px 24px -6px #5a123088,0 0 0 4px #ffffffcc;
+opacity:0;transform:translateY(14px) scale(.9);pointer-events:none;transition:opacity .2s,transform .2s}
+.up-btn.show{opacity:1;transform:none;pointer-events:auto}
+.up-btn:hover{transform:translateY(-2px)}
+.up-btn:focus-visible{outline:3px solid #f2b6c9;outline-offset:3px}
+.up-btn svg{width:22px;height:22px}
+.up-btn .up-tip{position:absolute;left:58px;white-space:nowrap;background:#3d0b20;color:#fff;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:8px;opacity:0;transition:opacity .15s;pointer-events:none}
+.up-btn:hover .up-tip{opacity:1}
+@media(max-width:820px){.up-btn{left:14px;bottom:16px;width:46px;height:46px}.up-btn .up-tip{display:none}}
+@media print{.up-btn{display:none}}
+</style>
 </head>
 <body>
 <aside class="sidebar">
@@ -3787,4 +3800,26 @@ route();
 </html>
 
 <script>(function(){const el=document.getElementById('sideDate');if(!el)return;const D=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],a=v=>String(v).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);const f=()=>{const n=new Date();el.textContent=D[n.getDay()]+' '+a(n.getDate())+' '+M[n.getMonth()];};f();setInterval(f,60000);})();</script>
+<button type="button" class="up-btn" id="upBtn" aria-label="اطلع لفوق جزء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg><span class="up-tip">اطلع لفوق</span></button>
+<script>(function(){
+const b=document.getElementById('upBtn');if(!b)return;
+const MIN=350,SEL='h2,h3,h4,.rm-flh,td.grp,.gd-h,.eyebrow';
+// the page itself, or a scrolled box inside it (like the weekly table)
+const pick=()=>{if(scrollY>MIN)return window;let best=null;const v=document.querySelector('.view.on');if(!v)return null;
+  v.querySelectorAll('*').forEach(e=>{if(e.scrollTop>MIN&&e.scrollHeight>e.clientHeight+5&&(!best||e.scrollTop>best.scrollTop))best=e;});return best;};
+const show=()=>b.classList.toggle('show',!!pick());
+document.addEventListener('scroll',show,{passive:true,capture:true});show();
+b.addEventListener('click',()=>{
+  const sc=pick();if(!sc)return;const win=sc===window,view=document.querySelector('.view.on')||document.body;
+  const top=win?80:sc.getBoundingClientRect().top+((sc.querySelector('thead')||{}).offsetHeight||0)+4;
+  const H=win?innerHeight:sc.clientHeight,cur=win?scrollY:sc.scrollTop;
+  // the nearest section heading above the current top, but never more than about one screen up
+  let best=null;const lim=top-Math.max(H*0.4,8);
+  (win?view:sc).querySelectorAll(SEL).forEach(el=>{if(!el.offsetParent)return;const t=el.getBoundingClientRect().top;if(t<lim&&(best===null||t>best))best=t;});
+  let dy=best===null?-cur:best-top;
+  if(dy<-H*1.1)dy=-H*0.85;
+  if(cur+dy<120)dy=-cur;
+  sc.scrollBy({top:dy,behavior:'smooth'});
+});
+})();</script>
 </body></html>
