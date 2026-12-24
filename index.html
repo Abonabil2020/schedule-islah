@@ -889,6 +889,32 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
 .hj-prev pre{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:17px;line-height:1.9;background:#f4fbf6;border:1px solid #d5eedd;border-radius:16px;padding:18px 20px;min-height:260px;color:#1d2433}
 @media(max-width:900px){.hj-grid{grid-template-columns:1fr}}
 </style>
+<style id="tdsum">
+.tds{padding:18px 20px;margin-bottom:16px}
+.tds-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tds-h h3{margin:0;font-size:19px}
+.tds-h .note{margin:0}
+.tds-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tds-t{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:16px;background:#fff;border:1.5px solid var(--tc-b);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.tds-t::before{content:"";position:absolute;inset:0 0 auto auto;width:5px;height:100%;background:var(--tc)}
+.tds-t b{font-size:34px;line-height:1.1;color:var(--tc);font-weight:800}
+.tds-t span{font-size:15px;font-weight:700;color:#3a2a32}
+.tds-t:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px var(--tc)}
+.tds-t:focus-visible{outline:3px solid var(--tc)}
+.tds-t[aria-pressed=true]{background:var(--tc-bg);box-shadow:0 0 0 2px var(--tc) inset}
+.tds-t.zero{opacity:.5;cursor:default}.tds-t.zero:hover{transform:none;box-shadow:none}
+.tds-t.abs{--tc:#c0392b;--tc-b:#f3d3cf;--tc-bg:#fdf1ef}
+.tds-t.sub{--tc:#7b3fb0;--tc-b:#e4d5f1;--tc-bg:#f6f0fb}
+.tds-t.time{--tc:#c27a0e;--tc-b:#f3e2c2;--tc-bg:#fdf7ec}
+.tds-t.add{--tc:#1d7a4c;--tc-b:#cfe9dc;--tc-bg:#eff8f3}
+.tds-d{margin-top:12px;border-top:1px dashed #ead9e1;padding-top:8px}
+.tds-d[hidden]{display:none}
+.tds-ack{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tds-ok{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#1d7a4c;background:#eff8f3;border:1px solid #cfe9dc;border-radius:999px;padding:7px 14px;font-size:14px}
+.tds-who{all:unset;cursor:pointer;font-size:14px;font-weight:700;color:#7a1838;text-decoration:underline;text-underline-offset:3px}
+.tds-none{margin:0;color:#1d7a4c;font-weight:700}
+@media(max-width:900px){.tds-tiles{grid-template-columns:1fr 1fr}.tds-t b{font-size:28px}}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -976,6 +1002,7 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
     <div class="bar"><div><div class="eyebrow">للاستقبال والتمريض وفريق العمل</div><h2>النهارده في المجمع</h2><p class="note">الاعتذارات وجدول اليوم وتفاصيل الأدوار والتنبيهات في صفحة واحدة، وبتتحدّث لوحدها مع أي تعديل.</p></div>
       <div class="ctrls"><button type="button" class="btn" id="tdChImg">صورة تعديلات النهارده</button><button type="button" class="btn ghost" id="tdSheet">صورة الشيت الداخلي</button><button type="button" class="btn ghost" id="tdPoster">صورة الجدول للناس</button></div></div>
     <div class="day-hero td-hero"><div><span class="eyebrow">النهارده</span><h3 id="tdDate"></h3><p id="tdSub"></p></div><div class="td-now" id="tdNow"></div></div>
+    <div class="panel tds" id="tdSum"></div>
     <div class="td-cols">
       <div class="td-stack">
         <div class="panel td-box td-ch"><div class="td-bh"><h3>اعتذارات وتعديلات النهارده</h3><a href="#changes" class="note">كل التعديلات ←</a></div><div id="tdCh"></div></div>
@@ -3739,10 +3766,41 @@ function renderRooms(){
       return `<article class="rm-card${live ? ' is-live' : prep ? ' is-prep' : ''}${rr.length ? '' : ' empty'}"><header><div><b>${esc(base(r))}</b></div>${no(r) ? `<span class="rm-no">${esc(no(r))}</span>` : ''}${live ? '<i class="rm-lamp">شغالة</i>' : prep ? '<i class="rm-lamp">الحجز بدأ</i>' : ''}</header><div class="rm-body">${rows || '<p class="rm-none">الحجرة فاضية</p>'}</div></article>`;
     }).join('')}</div></section>`; }).join('');
 }
+
+/* ---------- today's changes summary (reception / call centre) ---------- */
+let tdsOpen = '';
+const TDS = [['abs', 'اعتذارات'], ['sub', 'أطباء بدلاء'], ['time', 'تغييرات مواعيد'], ['add', 'عيادات إضافية']];
+// a slot can count in more than one box: an apology with a substitute is in «اعتذارات» and «أطباء بدلاء»
+const tdsKinds = s => { const k = s.st?.k; if(k === 'abs') return ['abs']; if(k === 'sub') return ['abs', 'sub']; if(k === 'cover') return ['sub']; if(k === 'time' || k === 'late') return ['time']; if(s.date) return ['add']; return []; };
+function tdsRow(s){
+  const d = doc(s.d), f = d.g === 'f', k = s.st?.k, loc = [s.r, floorOf(s.r)].filter(Boolean).join(' · ');
+  const lab = !k ? 'إضافية' : k === 'abs' || (k === 'sub' && tdsOpen === 'abs') ? (s.ch?.t === 'vac' ? 'إجازة' : f ? 'معتذرة' : 'معتذر') : k === 'sub' || k === 'cover' ? 'بديل' : k === 'late' ? 'تأخير' : 'ميعاد متغير';
+  const line = !k ? `${d.n} · عيادة زيادة النهارده` : k === 'cover' ? `${d.n} ${s.st.txt}` : k === 'sub' ? (tdsOpen === 'abs' ? `${d.n} ${f ? 'معتذرة' : 'معتذر'} · يحضر ${s.st.sub} ${f ? "بدالها" : "بداله"}` : `${s.st.sub} بدل ${d.n}`) : k === 'late' ? `${d.n} · ${s.st.txt}` : k === 'time' ? `${d.n} · الميعاد بقى ${range(s.s, s.e)}` : `${d.n} · العيادة مش هتنعقد`;
+  return `<div class="td-r"><span class="badge b-${!k ? 'new' : k === 'cover' || (k === 'sub' && tdsOpen !== 'abs') ? 'sub' : k === 'sub' ? 'abs' : k}">${lab}</span><strong class="dlink" data-doc="${esc(s.d)}">${esc(line)}</strong><small>${esc(s.sp)} · ${esc(range(s.s, s.e))}${loc ? ' · ' + esc(loc) : ''}${s.ch?.note ? ' · ' + esc(s.ch.note) : ''}</small></div>`;
+}
+function renderTdSum(t, list){
+  const box = $('#tdSum'); if(!box) return;
+  const by = {abs:[], sub:[], time:[], add:[]};
+  list.forEach(s => tdsKinds(s).forEach(k => by[k].push(s)));
+  const total = list.filter(s => tdsKinds(s).length).length;
+  if(tdsOpen && !by[tdsOpen].length) tdsOpen = '';
+  const aid = 'd' + t, mine = ackDoc(meId())[aid], seen = ackersOf(aid).length;
+  const tiles = TDS.map(([k, l]) => `<button type="button" class="tds-t ${k}${by[k].length ? '' : ' zero'}" data-tds="${k}" aria-pressed="${tdsOpen === k}"${by[k].length ? '' : ' tabindex="-1"'}><b>${by[k].length}</b><span>${l}</span></button>`).join('');
+  const ack = !total || !(meId()) ? '' : `<div class="tds-ack">${mine ? `<span class="tds-ok">✓ أكدت إنك شفت تغييرات النهارده · ${esc(hmOf(mine))}</span>` : `<button type="button" class="btn" id="tdsAck">شفت تغييرات النهارده</button>`}${S.canEdit ? `<button type="button" class="tds-who" id="tdsWho">${seen ? `أكّد ${seen} من الفريق` : 'لسه محدش أكّد'}</button>` : ''}</div>`;
+  box.innerHTML = `<div class="tds-h"><h3>ملخص تغييرات النهارده</h3><span class="note">${total ? 'دوس على أي رقم تظهرلك التفاصيل' : ''}</span></div>`
+    + (total ? `<div class="tds-tiles">${tiles}</div><div class="tds-d" id="tdsD"${tdsOpen ? '' : ' hidden'}>${tdsOpen ? by[tdsOpen].map(tdsRow).join('') : ''}</div>${ack}` : '<p class="tds-none">مفيش تغييرات النهارده. كل العيادات حسب الجدول.</p>');
+  if(S.canEdit && seen) resolveNames(ackersOf(aid));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-tds]'); if(b){ if(b.classList.contains('zero')) return; tdsOpen = tdsOpen === b.dataset.tds ? '' : b.dataset.tds; renderToday(); return; }
+  if(e.target.id === 'tdsAck'){ ackAlert('d' + todayStr()).then(() => toast('اتسجل إنك شفت تغييرات النهارده')); return; }
+  if(e.target.id === 'tdsWho'){ const t = todayStr(); seenDialog({id:'d' + t, title:'تغييرات ' + fmtDate(t)}); }
+});
 function renderToday(){
   const t = todayStr(), now = new Date(), hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
   const list = daySlots(t).filter(s => s.sp !== NOSP);
   const chs = list.filter(s => s.st);
+  renderTdSum(t, list);
   const joined = S.changes.filter(c => c.t === 'joined' && c.from === t), left = S.changes.filter(c => c.t === 'left' && c.from === t);
   const cases = list.reduce((a, s) => a + (s.n || 0), 0);
   $('#tdDate').textContent = fmtDate(t);
