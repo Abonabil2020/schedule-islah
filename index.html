@@ -3037,7 +3037,7 @@ function renderRooms(){
   $('#rmDate').value = t;
   const list = daySlots(t).filter(s => s.sp !== NOSP);
   const rooms = [...new Set(D.rooms.concat(list.map(s => s.r).filter(Boolean)))];
-  const fl = r => floorOf(r) || NOFL, floors = [...new Set(rooms.map(fl))].sort((a, b) => floorIdx(a) - floorIdx(b));
+  const fl = r => floorOf(r) || NOFL, floors = [...new Set(rooms.map(fl))].sort((a, b) => floorIdx(b) - floorIdx(a));
   const no = r => (/(\d+)\s*$/.exec(r) || [])[1] || '', base = r => r.replace(/\s*\d+\s*$/, '');
   $('#rmList').innerHTML = floors.map(f => { const rs = rooms.filter(r => fl(r) === f).sort(roomOrder);
     return `<section class="rm-floor"><div class="rm-flh"><h3>${esc(f)}</h3><span>${rs.length} ${rs.length > 2 && rs.length < 11 ? 'حجرات' : 'حجرة'}</span></div><div class="rm-grid">${rs.map(r => {
@@ -3053,7 +3053,7 @@ function renderRooms(){
         const cls = k === 'abs' ? 'off' : !today ? '' : s.e <= hm ? 'done' : s.s <= hm ? 'live' : soon(s) ? 'prep' : 'soon';
         const note = k === 'sub' ? 'بدل ' + d.n : k && k !== 'abs' ? s.st.txt : '';
         return `<div class="rm-dr ${cls}"><div class="rm-drh"><strong class="dlink" data-doc="${esc(s.d)}">${esc(who)}</strong>${state ? `<span class="rm-st">${esc(state)}</span>` : ''}</div><div class="rm-t">${esc(fmtT(s.s))} – ${esc(fmtT(s.e))}${cls === 'prep' ? `<em class="rm-left">يبدأ بعد ${left} دقيقة</em>` : ''}</div><div class="rm-m">${esc(s.sp)}${s.ds ? ' (' + esc(s.ds) + ')' : ''}${k !== 'abs' && s.n ? ' · ' + esc(s.n) + ' حالة' : ''}${note ? ' · ' + esc(note) : ''}</div></div>`; }).join('');
-      return `<article class="rm-card${live ? ' is-live' : prep ? ' is-prep' : ''}${rr.length ? '' : ' empty'}"><header><div><b>${esc(base(r))}</b><small>${esc(sps || 'مفيش عيادات في اليوم ده')}</small></div>${no(r) ? `<span class="rm-no">${esc(no(r))}</span>` : ''}${live ? '<i class="rm-lamp">شغالة</i>' : prep ? '<i class="rm-lamp">الحجز بدأ</i>' : ''}</header><div class="rm-body">${rows || '<p class="rm-none">الحجرة فاضية</p>'}</div></article>`;
+      return `<article class="rm-card${live ? ' is-live' : prep ? ' is-prep' : ''}${rr.length ? '' : ' empty'}"><header><div><b>${esc(base(r))}</b></div>${no(r) ? `<span class="rm-no">${esc(no(r))}</span>` : ''}${live ? '<i class="rm-lamp">شغالة</i>' : prep ? '<i class="rm-lamp">الحجز بدأ</i>' : ''}</header><div class="rm-body">${rows || '<p class="rm-none">الحجرة فاضية</p>'}</div></article>`;
     }).join('')}</div></section>`; }).join('');
 }
 function renderToday(){
