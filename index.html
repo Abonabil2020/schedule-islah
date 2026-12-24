@@ -20,6 +20,14 @@
 .land{position:fixed;inset:0;z-index:60;background:radial-gradient(1200px 600px at 50% -10%,#f8edf1,#f4f5f7 60%);overflow:auto;display:flex;flex-direction:column}
 .land[hidden]{display:none!important}
 #ov{z-index:70}
+.inf-find{position:relative;margin:4px 0 12px}
+.inf-find input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.inf-find input:focus{outline:none;border-color:var(--brand2)}
+.inf-res{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:320px;overflow:auto;box-shadow:0 8px 24px #0000001a}
+.inf-res button{display:block;width:100%;text-align:right;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 14px;cursor:pointer}
+.inf-res button:last-child{border-bottom:0}.inf-res button:hover{background:#fbf3f5}
+.inf-res b{display:block;font-size:15px}.inf-res small{color:var(--mute);font-size:12.5px}.inf-res .note{padding:10px 14px;margin:0}
+.inf-l.inf-hit{background:#fff4d6;border-radius:10px;transition:background .3s}
 .rm-floor{margin:0 0 26px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px}
 .rm-flh{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 4px 12px;margin-bottom:14px}
 .rm-flh h3{margin:0;font-size:22px;color:var(--brand2)}.rm-flh span{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:2px 9px}
@@ -741,6 +749,7 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
       <div class="panel" id="infoPanel">
         <h3>التخصص الدقيق وخدمات العيادات</h3>
         <p class="note">اختار العيادة، واكتب خدماتها والتخصص الدقيق لكل دكتور فيها. تقدر تكتب على كذا سطر. اللي هتكتبه هيظهر لما حد يدوس على اسم الدكتور، وفي «ردود جاهزة».</p>
+        <div class="inf-find"><input type="search" id="infQ" placeholder="ابحث باسم العيادة أو الدكتور" autocomplete="off"><div id="infRes" class="inf-res" hidden></div></div>
         <label class="inf-pick">العيادة<select id="infDep"></select></label>
         <div id="infBody"></div>
         <div class="ctrls" style="margin-top:14px"><button class="btn" type="button" id="infSave">حفظ</button><span class="note" id="infNote"></span></div>
@@ -1742,6 +1751,27 @@ document.addEventListener('input', e => { if(e.target.id === 'rpDoc'){ RP.doc = 
 /* ---------- precise specialty & clinic services ---------- */
 const svcOf = dep => (S.ov['svc:' + dep] || {}).t || '';
 let infDep = '', infDirty = false;
+function infGo(dep, did){
+  if(dep !== infDep){ if(infDirty && !confirm('فيه كلام ماتحفظش. تكمّل من غير حفظ؟')) return; infDirty = false; infDep = dep; $('#infNote').textContent = ''; renderInfo(); }
+  $('#infQ').value = ''; $('#infRes').hidden = true;
+  const t = did ? document.querySelector(`#infBody [data-dsp="${did}"]`) : $('#infSvc');
+  if(t){ t.scrollIntoView({behavior:'smooth', block:'center'}); const l = t.closest('.inf-l'); l.classList.add('inf-hit'); setTimeout(() => l.classList.remove('inf-hit'), 1800); setTimeout(() => t.focus({preventScroll:true}), 350); }
+}
+function infSearch(){
+  const q = norm($('#infQ').value.trim()), box = $('#infRes');
+  if(!q){ box.hidden = true; box.innerHTML = ''; return; }
+  const gone = leftBy(todayStr()), sl = allSlots().filter(s => s.sp !== NOSP && !gone.has(s.d));
+  const deps = [...new Set(sl.map(s => rDep(s.sp)))].filter(d => norm(d).includes(q)).sort((a, b) => a.localeCompare(b, 'ar'));
+  const seen = new Set(), docs = [];
+  sl.forEach(s => { const d = doc(s.d), k = s.d + '|' + rDep(s.sp); if(seen.has(k) || !(norm(d.n).includes(q) || norm(d.full || '').includes(q))) return; seen.add(k); docs.push([d, rDep(s.sp)]); });
+  docs.sort((a, b) => a[0].n.localeCompare(b[0].n, 'ar'));
+  box.innerHTML = deps.map(d => `<button type="button" data-ifd="${esc(d)}"><b>عيادة ${esc(d)}</b><small>خدمات العيادة ودكاترتها</small></button>`).join('') +
+    docs.slice(0, 30).map(([d, dp]) => `<button type="button" data-ifd="${esc(dp)}" data-ifid="${esc(d.id)}"><b>${esc(d.n)}</b><small>${esc(dp)}${d.dsp ? ' · ' + esc(d.dsp.split('\n')[0]) : ' · لسه التخصص الدقيق متكتبش'}</small></button>`).join('') ||
+    '<p class="note">مفيش عيادة ولا دكتور بالاسم ده.</p>';
+  box.hidden = false;
+}
+document.addEventListener('input', e => { if(e.target.id === 'infQ') infSearch(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#infRes [data-ifd]'); if(b) infGo(b.dataset.ifd, b.dataset.ifid || ''); });
 function renderInfo(){
   if(infDirty) return;
   const deps = [...new Set(allSlots().filter(s => s.sp !== NOSP).map(s => rDep(s.sp)))].sort((a, b) => a.localeCompare(b, 'ar'));
