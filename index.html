@@ -877,6 +877,18 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
 .tv-empty{font-size:3rem;font-weight:800;color:#a3264a;text-align:center;margin-top:20vh}
 @media (orientation:portrait){html.tv{font-size:calc(100vw / 108)}}
 </style>
+<style id="hj">
+.hj-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+.hj-form input{font-size:16px}
+.hj-form input[type=tel]{min-height:46px;box-sizing:border-box;width:100%;border:1px solid #e6d6de;border-radius:12px;padding:8px 12px;background:#fff;font:inherit;font-size:16px;text-align:right}
+.hj-form input[type=tel]:focus{outline:2px solid #a3264a55;border-color:#a3264a}
+.hj-seg{display:inline-flex;gap:4px;background:#f6edf1;border:1px solid #ecdbe3;border-radius:999px;padding:4px;justify-self:start;width:max-content}
+.hj-seg button{border:0;background:transparent;font:inherit;font-weight:800;font-size:15px;color:#7d6470;padding:8px 22px;border-radius:999px;cursor:pointer}
+.hj-seg button[aria-pressed=true]{background:linear-gradient(135deg,#a3264a,#5a1230);color:#fff;box-shadow:0 3px 8px #a3264a4d}
+.hj-pic{margin-top:18px}.hj-pic img{display:block;width:100%;border-radius:16px;box-shadow:0 10px 28px -12px #5a123055;margin:8px 0 12px}
+.hj-prev pre{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:17px;line-height:1.9;background:#f4fbf6;border:1px solid #d5eedd;border-radius:16px;padding:18px 20px;min-height:260px;color:#1d2433}
+@media(max-width:900px){.hj-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -901,6 +913,7 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
     <a href="#search" data-v="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>بحث<i class="th">دوّر على دكتور أو تخصص</i></span></a>
     <b class="tgrp" id="grpTalk">الناس والفريق</b>
     <a href="#reply" data-v="reply" id="tabReply"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>ردود جاهزة<i class="th">ردود على أسئلة الناس</i></span></a>
+    <a href="#hijama" data-v="hijama" id="tabHj"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M12 12v5M9.5 14.5h5"/></svg><span>حجز حجامة<i class="th">رسالة الحجز جاهزة للإرسال</i></span></a>
     <a href="#board" data-v="board" id="tabBoard"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg><span>لوحة التنبيهات<i class="th">تنبيهات للفريق كله</i></span><b class="nbadge" id="bdBadge" hidden></b></a>
     <a href="#team" data-v="team" id="tabTeam"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg><span>رسايل الفريق<i class="th">كلام بين الفريق</i></span><b class="nbadge" id="tmBadge" hidden></b></a>
     <b class="tgrp" id="grpAdm">التعديلات والإدارة</b>
@@ -1014,6 +1027,23 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
     <div id="results" style="margin-top:16px"></div>
   </section>
 
+  <section class="view" id="v-hijama">
+    <div class="rx-hero"><div><h2>حجز حجامة</h2><p>املا بيانات الحالة، والرسالة هتتكتب لوحدها بنفس الشكل. انسخها أو ابعتها واتساب. مفيش حاجة بتتحفظ في السيستم.</p></div>
+      <div class="rx-hico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M12 12v5M9.5 14.5h5"/></svg></div></div>
+    <div class="hj-grid">
+      <form class="panel f hj-form" id="hjForm" autocomplete="off">
+        <div class="full hj-seg" role="group" aria-label="نوع الحجامة"><button type="button" data-hjg="سيدات" aria-pressed="true">سيدات</button><button type="button" data-hjg="رجال" aria-pressed="false">رجال</button></div>
+        <label class="full">اسم الحالة<input type="text" id="hjName" maxlength="120" placeholder="الاسم بالكامل"></label>
+        <label class="full">ملاحظة تحت الاسم (اختياري)<input type="text" id="hjNote" maxlength="160" placeholder="مثلاً: والدة د. فلان (قسم الأسنان)"></label>
+        <label class="full">رقم التليفون<input type="tel" id="hjPhone" inputmode="tel" maxlength="20" placeholder="01xxxxxxxxx" dir="ltr"></label>
+        <label>اليوم<input type="date" id="hjDate"></label>
+        <label>الساعة<input type="time" id="hjTime" value="21:00"></label>
+        <label class="full">اسم الدكتور<input type="text" id="hjDoc" list="hjDocs" maxlength="80" placeholder="مثلاً: د/أماني طلبه"></label><datalist id="hjDocs"></datalist>
+        <div class="full ctrls"><button type="button" class="btn" id="hjCopy">نسخ الرسالة</button><button type="button" class="btn ghost" id="hjWa">ابعت واتساب</button><button type="button" class="btn ghost" id="hjImg">صورة الحجز</button><button type="button" class="btn ghost" id="hjClear">حجز جديد</button></div>
+      </form>
+      <div class="panel hj-prev"><h3>الرسالة</h3><pre id="hjOut" dir="rtl"></pre><div class="hj-pic" id="hjPicBox" hidden><h3>صورة الحجز</h3><img id="hjPic" alt="صورة الحجز"><div class="ctrls"><button type="button" class="btn" id="hjShare">شارك الصورة</button><a class="btn ghost" id="hjDl" download="حجز-حجامة.png">تنزيل الصورة</a></div></div></div>
+    </div>
+  </section>
   <section class="view" id="v-reply">
     <div class="rx-hero"><div><h2>ردود جاهزة</h2><p>اختار السؤال اللي جالك، والرد هيتكتب لوحده من الجدول الحالي بالاعتذارات. انسخه وابعته.</p></div>
       <div class="rx-hico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.1A8.5 8.5 0 1 1 21 12Z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg></div></div>
@@ -2035,7 +2065,7 @@ function loginDialog(kind){
 }
 
 /* ---------- render & routing ---------- */
-const TITLES = {rooms:'التسكين', guide:'دليل السيستم', today:'النهارده', day:'جدول اليوم', week:'الجدول الأسبوعي', search:'بحث', reply:'ردود جاهزة', changes:'التعديلات والإعلانات', board:'لوحة التنبيهات', team:'رسايل الفريق', post:'نشر خبر', manage:'الإدارة'};
+const TITLES = {rooms:'التسكين', guide:'دليل السيستم', today:'النهارده', day:'جدول اليوم', week:'الجدول الأسبوعي', search:'بحث', reply:'ردود جاهزة', hijama:'حجز حجامة', changes:'التعديلات والإعلانات', board:'لوحة التنبيهات', team:'رسايل الفريق', post:'نشر خبر', manage:'الإدارة'};
 /* ---------- TV screen (?tv): today's clinics, live ---------- */
 const TV = document.documentElement.classList.contains('tv');
 const tvMin = hm => { const [h, m] = String(hm || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
@@ -2103,7 +2133,7 @@ function render(){
   $('#tabAdmin').hidden = !(S.canEdit || S.canChange) || pub(); $('#changeAction').hidden = !(S.canEdit || S.canChange) || pub();
   if(S.canEdit){ $('#admStats').hidden = !!S.admSec; $('#admTiles').hidden = !!S.admSec; $('#admBack').hidden = !S.admSec; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== S.admSec || (p.id === 'accPanel' && !S.fb)); document.querySelectorAll('#v-manage .adm-tile').forEach(t => t.hidden = t.dataset.sec === 'accPanel' && !S.fb); }
   else { $('#admTiles').hidden = true; $('#admBack').hidden = true; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== 'chPanel'); }
-  $('#tabBoard').hidden = pub(); $('#tabRooms').hidden = pub(); $('#tabToday').hidden = pub(); $('#tabGuide').hidden = pub(); document.querySelectorAll('.tabs .tgrp').forEach(g => g.hidden = pub()); if(S.view === 'guide'){ if(pub()){ S.view = 'day'; return render(); } renderGuide(); } if(S.view === 'today' && pub()){ S.view = 'day'; return render(); } $('#tabReply').hidden = pub(); $('#tabTeam').hidden = pub(); $('#tabPost').hidden = !S.canEdit || pub();
+  $('#tabBoard').hidden = pub(); $('#tabHj').hidden = pub(); $('#tabRooms').hidden = pub(); $('#tabToday').hidden = pub(); $('#tabGuide').hidden = pub(); document.querySelectorAll('.tabs .tgrp').forEach(g => g.hidden = pub()); if(S.view === 'guide'){ if(pub()){ S.view = 'day'; return render(); } renderGuide(); } if(S.view === 'today' && pub()){ S.view = 'day'; return render(); } $('#tabReply').hidden = pub(); $('#tabTeam').hidden = pub(); $('#tabPost').hidden = !S.canEdit || pub();
   $('#crumb').textContent = TITLES[S.view]; $('#pageTitle').textContent = TITLES[S.view];
   fillSpecSelect($('#wkSpec'), S.wkSpec); fillSpecSelect($('#daySpec'), S.daySpec);
   document.querySelectorAll('#grpSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === S.group)));
@@ -2350,6 +2380,81 @@ document.addEventListener('click', e => {
 
 document.addEventListener('change', e => { if(e.target.id === 'tplDate' && $('#tplOne')) $('#tplOne').innerHTML = oneOpts(e.target.value || todayStr()); });
 
+(function(){
+const $q = id => document.getElementById(id); if(!$q('hjForm')) return;
+const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+let g = 'سيدات';
+const KEY = 'islah-hj-docs';
+const docs = () => { try{ return JSON.parse(localStorage.getItem(KEY) || '[]'); }catch(e){ return []; } };
+const fillDocs = () => { $q('hjDocs').innerHTML = docs().map(n => `<option value="${n.replace(/"/g, '&quot;')}">`).join(''); };
+const when = () => {
+  const d = $q('hjDate').value, t = $q('hjTime').value; if(!d) return '';
+  const [y, m, dd] = d.split('-').map(Number), day = DAYS[new Date(y, m - 1, dd).getDay()];
+  let out = `${day} ${dd}/${m}/${y}`;
+  if(t){ const [h, mi] = t.split(':').map(Number); out += ` الساعة ${h % 12 || 12}:${String(mi).padStart(2, '0')} ${h < 12 ? 'صباحا' : 'مساء'}`; }
+  return out;
+};
+const text = () => {
+  const name = $q('hjName').value.trim(), note = $q('hjNote').value.trim(), ph = $q('hjPhone').value.trim(), doc = $q('hjDoc').value.trim();
+  return `🩺 حجز حجامة ${g} – مجمع الإصلاح الطبي\n\n👤 اسم الحالة: \n${name}${note ? '\n' + note : ''}\n📞 رقم التليفون : ${ph}\n📅 اليوم المحدد لعمل الحجامة : \n${when()}\n👨‍⚕️ اسم الدكتور: ${doc}`;
+};
+const show = () => { $q('hjOut').textContent = text(); };
+const ready = () => { if(!$q('hjName').value.trim() || !$q('hjDate').value){ toast('اكتب اسم الحالة واختار اليوم'); return false; }
+  const doc = $q('hjDoc').value.trim(); if(doc){ const L = [doc, ...docs().filter(n => n !== doc)].slice(0, 8); localStorage.setItem(KEY, JSON.stringify(L)); fillDocs(); } return true; };
+$q('hjForm').addEventListener('input', show);
+$q('hjForm').addEventListener('click', e => { const b = e.target.closest('[data-hjg]'); if(!b) return; g = b.dataset.hjg;
+  document.querySelectorAll('[data-hjg]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); show(); });
+$q('hjCopy').onclick = async () => { if(!ready()) return; try{ await navigator.clipboard.writeText(text()); toast('اتنسخت الرسالة'); }catch(e){ toast('مش قادر ينسخ، حدّد الرسالة وانسخها'); } };
+$q('hjWa').onclick = () => { if(!ready()) return; window.open('https://wa.me/?text=' + encodeURIComponent(text()), '_blank', 'noopener'); };
+$q('hjClear').onclick = () => { ['hjName','hjNote','hjPhone','hjDate'].forEach(id => { $q(id).value = ''; }); $q('hjPicBox').hidden = true; hjBlob = null; show(); $q('hjName').focus(); };
+
+const sh = (d, t) => { const [y, m, dd] = d.split('-').map(Number); return {day: DAYS[new Date(y, m - 1, dd).getDay()], date: arD(`${dd} / ${m} / ${y}`), time: t ? arD(`${(+t.split(':')[0]) % 12 || 12}:${t.split(':')[1]}`) + (+t.split(':')[0] < 12 ? ' صباحًا' : ' مساءً') : ''}; };
+async function hjCanvas(){
+  await fontsReady(); const logo = await loadLogo();
+  const W = 1080, H = 1350, P = 64, [cv, ctx] = newCanvas(W, H), BR = '#7a1838', BR2 = '#a3264a';
+  const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#fbf6f8'); bg.addColorStop(1, '#f1e6ec'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = .5; ctx.strokeStyle = '#e7d3dc'; ctx.lineWidth = 60; ctx.beginPath(); ctx.arc(W + 60, -40, 300, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(-80, H + 40, 340, 0, 7); ctx.stroke(); ctx.restore();
+  // card
+  ctx.save(); ctx.shadowColor = 'rgba(90,18,48,.18)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18; ctx.fillStyle = '#fff'; rrect(ctx, P, 60, W - 2 * P, H - 120, 44); ctx.fill(); ctx.restore();
+  const cx = W / 2, R0 = W - P - 56, cw = W - 2 * P - 112;
+  if(logo){ const h = 128, w = h * logo.width / logo.height; ctx.drawImage(logo, cx - w / 2, 104, w, h); }
+  // title pill
+  ctx.font = F(800, 50); const tt = `حجز حجامة ${g}`, tw = ctx.measureText(tt).width + 110;
+  ctx.save(); ctx.shadowColor = 'rgba(122,24,56,.35)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; const pg = ctx.createLinearGradient(0, 270, 0, 360); pg.addColorStop(0, BR2); pg.addColorStop(1, BR); ctx.fillStyle = pg; rrect(ctx, cx - tw / 2, 272, tw, 92, 46); ctx.fill(); ctx.restore();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(tt, cx, 288); ctx.textAlign = 'right';
+  let y = 410;
+  const label = (t, yy) => { ctx.fillStyle = '#9a7584'; ctx.font = F(700, 30); ctx.fillText(t, R0, yy); };
+  const line = yy => { ctx.fillStyle = '#f1e7ec'; ctx.fillRect(P + 56, yy, cw, 3); };
+  // patient
+  const name = $q('hjName').value.trim(), note = $q('hjNote').value.trim(), ph = $q('hjPhone').value.trim(), doc = $q('hjDoc').value.trim();
+  label('اسم الحالة', y); y += 46; ctx.fillStyle = '#1d2433'; ctx.font = F(800, 54); ctx.fillText(name, R0, y, cw); y += 70;
+  if(note){ ctx.fillStyle = BR2; ctx.font = F(700, 34); ctx.fillText(note, R0, y, cw); y += 48; }
+  y += 22; line(y); y += 34;
+  label('رقم التليفون', y); y += 46; ctx.fillStyle = '#1d2433'; ctx.font = F(800, 50); ctx.fillText(ph || '—', R0, y); y += 84; line(y); y += 40;
+  // date box
+  const w0 = sh($q('hjDate').value, $q('hjTime').value), bh = 230;
+  const db = ctx.createLinearGradient(0, y, 0, y + bh); db.addColorStop(0, '#fbeef3'); db.addColorStop(1, '#f6e1ea'); ctx.fillStyle = db; rrect(ctx, P + 56, y, cw, bh, 30); ctx.fill();
+  ctx.fillStyle = BR2; rrect(ctx, R0 - 8, y + 30, 8, bh - 60, 4); ctx.fill();
+  ctx.fillStyle = '#9a7584'; ctx.font = F(700, 30); ctx.fillText('ميعاد الحجامة', R0 - 34, y + 28);
+  ctx.fillStyle = BR; ctx.font = F(800, 66); ctx.fillText(w0.day, R0 - 34, y + 74);
+  ctx.fillStyle = '#3d0b20'; ctx.font = F(700, 40); ctx.fillText(w0.date, R0 - 34, y + 160);
+  if(w0.time){ ctx.textAlign = 'left'; ctx.font = F(800, 58); const tw2 = ctx.measureText(w0.time).width + 60; ctx.fillStyle = BR; rrect(ctx, P + 90, y + bh / 2 - 50, tw2, 100, 50); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(w0.time, P + 120, y + bh / 2 - 34); ctx.textAlign = 'right'; }
+  y += bh + 40;
+  label('الدكتور', y); y += 46; ctx.fillStyle = '#1d2433'; ctx.font = F(800, 50); ctx.fillText(doc || '—', R0, y, cw);
+  // footer
+  const fy = H - 60 - 120; ctx.save(); rrect(ctx, P, fy, W - 2 * P, 120, [0, 0, 44, 44]); ctx.clip(); const fg = ctx.createLinearGradient(0, 0, W, 0); fg.addColorStop(0, '#3d0b20'); fg.addColorStop(1, BR); ctx.fillStyle = fg; ctx.fillRect(P, fy, W - 2 * P, 120); ctx.restore();
+  ctx.fillStyle = '#fff'; ctx.font = F(800, 36); ctx.fillText(arD(PINFO.phones.join('  •  ')), R0, fy + 22);
+  ctx.fillStyle = '#f2c2d1'; ctx.font = F(400, 27); ctx.fillText(PINFO.addr, R0, fy + 72, cw);
+  return cv;
+}
+let hjBlob = null;
+$q('hjImg').onclick = async () => { if(!ready()) return; const cv = await hjCanvas(); const url = cv.toDataURL('image/png');
+  $q('hjPic').src = url; $q('hjDl').href = url; $q('hjPicBox').hidden = false; cv.toBlob(b => { hjBlob = b; }); $q('hjPicBox').scrollIntoView({behavior:'smooth', block:'nearest'}); };
+$q('hjShare').onclick = async () => { if(!hjBlob) return; const f = new File([hjBlob], 'حجز-حجامة.png', {type:'image/png'});
+  if(navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f], text: text()}); }catch(e){} } else { $q('hjDl').click(); toast('الصورة اتنزلت، ابعتها من واتساب'); } };
+fillDocs(); const last = docs()[0]; if(last) $q('hjDoc').value = last; show();
+})();
+
 /* ---------- quick replies for the page's inbox ---------- */
 const RP = {t:'doc', doc:'', dep:'', sp:'', g:'f', date:'', addr:false};
 const RTYPES = [['general','الجدول العام'],['doc','مواعيد دكتور'],['dep','أطباء عيادة'],['today','جدول يوم'],['week','الأسبوع كامل'],['spec','أطباء تخصص'],['gender','طبيب / طبيبة في تخصص']];
@@ -2575,10 +2680,10 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-doc
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches?.('.time-block[data-doc]')) docCard(e.target.dataset.doc); });
 function route(){
   const h = location.hash.slice(1);
-  S.view = ['rooms','guide','today','week','day','search','reply','changes','board','team','post','manage'].includes(h) ? h : (pub() ? 'day' : 'today');
+  S.view = ['rooms','guide','today','week','day','search','reply','hijama','changes','board','team','post','manage'].includes(h) ? h : (pub() ? 'day' : 'today');
   if((S.view === 'today' || S.view === 'guide') && pub()) S.view = 'day';
   if((S.view === 'manage' || S.view === 'post') && (!(S.canEdit || (S.canChange && S.view === 'manage')) || pub())) S.view = 'day';
-  if((S.view === 'board' || S.view === 'team' || S.view === 'reply' || S.view === 'rooms') && pub()) S.view = 'day';
+  if((S.view === 'board' || S.view === 'team' || S.view === 'reply' || S.view === 'hijama' || S.view === 'rooms') && pub()) S.view = 'day';
   if(S.view === 'team') tmJump = true;
   render();
 }
