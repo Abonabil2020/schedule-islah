@@ -682,6 +682,24 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
 @media(max-width:900px){.rx-wrap{grid-template-columns:1fr}}
 @media(max-width:640px){.rx-hero{padding:18px 16px;border-radius:18px}.rx-hero h2{font-size:24px}.rx-hico{display:none}.rx-types{grid-template-columns:1fr 1fr;gap:8px}.rx-t{flex-direction:row;align-items:center;padding:10px;font-size:13.5px}.rx-t i{width:34px;height:34px}}
 </style>
+<style id="tp">
+.tp-box{background:#fff;border:1.5px solid #ece4e7;border-radius:24px;padding:20px;margin-bottom:18px;color:#1d2433;box-shadow:0 14px 34px #1d243312}
+.tp-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 4px 14px}.tp-h b{font-size:24px}.tp-h span{color:#6b7280;font-weight:700;font-size:14px}
+.tp-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.tp-t{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:right;font:inherit;color:#1d2433;background:color-mix(in srgb,var(--a) 8%,#fff);border:1.5px solid color-mix(in srgb,var(--a) 30%,#fff);border-radius:18px;padding:14px;cursor:pointer;transition:transform .12s,background .12s,border-color .12s}
+.tp-t i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--a);color:#fff}.tp-t i svg{width:26px;height:26px}
+.tp-t b{font-size:17px}.tp-t small{font-size:12.5px;color:#6b7280;line-height:1.5}
+.tp-t:hover{transform:translateY(-2px);border-color:var(--a)}
+.tp-t[aria-pressed=true]{background:#fff;color:#1d2433;border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 55%,transparent)}.tp-t[aria-pressed=true] small{color:#6b5a60}.tp-t[aria-pressed=true] i{background:var(--a);color:#fff}
+.tp-ctl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:14px;background:#f6f7f9;border-radius:16px;padding:14px}
+.tp-ctl label{display:grid;gap:6px;font-weight:800;font-size:14px;min-width:240px;flex:1}
+.tp-ctl input{min-height:48px;border:1.5px solid #e3e6ec;border-radius:12px;padding:8px 12px;font:inherit;font-size:16px}
+.tp-ctl .note{color:#6b7280!important;flex:1}
+.tp-ctl .btn{font-size:16px;padding:12px 22px;border-radius:14px}
+.tp-sep{display:flex;align-items:center;gap:12px;color:var(--mute);font-weight:800;margin:4px 0 16px}.tp-sep::before,.tp-sep::after{content:"";flex:1;height:1px;background:#e2c3cf}
+@media(max-width:1100px){.tp-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.tp-box{padding:14px;border-radius:18px}.tp-grid{grid-template-columns:1fr 1fr;gap:8px}.tp-t{padding:10px}.tp-t small{display:none}}
+</style>
 <style id="side2">
 .sidebar{background:radial-gradient(120% 60% at 100% 0%,#8e2246 0%,transparent 60%),linear-gradient(185deg,#5a1230 0%,#3a0a1e 55%,#2a0716 100%)!important;box-shadow:-8px 0 30px #2a071633;padding-top:18px!important}
 .side-hero{padding:4px 4px 18px;margin-bottom:8px;border-bottom:1px solid #ffffff1f}
@@ -886,6 +904,9 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
 
   <section class="view" id="v-post">
     <div class="bar"><div><div class="eyebrow">للفيس بوك والواتساب</div><h2>نشر خبر</h2><p class="note">اكتب الخبر، وهتطلعلك صورة بشعار المجمع ونص جاهز للنشر.</p></div></div>
+    <div class="tp-box" id="tplBox"><div class="tp-h"><b>قوالب جاهزة</b><span>اختار القالب، والصورة تطلع بالبيانات من الجدول لوحدها</span></div>
+      <div class="tp-grid" id="tplGrid"></div><div class="tp-ctl" id="tplCtl" hidden></div></div>
+    <div class="tp-sep"><span>أو اكتب خبر بنفسك</span></div>
     <div class="post-grid">
       <form class="panel f" id="pfForm">
         <label>النوع<select id="pfK"></select></label>
@@ -1762,6 +1783,7 @@ const newsPayload = () => { const k = $('#pfK').value || 'news'; return {k, t:(N
 const newsShareText = p => `*${p.title}*${p.body ? '\n\n' + p.body : ''}${p.date ? '\n\n📅 ' + fmtDate(p.date) : ''}\n\nمجمع الإصلاح الطبي`;
 function pfPreview(){ clearTimeout(pfTimer); pfTimer = setTimeout(async () => { try{ const cv = await newsCanvas(newsPayload()); $('#pfPrev').src = cv.toDataURL('image/png'); }catch(e){} }, 300); }
 function renderPost(){
+  renderTpls();
   if(!$('#pfK').options.length){ $('#pfK').innerHTML = Object.entries(NEWS).map(([k,v]) => `<option value="${k}">${esc(v.t)}</option>`).join(''); pfPreview(); }
   const list = [...S.news].sort((a,b) => (b.at||0) - (a.at||0));
   $('#pfList').innerHTML = list.length ? list.map(n => `<div class="row"><div class="t" style="font-size:14px;color:${(NEWS[n.k] || NEWS.news).c}">${esc((NEWS[n.k] || NEWS.news).t)}</div><div><h3>${esc(n.title)}</h3><p>${esc(fmtWhen(n.at))}${n.body ? ' · ' + esc(n.body.slice(0, 80)) : ''}</p></div><div class="ed-acts"><button type="button" class="btn ghost sm" data-pfuse="${esc(n.id)}">افتح</button><button type="button" class="btn ghost sm danger" data-pfdel="${esc(n.id)}">مسح</button></div></div>`).join('') : '<div class="empty">لسه مفيش أخبار اتجهزت.</div>';
@@ -1884,6 +1906,192 @@ function render(){
   if(S.view === 'post') renderPost();
   updateBadges();
 }
+/* ---------- ready-made image templates (نشر خبر) ---------- */
+const TPLS = {
+  join:{t:'انضمام جديد', s:'طبيب جديد في أسرة المجمع', a:'#c9962e', b:'#f3d58a', d:'#8a6414', l:'#fbf3e1', ic:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M19 3v6M16 6h6"/>', need:'doc'},
+  abs:{t:'اعتذارات', s:'الأطباء المعتذرين وتغيير المواعيد', a:'#e2556b', b:'#ff9aa8', d:'#b4233c', l:'#fdecef', ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>', need:'date'},
+  vac:{t:'إجازات', s:'الأطباء في إجازة الفترة الجاية', a:'#1fa398', b:'#8de3d9', d:'#0f6f67', l:'#e4f6f4', ic:'<path d="M3 20h18"/><path d="M12 20V9"/><path d="M12 9c-3-4-7-3-9-1 3 0 6 1 9 1Zm0 0c3-4 7-3 9-1-3 0-6 1-9 1Z"/>', need:''},
+  swap:{t:'تبديلات', s:'طبيب بديل في نفس الميعاد', a:'#7c5ce6', b:'#c9b5ff', d:'#5534c4', l:'#efeafd', ic:'<path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 0 8h-1"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/>', need:'date'},
+  day:{t:'جدول اليوم', s:'كل عيادات اليوم بمواعيدها', a:'#f08a24', b:'#ffc98f', d:'#b45f0a', l:'#fef1e3', ic:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', need:'date'},
+  week:{t:'الجدول الأسبوعي', s:'أيام العيادات طول الأسبوع', a:'#3b7dd8', b:'#a9cbff', d:'#1f56a6', l:'#e8f0fc', ic:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M9 10v11M15 10v11"/>', need:''}
+};
+const tDate = ds => { const d = parseD(ds); return `${DAYN[d.getDay()]} ${arD(d.getDate())} ${PMONTH[d.getMonth()]} ${arD(d.getFullYear())}`; };
+const tName = n => String(n || '').replace(/^د\.?\s*/, 'د. ');
+const tT = (s, e) => arD(`${fmtT(s)} – ${fmtT(e)}`);
+function tplData(p){
+  const k = p.k, ds = p.date || todayStr();
+  if(k === 'join'){
+    const id = docIdByName(p.doc); if(!id) return {empty:'اختار الطبيب'};
+    const d = doc(id), sps = [...new Set(rWeekSlots().filter(s => s.d === id).map(s => s.sp))];
+    const rooms = [...new Set(rWeekSlots().filter(s => s.d === id).map(s => s.r).filter(Boolean))];
+    return {doc:d, sps, rooms, lines:sps.flatMap(sp => rDocLines(id, sp))};
+  }
+  if(k === 'vac') return {rows: vacList().map(v => ({n:v.n, sp:v.sp, tag:v.dur, sub:`من ${arD(fmtDateS(v.c.from))} لـ ${arD(fmtDateS(v.c.to))}`}))};
+  if(k === 'abs'){
+    const L = daySlots(ds).filter(s => s.sp !== NOSP && s.ch?.t !== 'vac' && ['abs','late','time'].includes(s.st?.k));
+    return {rows: L.map(s => { const d = doc(s.d), f = d.g === 'f'; return {n:tName(d.n), sp:VSP[s.sp] || s.sp, tag: s.st.k === 'abs' ? (f ? 'معتذرة' : 'معتذر') : s.st.k === 'late' ? 'تأخير' : 'ميعاد جديد', sub: s.st.k === 'abs' ? (f ? 'ميعادها ' : 'ميعاده ') + tT(s.s, s.e) : s.st.k === 'late' ? `${f ? 'هتوصل' : 'هيوصل'} الساعة ${arD(fmtT(s.ch.at))}` : tT(s.s, s.e), warn: s.st.k === 'abs'}; })};
+  }
+  if(k === 'swap'){
+    const L = daySlots(ds).filter(s => s.sp !== NOSP && ['sub','cover'].includes(s.st?.k));
+    return {rows: L.map(s => { const d = doc(s.d); if(s.st.k === 'cover') return {n:tName(d.n), sp:VSP[s.sp] || s.sp, tag:tT(s.s, s.e), sub: s.st.g === 'f' ? 'بدل طبيبة معتذرة' : 'بدل طبيب معتذر'};
+      const sub = s.ch && s.ch.show === false ? 'طبيب بديل' : tName(s.st.sub); return {n:sub, sp:VSP[s.sp] || s.sp, tag:tT(s.s, s.e), sub:'بدل ' + tName(d.n)}; })};
+  }
+  if(k === 'day'){
+    const L = daySlots(ds).filter(s => s.sp !== NOSP && s.ch?.t !== 'vac');
+    const g = {}; L.forEach(s => { const dp = rDep(s.sp); (g[dp] = g[dp] || []).push(s); });
+    return {groups: Object.keys(g).sort(byAr).map(dp => ({h:dp, rows:g[dp].map(s => { const d = doc(s.d), sub = s.st?.k === 'sub' ? (s.ch && s.ch.show === false ? 'طبيب بديل' : tName(s.st.sub)) : '';
+      return {n: sub || tName(d.n), tag: s.st?.k === 'abs' ? (d.g === 'f' ? 'معتذرة' : 'معتذر') : tT(s.s, s.e), off: s.st?.k === 'abs', note: sub ? 'بدل ' + tName(d.n) : s.st?.k === 'late' ? 'تأخير لحد ' + arD(fmtT(s.ch.at)) : s.st?.k === 'time' ? 'ميعاد متغير' : ''}; })}))};
+  }
+  if(k === 'week'){
+    const ws = rWeekSlots(), g = {}; ws.forEach(s => { const dp = rDep(s.sp); (g[dp] = g[dp] || {w:new Set(), d:new Set()}); g[dp].w.add(s.w); g[dp].d.add(s.d); });
+    return {cols: Object.keys(g).sort(byAr).map(dp => ({h:dp, w:g[dp].w, n:g[dp].d.size}))};
+  }
+  return {};
+}
+const fmtDateS = ds => { const d = parseD(ds); return `${d.getDate()} ${PMONTH[d.getMonth()]}`; };
+function tplText(p){
+  const T = TPLS[p.k], D0 = tplData(p), when = p.k === 'vac' || p.k === 'week' || p.k === 'join' ? '' : ' ' + tDate(p.date || todayStr());
+  let b = '';
+  if(p.k === 'join' && D0.doc) b = `يسعدنا انضمام ${tName(D0.doc.n)} لأسرة مجمع الإصلاح الطبي\nالتخصص: ${D0.sps.join(' و')}\n\nالمواعيد:\n` + D0.lines.map(l => '• ' + l).join('\n');
+  else if(D0.rows) b = D0.rows.length ? D0.rows.map(r => `• ${r.n} (${r.sp}): ${r.tag}${r.sub ? ' · ' + r.sub : ''}`).join('\n') : 'لا يوجد';
+  else if(D0.cols) b = D0.cols.map(c => `• ${c.h}: ${rDays([...c.w])}`).join('\n');
+  else if(D0.groups) b = D0.groups.map(g => `*${g.h}*\n` + g.rows.map(r => `• ${r.n}: ${r.lines ? r.lines.join('، ') : r.tag}${r.note ? ' (' + r.note + ')' : ''}`).join('\n')).join('\n\n');
+  return `${T.t}${when}\n\n${b}\n\nللاستفسار: ${PINFO.phones.join(' أو ')}\nمجمع الإصلاح الطبي`;
+}
+/* drawing */
+function tGlow(ctx, x, y, r, c){ const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function tBg(ctx, W, H, T){
+  const g = ctx.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, '#ffffff'); g.addColorStop(.6, T.l); g.addColorStop(1, T.l); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = .5; tGlow(ctx, W * .95, 60, 560, T.a + '55'); tGlow(ctx, 0, H * .7, 520, T.a + '33'); ctx.restore();
+  ctx.save(); ctx.strokeStyle = T.a + '1a'; ctx.lineWidth = 46; [[W + 40, -60, 300], [-120, H + 40, 380]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); }); ctx.restore();
+  ctx.save(); ctx.fillStyle = T.a + '40'; for(let y = 40; y < 380; y += 34) for(let x = 40; x < 300; x += 34) { ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7); ctx.fill(); } ctx.restore();
+}
+function tIcon(ctx, svg, x, y, s, color){
+  return new Promise(res => { const i = new Image(); i.onload = () => { ctx.drawImage(i, x, y, s, s); res(); }; i.onerror = res;
+    i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`); });
+}
+async function tHead(ctx, W, P, T, logo, sub){
+  ctx.save(); ctx.shadowColor = 'rgba(40,30,40,.16)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14; ctx.fillStyle = '#fff'; rrect(ctx, W - P - 430, 56, 430, 150, 34); ctx.fill(); ctx.restore();
+  ctx.fillStyle = T.a; rrect(ctx, W - P - 430, 194, 430, 12, [0, 0, 34, 34]); ctx.fill();
+  if(logo){ const h = 112, w = Math.min(380, h * logo.width / logo.height); ctx.drawImage(logo, W - P - 215 - w / 2, 73, w, h); }
+  // icon badge
+  ctx.save(); ctx.fillStyle = T.a; ctx.shadowColor = T.a + '66'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10; rrect(ctx, P, 68, 126, 126, 36); ctx.fill(); ctx.stroke(); ctx.restore();
+  await tIcon(ctx, T.ic, P + 25, 93, 76, '#ffffff');
+  let y = 262;
+  ctx.font = F(700, 30); const kw = ctx.measureText(T.s).width + 56;
+  ctx.fillStyle = T.a + '22'; ctx.strokeStyle = T.a + '88'; ctx.lineWidth = 2; rrect(ctx, W - P - kw, y, kw, 58, 29); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = T.d; ctx.fillText(T.s, W - P - 28, y + 13);
+  y += 84; ctx.fillStyle = '#1d2433'; ctx.font = F(800, 104); ctx.fillText(T.t, W - P, y);
+  y += 134;
+  if(sub){ ctx.fillStyle = T.d; ctx.font = F(700, 40); ctx.fillText(sub, W - P, y); y += 66; }
+  ctx.save(); const lg = ctx.createLinearGradient(P, 0, W - P, 0); lg.addColorStop(0, T.a + '00'); lg.addColorStop(1, T.a); ctx.fillStyle = lg; ctx.fillRect(P, y, W - 2 * P, 4); ctx.restore();
+  return y + 40;
+}
+function tFoot(ctx, W, H, P, T){
+  const y = H - 150;
+  ctx.save(); ctx.fillStyle = '#1d2433'; rrect(ctx, P, y, W - 2 * P, 104, 30); ctx.fill(); ctx.restore();
+  ctx.fillStyle = T.b; ctx.font = F(700, 30); ctx.textAlign = 'right'; ctx.fillText('للاستفسار', W - P - 36, y + 20);
+  ctx.fillStyle = '#fff'; ctx.font = F(700, 36); ctx.fillText(arD(PINFO.phones.join('  •  ')), W - P - 36, y + 56);
+  ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = F(400, 28); ctx.fillText('مجمع الإصلاح الطبي', P + 36, y + 22); ctx.fillText('خيرٌ يبقى.. ومريضٌ يُشفى', P + 36, y + 60); ctx.textAlign = 'right';
+}
+function tCard(ctx, x, y, w, h, T, warn){
+  ctx.save(); ctx.shadowColor = 'rgba(40,30,40,.12)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 10; ctx.fillStyle = '#fff'; rrect(ctx, x, y, w, h, 28); ctx.fill(); ctx.restore();
+  ctx.fillStyle = warn ? '#e2556b' : T.a; rrect(ctx, x + w - 12, y + 18, 12, h - 36, 6); ctx.fill();
+}
+function tPill(ctx, txt, xLeft, y, T, solid){
+  ctx.font = F(700, 32); const w = ctx.measureText(txt).width + 44;
+  ctx.fillStyle = solid ? solid : T.a + '22'; rrect(ctx, xLeft, y, w, 58, 29); ctx.fill();
+  ctx.fillStyle = solid ? '#fff' : T.d; ctx.textAlign = 'left'; ctx.fillText(txt, xLeft + 22, y + 12); ctx.textAlign = 'right'; return w;
+}
+async function tplCanvas(p){
+  await fontsReady(); const logo = await loadLogo();
+  const T = TPLS[p.k], D0 = tplData(p), W = 1080, P = 70, cw = W - 2 * P;
+  const sub = p.k === 'join' || p.k === 'week' ? '' : p.k === 'vac' ? 'الفترة القادمة' : tDate(p.date || todayStr());
+  const m = document.createElement('canvas').getContext('2d');
+  // measure body height
+  let bodyH = 0;
+  if(p.k === 'join'){ bodyH = D0.doc ? 300 + (D0.lines.length) * 84 + (D0.rooms.length ? 80 : 0) + 120 : 200; }
+  else if(D0.rows){ bodyH = D0.rows.length ? D0.rows.length * 178 : 220; }
+  const colW = (cw - 24) / 2, cards = [];
+  if(D0.groups) D0.groups.forEach(g => { let h = 86; g.rows.forEach(r => { r._h = r.note ? 92 : 62; h += r._h; }); cards.push({g, h: h + 18}); });
+  if(D0.cols) D0.cols.forEach(c => cards.push({c, h: 150}));
+  const colsH = [0, 0]; cards.forEach(c => { const i = colsH[0] <= colsH[1] ? 0 : 1; c.col = i; c.y = colsH[i]; colsH[i] += c.h + 22; });
+  if(D0.groups || D0.cols) bodyH = cards.length ? Math.max(...colsH) : 220;
+  const H = Math.max(1350, (sub ? 546 : 480) + bodyH + 220);
+  const [cv, ctx] = newCanvas(W, H); tBg(ctx, W, H, T);
+  let y = await tHead(ctx, W, P, T, logo, sub);
+  const empty = msg => { ctx.fillStyle = '#fff'; rrect(ctx, P, y, cw, 180, 30); ctx.fill(); ctx.fillStyle = T.d; ctx.font = F(700, 44); ctx.textAlign = 'center'; ctx.fillText(msg, W / 2, y + 64); ctx.textAlign = 'right'; };
+  if(p.k === 'join'){
+    if(!D0.doc){ empty('اختار الطبيب'); return cv; }
+    const d = D0.doc, f = d.g === 'f';
+    ctx.fillStyle = '#4a4f5c'; ctx.font = F(400, 40); ctx.fillText(`يسعدنا ${f ? 'انضمام الدكتورة' : 'انضمام الدكتور'}`, W - P, y); y += 70;
+    ctx.font = F(800, 92); ctx.fillStyle = T.d; wrapText(ctx, tName(d.n), cw).forEach(l => { ctx.fillText(l, W - P, y); y += 112; });
+    ctx.font = F(400, 40); ctx.fillStyle = '#4a4f5c'; ctx.fillText('لأسرة مجمع الإصلاح الطبي', W - P, y); y += 74;
+    let px = W - P; D0.sps.forEach(sp => { ctx.font = F(700, 34); const w = ctx.measureText(sp).width + 50; ctx.fillStyle = T.a; rrect(ctx, px - w, y, w, 64, 32); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(sp, px - 25, y + 13); px -= w + 14; }); y += 100;
+    const ch = D0.lines.length * 84 + 60 + (D0.rooms.length ? 80 : 0);
+    tCard(ctx, P, y, cw, ch, T); let yy = y + 34;
+    ctx.fillStyle = T.d; ctx.font = F(700, 32); ctx.fillText('المواعيد', W - P - 46, yy); yy += 56;
+    D0.lines.forEach(l => { ctx.fillStyle = '#1d2433'; ctx.font = F(700, 40); ctx.fillText(arD(l), W - P - 46, yy); yy += 84; });
+    if(D0.rooms.length){ ctx.fillStyle = '#6b5a60'; ctx.font = F(400, 32); ctx.fillText(arD(D0.rooms.join(' · ')), W - P - 46, yy - 20); }
+  } else if(D0.rows){
+    if(!D0.rows.length) empty(p.k === 'vac' ? 'مفيش إجازات الفترة الجاية' : p.k === 'swap' ? 'مفيش تبديلات في اليوم ده' : 'مفيش اعتذارات في اليوم ده');
+    D0.rows.forEach(r => {
+      tCard(ctx, P, y, cw, 152, T, r.warn);
+      ctx.fillStyle = '#1d2433'; ctx.font = F(800, 46); ctx.fillText(r.n, W - P - 46, y + 24, cw - 380);
+      ctx.fillStyle = T.d; ctx.font = F(700, 32); ctx.fillText(r.sp + (r.sub ? '  ·  ' : ''), W - P - 46, y + 88);
+      if(r.sub){ const w0 = ctx.measureText(r.sp + '  ·  ').width; ctx.fillStyle = '#6b5a60'; ctx.font = F(400, 32); ctx.fillText(r.sub, W - P - 46 - w0, y + 88, cw - 120 - w0); }
+      tPill(ctx, r.tag, P + 34, y + 22, T, r.warn ? '#e2556b' : (p.k === 'vac' || p.k === 'swap') ? T.a : null);
+      y += 178;
+    });
+  } else if(D0.groups || D0.cols){
+    if(!cards.length) empty('مفيش عيادات في اليوم ده');
+    const y0 = y, SD = ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+    cards.forEach(c => {
+      const x = c.col === 0 ? W - P - colW : P, cy = y0 + c.y, R = x + colW;
+      ctx.save(); ctx.shadowColor = 'rgba(40,30,40,.12)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; ctx.fillStyle = '#fff'; rrect(ctx, x, cy, colW, c.h, 26); ctx.fill(); ctx.restore();
+      ctx.save(); rrect(ctx, x, cy, colW, 70, [26, 26, 0, 0]); ctx.clip(); const hg = ctx.createLinearGradient(x, 0, R, 0); hg.addColorStop(0, T.d); hg.addColorStop(1, T.a); ctx.fillStyle = hg; ctx.fillRect(x, cy, colW, 70); ctx.restore();
+      ctx.fillStyle = '#ffffff99'; rrect(ctx, R - 10, cy + 16, 10, 38, 5); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = F(800, 34); ctx.fillText(c.g ? c.g.h : c.c.h, R - 28, cy + 16, colW - 120);
+      if(c.c){ ctx.textAlign = 'left'; ctx.font = F(700, 24); ctx.fillStyle = '#ffffffdd'; ctx.fillText(arD(c.c.n) + (c.c.n >= 3 && c.c.n <= 10 ? ' أطباء' : ' طبيب'), x + 20, cy + 22); ctx.textAlign = 'right';
+        const pw = (colW - 40 - 6 * 6) / 7; ORDER.forEach((w, i) => { const px = R - 20 - (i + 1) * pw - i * 6, on = c.c.w.has(w);
+          ctx.fillStyle = on ? T.a : '#eef0f4'; rrect(ctx, px, cy + 88, pw, 44, 12); ctx.fill();
+          ctx.fillStyle = on ? '#fff' : '#a9afbb'; ctx.font = F(700, 20); ctx.textAlign = 'center'; ctx.fillText(SD[w], px + pw / 2, cy + 99); ctx.textAlign = 'right'; });
+        return; }
+      let yy = cy + 86;
+      c.g.rows.forEach((r, i) => {
+        if(i) { ctx.fillStyle = '#eef0f4'; ctx.fillRect(x + 20, yy - 6, colW - 40, 2); }
+        ctx.fillStyle = r.off ? '#b4233c' : '#1d2433'; ctx.font = F(700, 28); ctx.fillText(r.n, R - 24, yy + 6, colW - 210);
+        ctx.textAlign = 'left'; ctx.font = F(700, 25); ctx.fillStyle = r.off ? '#e2556b' : T.d; ctx.fillText(r.tag, x + 20, yy + 9); ctx.textAlign = 'right';
+        if(r.note){ ctx.fillStyle = '#7c3aed'; ctx.font = F(700, 22); ctx.fillText(r.note, R - 24, yy + 46, colW - 48); }
+        yy += r._h;
+      });
+    });
+  }
+  tFoot(ctx, W, H, P, T);
+  return cv;
+}
+function renderTpls(){
+  const box = $('#tplBox'); if(!box) return;
+  if(!box.dataset.k) box.dataset.k = '';
+  const k = box.dataset.k, T = TPLS[k];
+  const names = [...new Set(rWeekSlots().map(s => doc(s.d).n))].sort((a, b) => a.localeCompare(b, 'ar'));
+  $('#tplGrid').innerHTML = Object.entries(TPLS).map(([id, t]) => `<button type="button" class="tp-t" data-tpl="${id}" aria-pressed="${id === k}" style="--a:${t.a};--b:${t.b}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg></i><b>${t.t}</b><small>${t.s}</small></button>`).join('');
+  const c = $('#tplCtl');
+  if(!T){ c.hidden = true; return; }
+  c.hidden = false;
+  if(c.dataset.k === k) return; c.dataset.k = k;
+  c.innerHTML = (T.need === 'date' ? `<label>اليوم<input type="date" id="tplDate" value="${todayStr()}"></label>` : T.need === 'doc' ? `<label>الطبيب<input type="search" id="tplDoc" list="tplNames" placeholder="اكتب جزء من الاسم واختاره…" autocomplete="off"></label><datalist id="tplNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : `<p class="note" style="margin:0">${k === 'vac' ? 'هتطلع بكل الإجازات اللي جاية من التعديلات.' : 'هتطلع بالجدول الحالي كله.'}</p>`)
+    + `<button type="button" class="btn" id="tplGo">طلّع صورة «${T.t}»</button>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-tpl]'); if(b){ $('#tplBox').dataset.k = b.dataset.tpl; renderTpls(); return; }
+  if(e.target.closest('#tplGo')){
+    const k = $('#tplBox').dataset.k, p = {k, date: $('#tplDate')?.value || todayStr(), doc: $('#tplDoc')?.value || ''};
+    if(k === 'join' && !docIdByName(p.doc)){ toast('اختار الطبيب من القايمة'); return; }
+    openShare('tpl', p);
+  }
+});
+
 /* ---------- quick replies for the page's inbox ---------- */
 const RP = {t:'doc', doc:'', dep:'', sp:'', g:'f', date:'', addr:false};
 const RTYPES = [['general','الجدول العام'],['doc','مواعيد دكتور'],['dep','أطباء عيادة'],['today','جدول يوم'],['week','الأسبوع كامل'],['spec','أطباء تخصص'],['gender','طبيب / طبيبة في تخصص']];
@@ -2421,12 +2629,12 @@ async function openShare(kind, payload){
   $('#ov').classList.add('on'); $('#ov').scrollTop = 0;
   let cv;
   try{ cv = await makeCanvas(kind, payload); }catch(e){ $('#ovIn').innerHTML = '<div class="share-sheet"><div class="sh-load">ماقدرناش نجهّز الصورة.</div><button type="button" class="btn x" id="ovX">اقفل</button></div>'; return; }
-  const text = kind === 'vac' ? vacText() : kind === 'poster' ? posterText(payload) : kind === 'day' || kind === 'sheet' ? dayShareText(payload) : kind === 'chday' ? chDayText() : kind === 'news' ? newsShareText(payload) : kind === 'alert' ? alertShareText(payload) : noticeShareText(payload);
+  const text = kind === 'tpl' ? tplText(payload) : kind === 'vac' ? vacText() : kind === 'poster' ? posterText(payload) : kind === 'day' || kind === 'sheet' ? dayShareText(payload) : kind === 'chday' ? chDayText() : kind === 'news' ? newsShareText(payload) : kind === 'alert' ? alertShareText(payload) : noticeShareText(payload);
   const url = cv.toDataURL('image/png');
   const name = imgName(kind, payload);
   const wa = 'https://wa.me/?text=' + encodeURIComponent(text);
   $('#ovIn').innerHTML = `<div class="share-sheet">
-    <div class="sh-head"><h3>${kind === 'vac' ? 'أطباء في إجازة الفترة القادمة' : kind === 'sheet' ? 'جدول اليوم بشكل الشيت' : kind === 'poster' ? 'جدول اليوم للجمهور' : kind === 'day' ? 'مشاركة جدول اليوم' : kind === 'chday' ? 'تعديلات جدول اليوم' : kind === 'news' ? 'نشر الخبر' : kind === 'alert' ? 'ابعت التنبيه للجروبات' : 'مشاركة الإعلان'}</h3><span class="note">${kind === 'poster' ? 'بنفس شكل الجدول اللي بينزل للناس' : kind === 'news' ? 'للفيس بوك والواتساب' : kind === 'alert' ? 'لجروبات فريق العمل' : pub() ? 'نسخة الجمهور · من غير أسماء' : 'النسخة الداخلية · بالأسماء'}</span></div>
+    <div class="sh-head"><h3>${kind === 'tpl' ? esc(TPLS[payload.k].t) : kind === 'vac' ? 'أطباء في إجازة الفترة القادمة' : kind === 'sheet' ? 'جدول اليوم بشكل الشيت' : kind === 'poster' ? 'جدول اليوم للجمهور' : kind === 'day' ? 'مشاركة جدول اليوم' : kind === 'chday' ? 'تعديلات جدول اليوم' : kind === 'news' ? 'نشر الخبر' : kind === 'alert' ? 'ابعت التنبيه للجروبات' : 'مشاركة الإعلان'}</h3><span class="note">${kind === 'poster' ? 'بنفس شكل الجدول اللي بينزل للناس' : kind === 'news' ? 'للفيس بوك والواتساب' : kind === 'alert' ? 'لجروبات فريق العمل' : pub() ? 'نسخة الجمهور · من غير أسماء' : 'النسخة الداخلية · بالأسماء'}</span></div>
     <img class="sh-img" alt="صورة جاهزة للمشاركة" src="${url}">
     <div class="sh-actions">
       <button type="button" class="btn" id="shNative"${navigator.share ? '' : ' hidden'}>مشاركة</button>
@@ -3120,8 +3328,8 @@ async function vacCanvas(){
   tab(H - 92, 92, 460, 'مجمع الإصلاح الطبي', 40, false);
   return cv;
 }
-const makeCanvas = (kind, p) => kind === 'vac' ? vacCanvas() : kind === 'sheet' ? sheetCanvas(S.date) : kind === 'poster' ? posterCanvas(p) : kind === 'day' ? (pub() ? posterCanvas(S.date) : inDayCanvas(S.date)) : kind === 'chday' ? chDayCanvas() : kind === 'news' ? newsCanvas(p) : kind === 'alert' ? newsCanvas(alertNews(p)) : (['absent','late','time','joined'].includes(p.t) ? notice2Canvas(p) : noticeCanvas(p));
-const imgName = (kind, p) => kind === 'vac' ? `islah-vacations-${todayStr()}.png` : kind === 'sheet' ? `islah-sheet-${S.date}.png` : kind === 'poster' ? `islah-schedule-${p}.png` : kind === 'news' ? `islah-news-${todayStr()}.png` : kind === 'alert' ? `islah-alert-${todayStr()}.png` : kind === 'day' ? `islah-clinics-${S.date}.png` : kind === 'chday' ? `islah-changes-${S.date}.png` : `islah-notice-${p.t}-${p.from}.png`;
+const makeCanvas = (kind, p) => kind === 'tpl' ? tplCanvas(p) : kind === 'vac' ? vacCanvas() : kind === 'sheet' ? sheetCanvas(S.date) : kind === 'poster' ? posterCanvas(p) : kind === 'day' ? (pub() ? posterCanvas(S.date) : inDayCanvas(S.date)) : kind === 'chday' ? chDayCanvas() : kind === 'news' ? newsCanvas(p) : kind === 'alert' ? newsCanvas(alertNews(p)) : (['absent','late','time','joined'].includes(p.t) ? notice2Canvas(p) : noticeCanvas(p));
+const imgName = (kind, p) => kind === 'tpl' ? `islah-${p.k}-${p.date || todayStr()}.png` : kind === 'vac' ? `islah-vacations-${todayStr()}.png` : kind === 'sheet' ? `islah-sheet-${S.date}.png` : kind === 'poster' ? `islah-schedule-${p}.png` : kind === 'news' ? `islah-news-${todayStr()}.png` : kind === 'alert' ? `islah-alert-${todayStr()}.png` : kind === 'day' ? `islah-clinics-${S.date}.png` : kind === 'chday' ? `islah-changes-${S.date}.png` : `islah-notice-${p.t}-${p.from}.png`;
 async function saveCanvas(cv, filename){
   const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
   const C = window.claude;
