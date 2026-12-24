@@ -642,6 +642,46 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
 #v-search .empty{border:2px dashed #e2c3cf;background:#fff;border-radius:18px;font-size:16px;font-weight:700;color:#8a5a6b}
 @media(max-width:640px){.sx-hero{padding:18px 16px;border-radius:18px}.sx-hero h2{font-size:24px}.sx-box input{font-size:17px!important}.sx-grid{grid-template-columns:1fr 1fr;gap:8px}.sx-sp{padding:8px}.sx-sp i{width:32px;height:32px;font-size:15px}.sx-sp b{font-size:13.5px}}
 </style>
+<style id="rx">
+.rx-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;border-radius:24px;padding:24px 26px;margin-bottom:22px;color:#fff;background:radial-gradient(90% 120% at 0% 0%,#b0325a 0%,transparent 55%),linear-gradient(135deg,#6b1734,#3f0d21)}
+.rx-hero::after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;border:38px solid #ffffff0d;left:-50px;bottom:-120px}
+.rx-hero h2{color:#fff;font-size:34px;margin:10px 0 4px}.rx-hero p{margin:0;color:#f6d6e1;font-size:15px;max-width:560px}
+.rx-hico{flex:none;width:84px;height:84px;border-radius:24px;background:#ffffff1a;border:1px solid #ffffff33;display:grid;place-items:center}.rx-hico svg{width:44px;height:44px}
+.rx-step{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;color:var(--brand2);margin:0 2px 12px}
+.rx-step b,.rx-ch b{font-weight:800}.rx-step b{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#6b1734;color:#fff;font-size:15px}
+.rx-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.rx-t{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:right;font:inherit;font-weight:800;font-size:15px;color:var(--ink);background:#fff;border:1.5px solid #ead3db;border-radius:16px;padding:14px;cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
+.rx-t i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#f6e9ee;color:#8f2246}.rx-t i svg{width:24px;height:24px}
+.rx-t:hover{transform:translateY(-2px);border-color:#c98aa0;box-shadow:0 8px 20px #6b173422}
+.rx-t[aria-pressed=true]{background:linear-gradient(135deg,#6b1734,#a3264a);border-color:#6b1734;color:#fff;box-shadow:0 10px 24px #6b173440}.rx-t[aria-pressed=true] i{background:#ffffff26;color:#fff}
+.rx-wrap{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:18px;align-items:start}
+.rx-side{display:grid;gap:14px}
+.rx-card{background:#fff;border:1.5px solid #ead3db;border-radius:18px;padding:16px}
+.rx-ch{display:flex;align-items:center;gap:10px;font-size:16.5px;color:var(--brand2);margin-bottom:12px;list-style:none;cursor:default}.rx-ch::-webkit-details-marker{display:none}
+.rx-ch svg{width:22px;height:22px;color:#a3264a;flex:none}.rx-ch small{margin-inline-start:auto;color:var(--mute);font-weight:700;font-size:12.5px}
+.rx-tpl summary{cursor:pointer;margin:0}.rx-tpl[open] summary{margin-bottom:12px}
+.rx-tpl summary::after{content:"▾";color:#a3264a;font-size:14px}.rx-tpl[open] summary::after{content:"▴"}
+#v-reply .rp-ctl{display:grid;gap:12px;margin:0}
+#v-reply .rp-ctl label,.rx-tf label{display:grid;gap:6px;font-weight:800;font-size:14px;color:var(--ink)}
+#v-reply .rp-ctl input:not([type=checkbox]),#v-reply .rp-ctl select,.rx-tf input:not([type=checkbox]),.rx-tf textarea{width:100%;min-height:46px;border:1.5px solid #e2c3cf;border-radius:12px;padding:8px 12px;font:inherit;font-size:15px;background:#fdf8fa}
+.rx-tf textarea{min-height:64px;resize:vertical}
+#v-reply .rp-chk{display:flex!important;grid-auto-flow:column;align-items:center;gap:8px;font-weight:700!important;color:#6b1734!important}
+#v-reply .rp-chk input{width:18px;height:18px;accent-color:#8f2246}
+.rx-tf{display:grid;gap:12px}.rx-ro{margin:0;font-size:13px;color:var(--mute);font-weight:700;background:#f8eef2;border-radius:10px;padding:8px 10px}
+.rx-tact{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rx-phone{background:linear-gradient(180deg,#f3e6eb,#fbf6f8);border:1.5px solid #ead3db;border-radius:24px;overflow:hidden;box-shadow:0 18px 40px #6b17341f}
+.rx-ph-top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid #ead3db}
+.rx-ph-top b{display:block;font-size:15px}.rx-ph-top small{color:#16a34a;font-weight:700;font-size:12px}
+.rx-av{width:42px;height:42px;border-radius:50%;background:#fff;border:1.5px solid #ead3db;display:grid;place-items:center;overflow:hidden}.rx-av img{width:120%;height:auto;object-fit:cover;object-position:right}
+.rx-chat{padding:18px 16px 8px}
+#v-reply .rp-out{display:block;width:100%;border:0;outline:0;resize:none;background:#fff;border-radius:18px 18px 4px 18px;padding:14px 16px;font:inherit;font-size:15.5px;line-height:1.75;color:#1f1418;box-shadow:0 4px 14px #6b173418;min-height:200px}
+#v-reply .rp-out.is-empty{background:#ffffffb0;border:2px dashed #e2c3cf;box-shadow:none;text-align:center;padding-top:80px;color:#8a5a6b}
+#v-reply .rp-act{display:flex;gap:8px;padding:8px 16px 16px;margin:0}
+#rpCopy{display:inline-flex;align-items:center;gap:8px;font-size:16px;padding:12px 22px;border-radius:14px}#rpCopy svg{width:20px;height:20px}
+@media(min-width:1180px){.rx-types{grid-template-columns:repeat(7,1fr)}}
+@media(max-width:900px){.rx-wrap{grid-template-columns:1fr}}
+@media(max-width:640px){.rx-hero{padding:18px 16px;border-radius:18px}.rx-hero h2{font-size:24px}.rx-hico{display:none}.rx-types{grid-template-columns:1fr 1fr;gap:8px}.rx-t{flex-direction:row;align-items:center;padding:10px;font-size:13.5px}.rx-t i{width:34px;height:34px}}
+</style>
 <style id="side2">
 .sidebar{background:radial-gradient(120% 60% at 100% 0%,#8e2246 0%,transparent 60%),linear-gradient(185deg,#5a1230 0%,#3a0a1e 55%,#2a0716 100%)!important;box-shadow:-8px 0 30px #2a071633;padding-top:18px!important}
 .side-hero{padding:4px 4px 18px;margin-bottom:8px;border-bottom:1px solid #ffffff1f}
@@ -802,11 +842,20 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
   </section>
 
   <section class="view" id="v-reply">
-    <div class="bar"><div><div class="eyebrow">لصفحة الفيسبوك</div><h2>ردود جاهزة</h2><p class="note">اختار السؤال اللي جالك، والرد هيتكتب لوحده من الجدول الحالي بالاعتذارات. انسخه وابعته.</p></div></div>
-    <div class="chips" id="rpTypes"></div>
-    <div id="rpCtl" class="rp-ctl"></div>
-    <textarea id="rpOut" class="rp-out" readonly></textarea>
-    <div class="rp-act"><button type="button" class="btn" id="rpCopy">نسخ الرد</button><button type="button" class="btn ghost" id="rpImg" hidden>صورة الجدول للناس</button></div>
+    <div class="rx-hero"><div><div class="sx-eb">لصفحة الفيسبوك</div><h2>ردود جاهزة</h2><p>اختار السؤال اللي جالك، والرد هيتكتب لوحده من الجدول الحالي بالاعتذارات. انسخه وابعته.</p></div>
+      <div class="rx-hico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.1A8.5 8.5 0 1 1 21 12Z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg></div></div>
+    <div class="rx-step"><b>١</b>السؤال اللي جالك</div>
+    <div class="rx-types" id="rpTypes"></div>
+    <div class="rx-wrap">
+      <div class="rx-side">
+        <div class="rx-card"><div class="rx-ch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><b>٢ · التفاصيل</b></div><div id="rpCtl" class="rp-ctl"></div></div>
+        <details class="rx-card rx-tpl" id="rpTplBox"><summary class="rx-ch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><b>الفورمة الثابتة</b><small>التحية والختام والتليفونات</small></summary>
+          <div class="rx-tf" id="rpTpl"></div></details>
+      </div>
+      <div class="rx-phone"><div class="rx-ph-top"><span class="rx-av"><img src="img/logo.png" alt=""></span><div><b>مجمع الإصلاح الطبي</b><small>معاينة الرد</small></div></div>
+        <div class="rx-chat"><textarea id="rpOut" class="rp-out" readonly></textarea></div>
+        <div class="rp-act"><button type="button" class="btn" id="rpCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>نسخ الرد</button><button type="button" class="btn ghost" id="rpImg" hidden>صورة الجدول للناس</button></div></div>
+    </div>
   </section>
 
   <section class="view" id="v-changes">
@@ -1838,6 +1887,10 @@ function render(){
 /* ---------- quick replies for the page's inbox ---------- */
 const RP = {t:'doc', doc:'', dep:'', sp:'', g:'f', date:'', addr:false};
 const RTYPES = [['general','الجدول العام'],['doc','مواعيد دكتور'],['dep','أطباء عيادة'],['today','جدول يوم'],['week','الأسبوع كامل'],['spec','أطباء تخصص'],['gender','دكتورة / دكتور في تخصص']];
+const RICON = {general:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>', doc:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', dep:'<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M10 12h4M12 10v4"/>', today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', week:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M9 10v11M15 10v11"/>', spec:'<path d="M6 3v6a6 6 0 0 0 12 0V3"/><circle cx="18" cy="17" r="3"/><path d="M12 15v1a5 5 0 0 0 5 4"/>', gender:'<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="10" r="2.8"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M14.5 20a4.5 4.5 0 0 1 7-3.6"/>'};
+const RP_DEF = () => ({hi:'أهلًا بحضرتك،', note:`${PINFO.note[0]} ${PINFO.note[1]} ${PINFO.note[2].replace('|', '').replace(/\s+/g, ' ')}.`.replace('بالحضور للمجمع بنصف ساعة', 'بنص ساعة بالحضور للمجمع'), phones:PINFO.phones.join(' أو '), addr:PINFO.addr, sign:'', showNote:true, showPh:true, addrDef:false});
+let rpDraft = null;
+const rpTpl = () => rpDraft || {...RP_DEF(), ...((S.ov || {})['rp:tpl'] || {})};
 const rRange = (s, e) => `من ${fmtT(s)} لـ ${fmtT(e)}`;
 const rDep = sp => { const d0 = (PSP[sp] || [sp])[0] || sp; return IDEPT[d0] || d0; };
 const rDays = ws => { const o = ORDER.filter(w => ws.includes(w)); return o.length === 7 ? 'كل يوم' : o.length === 6 && !o.includes(5) ? 'كل يوم ما عدا الجمعة' : o.map(w => DAYN[w]).join(' و'); };
@@ -1866,14 +1919,17 @@ function rNext7(filter){
 }
 const rDocsOf = pred => { const ids = [...new Set(rWeekSlots().filter(pred).map(s => s.d))]; return ids.map(doc).sort((a, b) => a.n.localeCompare(b.n, 'ar')); };
 function rFoot(){
-  const t = ['\n', `${PINFO.note[0]} ${PINFO.note[1]} ${PINFO.note[2].replace('|', '').replace(/\s+/g, ' ')}.`.replace('بالحضور للمجمع بنصف ساعة', 'بنص ساعة بالحضور للمجمع'), `للاستفسار: ${PINFO.phones.join(' أو ')}`];
-  if(RP.addr) t.push(`العنوان: ${PINFO.addr}`);
-  return t.join('\n');
+  const T = rpTpl(), t = ['\n'];
+  if(T.showNote && T.note) t.push(T.note);
+  if(T.showPh && T.phones) t.push(`للاستفسار: ${T.phones}`);
+  if(RP.addr && T.addr) t.push(`العنوان: ${T.addr}`);
+  if(T.sign) t.push('', T.sign);
+  return t.length > 1 ? t.join('\n') : '';
 }
 function rBlockFor(docs, sp){ return docs.map(d => { const L = rDocLines(d.id, sp), nm = d.n + (d.dsp ? ` (${d.dsp.replace(/\n+/g, '، ')})` : ''); return L.length === 1 ? `• ${nm}: ${L[0]}` : `• ${nm}:\n` + L.map(l => `   - ${l}`).join('\n'); }).join('\n'); }
 function rExcept(pred){ const x = rNext7(pred); return x.length ? '\n\nملحوظة:\n' + x.map(l => '- ' + l).join('\n') : ''; }
 function replyText(){
-  const hi = 'أهلًا بحضرتك،\n';
+  const hi = rpTpl().hi ? rpTpl().hi + '\n' : '';
   if(RP.t === 'general'){
     const deps = {}; rWeekSlots().forEach(s => { const k = rDep(s.sp); (deps[k] = deps[k] || new Set()).add(s.w); });
     const lines = Object.keys(deps).sort((a, b) => a.localeCompare(b, 'ar')).map(k => `• ${k}: ${rDays([...deps[k]])}`);
@@ -1916,7 +1972,9 @@ function replyText(){
   return '';
 }
 function renderReply(){
-  $('#rpTypes').innerHTML = RTYPES.map(([k, t]) => `<button type="button" class="chip" data-rt="${k}" aria-pressed="${RP.t === k}">${t}</button>`).join('');
+  if(!rpAddrInit && S.ov && Object.keys(S.ov).length){ rpAddrInit = true; RP.addr = !!rpTpl().addrDef; }
+  $('#rpTypes').innerHTML = RTYPES.map(([k, t]) => `<button type="button" class="rx-t" data-rt="${k}" aria-pressed="${RP.t === k}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${RICON[k]}</svg></i><span>${t}</span></button>`).join('');
+  renderRpTpl();
   const deps = [...new Set(rWeekSlots().map(s => rDep(s.sp)))].sort((a, b) => a.localeCompare(b, 'ar'));
   const sps = [...new Set(rWeekSlots().map(s => s.sp))].sort(byAr);
   const names = [...new Set(rWeekSlots().map(s => doc(s.d).n))].sort((a, b) => a.localeCompare(b, 'ar'));
@@ -1931,7 +1989,8 @@ function renderReply(){
   const t = replyText();
   $('#rpOut').value = t; $('#rpOut').placeholder = RP.t === 'doc' ? 'اكتب اسم الدكتور واختاره من القايمة، والرد هيظهر هنا.' : 'اختار من فوق، والرد هيظهر هنا.';
   $('#rpCopy').disabled = !t; $('#rpImg').hidden = RP.t !== 'today';
-  $('#rpOut').style.height = 'auto'; $('#rpOut').style.height = Math.min(640, Math.max(220, $('#rpOut').scrollHeight + 4)) + 'px';
+  $('#rpOut').style.height = 'auto'; $('#rpOut').style.height = Math.min(620, Math.max(200, $('#rpOut').scrollHeight + 4)) + 'px';
+  $('#rpOut').classList.toggle('is-empty', !t);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-rt]'); if(b){ RP.t = b.dataset.rt; renderReply(); return; }
@@ -1944,6 +2003,35 @@ document.addEventListener('change', e => {
   if(id === 'rpDep') RP.dep = e.target.value; else if(id === 'rpSp') RP.sp = e.target.value; else if(id === 'rpDate') RP.date = e.target.value; else if(id === 'rpAddr') RP.addr = e.target.checked; else if(id === 'rpDoc') RP.doc = e.target.value; else return;
   renderReply();
 });
+function renderRpTpl(){
+  const box = $('#rpTpl'); if(!box || (box.contains(document.activeElement) && rpDraft)) return;
+  const T = rpTpl(), ro = !S.canEdit, dis = ro ? ' disabled' : '';
+  const f = (k, lab, ph, big) => `<label>${lab}${big ? `<textarea data-tp="${k}" rows="2" placeholder="${ph}"${dis}>${esc(T[k] || '')}</textarea>` : `<input data-tp="${k}" value="${esc(T[k] || '')}" placeholder="${ph}"${dis}>`}</label>`;
+  const c = (k, lab) => `<label class="rp-chk"><input type="checkbox" data-tc="${k}"${T[k] ? ' checked' : ''}${dis}> ${lab}</label>`;
+  box.innerHTML = (ro ? '<p class="rx-ro">الفورمة دي بيغيّرها الأدمن بس.</p>' : '<p class="rx-ro">اللي هتكتبه هنا بيتحط في كل الردود، وبيتحفظ للفريق كله.</p>')
+    + f('hi', 'التحية في الأول', 'أهلًا بحضرتك،')
+    + f('note', 'ملحوظة الحجز', 'يتم فتح الحجز…', 1) + c('showNote', 'تظهر في الرد')
+    + f('phones', 'التليفونات', '050 … أو 010 …') + c('showPh', 'تظهر في الرد')
+    + f('addr', 'العنوان', 'المنصورة: …') + c('addrDef', '«ضيف العنوان» متعلّم من الأول')
+    + f('sign', 'الختام (اختياري)', 'مثلًا: مجمع الإصلاح الطبي.. خيرٌ يبقى ومريضٌ يُشفى', 1)
+    + (ro ? '' : `<div class="rx-tact"><button type="button" class="btn" id="rpTplSave"${rpDraft ? '' : ' disabled'}>حفظ الفورمة</button><button type="button" class="btn ghost" id="rpTplReset">رجّع الأصلي</button><span class="note" id="rpTplNote">${rpDraft ? 'فيه تعديل ماتحفظش' : ''}</span></div>`);
+}
+document.addEventListener('input', e => {
+  const k = e.target.dataset?.tp; if(!k) return;
+  rpDraft = {...rpTpl(), [k]: e.target.value}; renderReplyOut();
+  const sv = $('#rpTplSave'); if(sv) sv.disabled = false; const nt = $('#rpTplNote'); if(nt) nt.textContent = 'فيه تعديل ماتحفظش';
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset?.tc; if(!k) return;
+  rpDraft = {...rpTpl(), [k]: e.target.checked}; if(k === 'addrDef') RP.addr = e.target.checked; renderReply();
+  const sv = $('#rpTplSave'); if(sv) sv.disabled = false;
+});
+function renderReplyOut(){ const t = replyText(); $('#rpOut').value = t; $('#rpCopy').disabled = !t; $('#rpOut').classList.toggle('is-empty', !t); }
+document.addEventListener('click', async e => {
+  if(e.target.closest('#rpTplSave')){ const T = rpTpl(); try{ await saveOv({...S.ov, 'rp:tpl': T}); rpDraft = null; toast('اتحفظت الفورمة'); renderReply(); }catch(err){ fail(err); } }
+  if(e.target.closest('#rpTplReset')){ if(!confirm('ترجّع الفورمة للأصل؟')) return; const ov = {...S.ov}; delete ov['rp:tpl']; rpDraft = null; try{ await saveOv(ov); toast('رجعت للأصل'); renderReply(); }catch(err){ fail(err); } }
+});
+let rpAddrInit = false;
 document.addEventListener('input', e => { if(e.target.id === 'rpDoc'){ RP.doc = e.target.value; if(docIdByName(RP.doc)){ const t = replyText(); $('#rpOut').value = t; $('#rpCopy').disabled = !t; } } });
 
 /* ---------- precise specialty & clinic services ---------- */
