@@ -1108,7 +1108,7 @@ const who = (d, show) => (pub() && !show) ? (d.g === 'f' ? 'طبيبة' : 'طب�
 const FLOORS = ['البدروم','الدور الأرضي','الدور الأول','الدور الثاني','الدور الثالث','الدور الرابع','الدور الخامس','الدور السادس'];
 const NOFL = 'دور مش متحدد';
 const floorOf = r => (S.rooms && S.rooms[r] && S.rooms[r].fl) || '';
-const floorIdx = f => f === NOFL || !f ? 99 : (FLOORS.indexOf(f) + 1 || 50);
+const floorIdx = f => f === NOFL || !f ? 99 : (FLOORS.indexOf(f) >= 0 ? FLOORS.length - FLOORS.indexOf(f) : 50); // higher floors first
 const hasFloors = () => Object.values(S.rooms || {}).some(x => x && x.fl);
 const roomOrder = (a, b) => floorIdx(floorOf(a)) - floorIdx(floorOf(b)) || (D.rooms.indexOf(a)+1 || 99) - (D.rooms.indexOf(b)+1 || 99);
 const casesTxt = n => !n ? '' : `${n} ${n >= 3 && n <= 10 ? 'حالات' : 'حالة'}`;
@@ -3360,7 +3360,7 @@ function renderRooms(){
   $('#rmDate').value = t;
   const list = daySlots(t).filter(s => s.sp !== NOSP);
   const rooms = [...new Set(D.rooms.concat(list.map(s => s.r).filter(Boolean)))];
-  const fl = r => floorOf(r) || NOFL, floors = [...new Set(rooms.map(fl))].sort((a, b) => floorIdx(b) - floorIdx(a));
+  const fl = r => floorOf(r) || NOFL, floors = [...new Set(rooms.map(fl))].sort((a, b) => floorIdx(a) - floorIdx(b));
   const no = r => (/(\d+)\s*$/.exec(r) || [])[1] || '', base = r => r.replace(/\s*\d+\s*$/, '');
   $('#rmList').innerHTML = floors.map(f => { const rs = rooms.filter(r => fl(r) === f).sort(roomOrder);
     return `<section class="rm-floor"><div class="rm-flh"><h3>${esc(f)}</h3><span>${rs.length} ${rs.length > 2 && rs.length < 11 ? 'حجرات' : 'حجرة'}</span></div><div class="rm-grid">${rs.map(r => {
