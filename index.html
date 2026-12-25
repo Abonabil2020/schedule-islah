@@ -962,6 +962,19 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
 .tv-dep small{font-size:.85em!important;color:#8f7380!important}
 .tv-row.done{opacity:.5!important}
 </style>
+<style id="tv4">
+.tv-main{display:flex;flex-direction:column;justify-content:center;padding:1.4rem 2.4rem!important}
+.tv-body{width:100%}
+.tv-svc{font-size:1.85rem!important;padding:1.2rem 2.4rem!important;gap:1rem 1.2rem!important;justify-content:center}
+.tv-svc>b{font-size:2rem!important;color:#3d0b20!important}
+.tv-svc span{padding:.5rem 1.3rem!important;border-width:.15rem!important}
+.tv-svc span i{font-size:1.05em}
+.tv-foot{justify-content:center!important;background:#fff!important;color:#3d0b20!important;border-top:.1rem solid #efe3e9;padding:1rem 2.4rem 1.3rem!important}
+.tv-leg{margin:0!important;gap:3rem!important;font-size:1.9rem!important;font-weight:800;align-items:center}
+.tv-leg>b{color:#8f7380;font-size:.9em}
+.tv-leg i{width:1.6rem!important;height:1.6rem!important}
+.tv-leg .dn{color:#9a8890}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -969,8 +982,8 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
     <div class="tv-now"><span class="tv-live"><i></i><span id="tvCount">بيتحدّث لوحده</span></span><span class="tv-clock" id="tvClock"></span></div></div>
   <div class="tv-main"><div class="tv-body" id="tvBody"></div></div>
   <div class="tv-svc" id="tvSvc"></div>
-  <div class="tv-foot"><span>للاستفسار والحجز</span><span class="tv-ph" id="tvPh"></span><span class="tv-ad" id="tvAd"></span>
-    <span class="tv-leg"><span><i style="background:#16a34a"></i>تعمل الآن</span><span><i style="background:#7c3aed"></i>الحجز بدأ</span><span><i style="background:#dc2626"></i>معتذر</span></span></div>
+  <div class="tv-foot"><span hidden id="tvPh"></span><span hidden id="tvAd"></span>
+    <span class="tv-leg"><b>دلالات الألوان</b><span><i style="background:#16a34a"></i>تعمل الآن</span><span><i style="background:#7c3aed"></i>الحجز بدأ</span><span><i style="background:#dc2626"></i>معتذر</span><span class="dn"><i style="background:#b6a7ae"></i>خلصت</span></span></div>
 </div>
 
 <aside class="sidebar">
@@ -2178,7 +2191,7 @@ function renderTV(){
     return `<span class="${on ? 'on' : ''}${v.na ? ' na' : ''}">${esc(v.t)}${v.na ? ` <i>${esc(v.na)}</i>` : v.tm || v.s ? ` <i>${esc(v.tm || tT(v.s, v.e))}</i>` : ''}</span>`; }).join('');
   const floors = Object.keys(F).sort((a, b) => floorIdx(a) - floorIdx(b));
   box.innerHTML = L.length ? floors.map(fl => { const ks = Object.keys(F[fl]).sort(byAr), n = ks.reduce((t, k) => t + F[fl][k].length, 0);
-    const items = ks.map(k => `<div class="tv-grp"><div class="tv-dep">${esc(k)}<small>${cnt(F[fl][k].length)}</small></div>${F[fl][k].slice().sort((p, q) => (nm >= tvMin(p.e) && p.st?.k !== 'abs') - (nm >= tvMin(q.e) && q.st?.k !== 'abs')).map(row).join('')}</div>`).join('');
+    const items = ks.map(k => `<div class="tv-grp"><div class="tv-dep">${esc(k)}<small>${cnt(F[fl][k].length)}</small></div>${F[fl][k].map(row).join('')}</div>`).join('');
     return `<div class="tv-floor${fl === 'الدور الأرضي' ? ' g' : ''}" data-n="${n + ks.length}"><div class="tv-fh"><b>${esc(fl)}</b><small>${cnt(n)}</small></div><div class="tv-cols">${items}</div></div>`; }).join('')
     : '<p class="tv-empty">مفيش عيادات النهارده</p>';
   $('#tvCount').textContent = live ? `${arD(live)} ${live > 2 && live < 11 ? 'عيادات تعمل' : 'عيادة تعمل'} الآن` : 'بيتحدّث لوحده';
@@ -2191,7 +2204,7 @@ function tvFit(){
   const port = innerHeight > innerWidth, cols = port ? 2 : 4;
   box.querySelectorAll('.tv-cols').forEach(c => { c.style.columns = cols; });
   // biggest text that still shows the whole day on one screen
-  let k = 1.7; box.style.setProperty('--k', k);
+  let k = 2.4; box.style.setProperty('--k', k);
   for(let i = 0; i < 50 && low() > lim() + 1; i++){ k *= .96; box.style.setProperty('--k', k.toFixed(3)); }
 }
 if(TV) setTimeout(() => {   // after the whole script has run
