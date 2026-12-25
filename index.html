@@ -1156,6 +1156,7 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
 .st-t small{font-size:12.5px;color:var(--mute);font-weight:700}
 .st-n{--c:#8e2448;--b:#ecd6df}.st-d{--c:#0f766e;--b:#c4e8e2}.st-a{--c:#c0392b;--b:#f3d3cf}.st-tiles .st-t:nth-child(4){--c:#c27a0e;--b:#f3e2c2}
 .st-p{padding:16px 18px;margin-bottom:16px}
+.st-none{grid-column:1/-1;padding:18px 20px;border-radius:16px;background:#fdf7ec;border:1px solid #f3e2c2;color:#7a4b06;font-weight:700;line-height:1.8}
 .st-tbl{display:flex;flex-direction:column}
 .st-h,.st-row{display:grid;grid-template-columns:9em repeat(4,minmax(0,1fr));gap:12px;align-items:center;padding:9px 4px}
 .st-h{font-size:13px;font-weight:700;color:var(--mute);border-bottom:1px solid #ecdfe5}
@@ -1355,7 +1356,7 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
   <section class="view" id="v-stats">
     <div class="bar"><div><div class="eyebrow">لفريق العمل</div><h2>الإحصائيات</h2><p class="note">اعتذارات الدكاترة وتغيير المواعيد وعدد الفترات والدكاترة، مقسمة على أيام الأسبوع.</p></div></div>
     <div class="st-rng" role="group" aria-label="الفترة"><button type="button" data-st="w">الأسبوع ده</button><button type="button" data-st="m">الشهر ده</button><button type="button" data-st="pm">الشهر اللي فات</button><button type="button" data-st="c">من تاريخ لتاريخ</button>
-      <span class="st-cust" id="stCust" hidden><label>من <input type="date" id="stFrom"></label><label>لحد <input type="date" id="stTo"></label></span></div>
+      <span class="st-cust" id="stCust" hidden><label>من <input type="date" id="stFrom" min="2027-01-01"></label><label>لحد <input type="date" id="stTo" min="2027-01-01"></label></span></div>
     <p class="note" id="stRange"></p>
     <div class="st-tiles" id="stTiles"></div>
     <div class="panel st-p"><div class="td-bh"><h3>حسب أيام الأسبوع</h3></div><div id="stWd"></div></div>
@@ -2498,6 +2499,7 @@ function render(){
 }
 /* ---------- statistics ---------- */
 let stMode = 'm';
+const ST_START = '2027-01-01';
 const stPd = ds => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d); };
 function stRange(){
   const t = stPd(todayStr());
@@ -2517,8 +2519,10 @@ function renderStats(){
   $('#stCust').hidden = stMode !== 'c';
   const r = stRange();
   if(!r){ $('#stRange').textContent = 'اختار التاريخين'; ['#stTiles', '#stWd', '#stDays'].forEach(k => $(k).innerHTML = ''); return; }
+  if(r[1] < ST_START){ $('#stRange').textContent = ''; $('#stTiles').innerHTML = `<div class="st-none">الإحصائيات بتبدأ من ${esc(fmtDate(ST_START))}، أول يوم بنسجل فيه كل حاجة على السيستم. اللي قبله مش متسجل كامل فمش بنحسبه.</div>`; ['#stWd', '#stDays'].forEach(k => $(k).innerHTML = '<div class="empty">مفيش بيانات للفترة دي</div>'); return; }
+  const cut = r[0] < ST_START; if(cut) r[0] = ST_START;
   const days = []; for(let d = stPd(r[0]), e = stPd(r[1]); d <= e && days.length < 400; d.setDate(d.getDate() + 1)) days.push(stDay(dstr(d)));
-  $('#stRange').textContent = `من ${fmtDate(r[0])} لحد ${fmtDate(r[1])} · ${days.length} يوم`;
+  $('#stRange').textContent = `من ${fmtDate(r[0])} لحد ${fmtDate(r[1])} · ${days.length} يوم${cut ? ' (الإحصائيات بتبدأ من ' + fmtDate(ST_START) + ')' : ''}`;
   const all = new Set(); days.forEach(x => x.docs.forEach(d => all.add(d)));
   const sum = k => days.reduce((a, x) => a + x[k], 0), A = sum('abs'), V = sum('vac'), T = sum('time'), N = sum('n');
   $('#stTiles').innerHTML = [
@@ -4162,14 +4166,14 @@ function renderTdSum(t, list){
   const tiles = TDS.map(([k, l]) => `<button type="button" class="tds-t ${k}${by[k].length ? '' : ' zero'}" data-tds="${k}" aria-pressed="${tdsOpen === k}"${by[k].length ? '' : ' tabindex="-1"'}><b>${by[k].length}</b><span>${l}</span></button>`).join('')
     + (pub() ? '' : `<button type="button" class="tds-t cnt${cases ? '' : ' zero'}" data-tds="cnt" aria-pressed="${tdsOpen === 'cnt'}"${cases ? '' : ' tabindex="-1"'}><b>${cases}</b><span>الحالات المعلنة${by.cnt.length ? ` <small>في ${by.cnt.length} ${by.cnt.length > 2 && by.cnt.length < 11 ? 'عيادات' : 'عيادة'}</small>` : ''}</span></button>`);
   const cntBoxes = () => `<div class="tdc-g">${by.cnt.map(s => { const nm = s.st?.k === 'sub' ? s.st.sub : doc(s.d).n; return `<div class="tdc-b dlink" data-doc="${esc(s.st?.k === 'sub' && s.ch?.sub ? s.ch.sub : s.d)}"><b>${esc(nm)}</b><span>${arD(s.n)}</span></div>`; }).join('')}</div>`;
-  const ack = !total || !(meId()) ? '' : `<div class="tds-ack">${mine ? `<span class="tds-ok">✓ أكدت إنك شفت تغييرات اليوم · ${esc(hmOf(mine))}</span>` : `<button type="button" class="btn" id="tdsAck">شفت تغييرات اليوم</button>`}${S.canEdit ? `<button type="button" class="tds-who" id="tdsWho">${seen ? `أكّد ${seen} من الفريق` : 'لسه محدش أكّد'}</button>` : ''}</div>`;
+  const ack = !total || !(meId()) ? '' : `<div class="tds-ack">${mine ? `<span class="tds-ok">✓ تم الإطلاع · ${esc(hmOf(mine))}</span>` : `<button type="button" class="btn" id="tdsAck">تم الإطلاع</button>`}${S.canEdit ? `<button type="button" class="tds-who" id="tdsWho">${seen ? `أكّد ${seen} من الفريق` : 'لسه محدش أكّد'}</button>` : ''}</div>`;
   box.innerHTML = `<div class="tds-h"><h3>ملخص تغييرات اليوم</h3><span class="note">${any ? 'دوس على أي رقم تظهرلك التفاصيل' : ''}</span></div>`
     + (any ? `<div class="tds-tiles">${tiles}</div><div class="tds-d" id="tdsD"${tdsOpen ? '' : ' hidden'}>${tdsOpen === 'cnt' ? cntBoxes() : tdsOpen ? by[tdsOpen].map(tdsRow).join('') : ''}</div>${total ? '' : '<p class="tds-none">مفيش تغييرات اليوم. كل العيادات حسب الجدول.</p>'}${ack}` : '<p class="tds-none">مفيش تغييرات اليوم. كل العيادات حسب الجدول.</p>');
   if(S.canEdit && seen) resolveNames(ackersOf(aid));
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-tds]'); if(b){ if(b.classList.contains('zero')) return; tdsOpen = tdsOpen === b.dataset.tds ? '' : b.dataset.tds; renderToday(); return; }
-  if(e.target.id === 'tdsAck'){ ackAlert('d' + todayStr()).then(() => toast('اتسجل إنك شفت تغييرات اليوم')); return; }
+  if(e.target.id === 'tdsAck'){ ackAlert('d' + todayStr()).then(() => toast('اتسجل تم الإطلاع على تغييرات اليوم')); return; }
   if(e.target.id === 'tdsWho'){ const t = todayStr(); seenDialog({id:'d' + t, title:'تغييرات ' + fmtDate(t)}); }
 });
 function renderToday(){
