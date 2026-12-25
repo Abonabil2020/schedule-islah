@@ -1029,6 +1029,20 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
 #v-week .wk .e{padding:9px 5px!important}
 #v-week .wk .e b{font-size:14.5px!important;letter-spacing:-.1px}
 </style>
+<style id="tdsbox">
+#tdsD{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:12px;border-top:0;padding-top:6px}
+#tdsD .td-r{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:14px 16px;border:1.5px solid #ecdfe5;border-top:4px solid var(--bx,#a3264a);border-radius:14px;background:#fff;box-shadow:0 2px 6px -3px #5a123026}
+#tdsD .td-r:first-child{border-top:4px solid var(--bx,#a3264a)}
+#tdsD .td-r .badge{align-self:flex-start;grid-row:auto}
+#tdsD .td-r strong{font-size:15.5px;line-height:1.45}
+#tdsD .td-r small{line-height:1.7;font-size:13px}
+#tdsD .td-r:has(.b-abs){--bx:#c0392b}
+#tdsD .td-r:has(.b-sub){--bx:#1d7a4c}
+#tdsD .td-r:has(.b-cover){--bx:#7b3fb0}
+#tdsD .td-r:has(.b-time),#tdsD .td-r:has(.b-late){--bx:#c27a0e}
+#tdsD .td-r:has(.b-new){--bx:#1d7a4c}
+#tdsD .tds-none{grid-column:1/-1}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
