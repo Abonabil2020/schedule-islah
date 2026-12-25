@@ -946,6 +946,22 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
 @media(max-width:640px){#v-today .rm-grid{grid-template-columns:1fr!important}}
 </style>
 <style id="ecgna">#tvSvc span.na{opacity:.6}</style>
+<style id="tv3">
+.tv-top{padding:.9rem 3rem!important;gap:2rem!important}
+.tv-logo{height:5rem!important}
+.tv-ttl h1{font-size:2.8rem!important}
+.tv-ttl p{font-size:1.5rem!important;margin-top:.1rem!important}
+.tv-live{font-size:1.45rem!important;padding:.6rem 1.4rem!important}
+.tv-clock{font-size:3.8rem!important;min-width:16rem!important;padding:.2rem 1.4rem!important;border-radius:1.2rem!important}
+.tv-tag,.tv-sub,.tv-ecg{font-size:.98em!important}
+.tv-nm{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:.15em .5em}
+.tv-row b{flex:none!important;overflow:visible!important;white-space:nowrap}
+.tv-row .tv-x{flex:none!important;flex-wrap:wrap}
+.tv-sub{background:#ede5fd!important;color:#5b21b6!important}
+.tv-ecg{font-weight:800;border-radius:99em;padding:.1em .6em;white-space:nowrap;background:#fde8ee;color:#a3264a}
+.tv-dep small{font-size:.85em!important;color:#8f7380!important}
+.tv-row.done{opacity:.5!important}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -954,7 +970,7 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
   <div class="tv-main"><div class="tv-body" id="tvBody"></div></div>
   <div class="tv-svc" id="tvSvc"></div>
   <div class="tv-foot"><span>للاستفسار والحجز</span><span class="tv-ph" id="tvPh"></span><span class="tv-ad" id="tvAd"></span>
-    <span class="tv-leg"><span><i style="background:#16a34a"></i>شغالة دلوقتي</span><span><i style="background:#7c3aed"></i>الحجز بدأ</span><span><i style="background:#dc2626"></i>معتذر</span></span></div>
+    <span class="tv-leg"><span><i style="background:#16a34a"></i>تعمل الآن</span><span><i style="background:#7c3aed"></i>الحجز بدأ</span><span><i style="background:#dc2626"></i>معتذر</span></span></div>
 </div>
 
 <aside class="sidebar">
@@ -2141,14 +2157,15 @@ function renderTV(){
     const d = doc(x.d), f = d.g === 'f', k = x.st?.k, a = tvMin(x.s), e = tvMin(x.e), off = k === 'abs';
     let cls = '', tag = '', name = tName(d.n), extra = '';
     if(off){ cls = 'off'; tag = x.ch?.t === 'vac' || /اجاز|إجاز/.test(x.st.txt || '') ? 'إجازة' : (f ? 'معتذرة' : 'معتذر'); }
-    else if(nm >= a && nm < e){ cls = 'live'; tag = 'شغالة'; live++; }
+    else if(nm >= a && nm < e){ cls = 'live'; tag = 'تعمل الآن'; live++; }
     else if(nm >= a - 30 && nm < a){ cls = 'prep'; tag = 'الحجز بدأ'; }
     else if(nm >= e) cls = 'done';
     if(k === 'sub'){ const sn = x.ch && x.ch.show === false ? 'طبيب بديل' : tName(x.st.sub); extra = `بدل ${name}`; name = sn; }
     else if(k === 'cover') extra = x.st.txt;
     else if(k === 'late') extra = x.st.txt;
     else if(k === 'time') extra = 'ميعاد متغير';
-    return `<div class="tv-row ${cls}"><b>${esc(name)}</b><span class="tv-x">${tag ? `<span class="tv-tag">${tag}</span>` : ''}${extra ? `<span class="tv-sub">${esc(extra)}</span>` : ''}</span><span class="tv-tm">${esc(tT(x.s, x.e))}</span></div>`;
+    const ecg = (x.ds || '').includes(ECG) ? `<span class="tv-ecg">${ECG}</span>` : '';
+    return `<div class="tv-row ${cls}"><span class="tv-nm"><b>${esc(name)}</b><span class="tv-x">${tag ? `<span class="tv-tag">${tag}</span>` : ''}${extra ? `<span class="tv-sub">${esc(extra)}</span>` : ''}${ecg}</span></span><span class="tv-tm">${esc(tT(x.s, x.e))}</span></div>`;
   };
   const cnt = n => `${arD(n)} ${n > 2 && n < 11 ? 'عيادات' : 'عيادة'}`;
   // fixed services of the day, as a strip under the floors
@@ -2161,10 +2178,10 @@ function renderTV(){
     return `<span class="${on ? 'on' : ''}${v.na ? ' na' : ''}">${esc(v.t)}${v.na ? ` <i>${esc(v.na)}</i>` : v.tm || v.s ? ` <i>${esc(v.tm || tT(v.s, v.e))}</i>` : ''}</span>`; }).join('');
   const floors = Object.keys(F).sort((a, b) => floorIdx(a) - floorIdx(b));
   box.innerHTML = L.length ? floors.map(fl => { const ks = Object.keys(F[fl]).sort(byAr), n = ks.reduce((t, k) => t + F[fl][k].length, 0);
-    const items = ks.map(k => `<div class="tv-grp"><div class="tv-dep">${esc(k)}<small>${cnt(F[fl][k].length)}</small></div>${F[fl][k].map(row).join('')}</div>`).join('');
+    const items = ks.map(k => `<div class="tv-grp"><div class="tv-dep">${esc(k)}<small>${cnt(F[fl][k].length)}</small></div>${F[fl][k].slice().sort((p, q) => (nm >= tvMin(p.e) && p.st?.k !== 'abs') - (nm >= tvMin(q.e) && q.st?.k !== 'abs')).map(row).join('')}</div>`).join('');
     return `<div class="tv-floor${fl === 'الدور الأرضي' ? ' g' : ''}" data-n="${n + ks.length}"><div class="tv-fh"><b>${esc(fl)}</b><small>${cnt(n)}</small></div><div class="tv-cols">${items}</div></div>`; }).join('')
     : '<p class="tv-empty">مفيش عيادات النهارده</p>';
-  $('#tvCount').textContent = live ? `${arD(live)} ${live > 2 && live < 11 ? 'عيادات شغالة' : 'عيادة شغالة'} دلوقتي` : 'بيتحدّث لوحده';
+  $('#tvCount').textContent = live ? `${arD(live)} ${live > 2 && live < 11 ? 'عيادات تعمل' : 'عيادة تعمل'} الآن` : 'بيتحدّث لوحده';
   tvFit();
 }
 function tvFit(){
