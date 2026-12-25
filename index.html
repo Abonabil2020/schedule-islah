@@ -1043,6 +1043,18 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
 #tdsD .td-r:has(.b-new){--bx:#1d7a4c}
 #tdsD .tds-none{grid-column:1/-1}
 </style>
+<style id="tdcnt">
+.tdc{padding:16px 20px;margin-bottom:16px}
+.tdc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tdc-h h3{margin:0;font-size:19px}
+.tdc-tot{font-size:13.5px;font-weight:700;color:#1d7a4c;background:#eff8f3;border:1px solid #cfe9dc;border-radius:999px;padding:4px 12px}
+.tdc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tdc-b{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1.5px solid #ecdfe5;border-radius:12px;background:#fff;cursor:pointer;transition:border-color .12s,transform .12s}
+.tdc-b:hover{border-color:#a3264a;transform:translateY(-1px)}
+.tdc-b b{font-size:14px;line-height:1.35;color:#2a0a17}
+.tdc-b span{flex:none;min-width:2.2em;text-align:center;font-size:18px;font-weight:800;color:#fff;background:#1d7a4c;border-radius:9px;padding:2px 8px}
+@media(max-width:640px){.tdc-g{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -1130,6 +1142,7 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
       <div class="ctrls"><button type="button" class="btn" id="tdChImg">صورة تعديلات اليوم</button><button type="button" class="btn ghost" id="tdSheet">صورة الشيت الداخلي</button><button type="button" class="btn ghost" id="tdPoster">صورة الجدول للناس</button></div></div>
     <div class="day-hero td-hero"><div><span class="eyebrow">اليوم</span><h3 id="tdDate"></h3><p id="tdSub"></p></div><div class="td-now" id="tdNow"></div></div>
     <div class="panel tds" id="tdSum"></div>
+    <div class="panel tdc" id="tdCnt" hidden></div>
     <div class="td-cols">
       <div class="td-stack">
         <div class="panel td-box td-ch"><div class="td-bh"><h3>اعتذارات وتعديلات اليوم</h3><a href="#changes" class="note">كل التعديلات ←</a></div><div id="tdCh"></div></div>
@@ -3931,6 +3944,15 @@ function tdsRow(s){
   const line = !k ? `${d.n} · عيادة زيادة اليوم` : k === 'cover' ? `${d.n} ${s.st.txt}` : k === 'sub' ? (tdsOpen === 'abs' ? `${d.n} ${f ? 'معتذرة' : 'معتذر'} · يحضر ${s.st.sub} ${f ? "بدالها" : "بداله"}` : `${s.st.sub} بدل ${d.n}`) : k === 'late' ? `${d.n} · ${s.st.txt}` : k === 'time' ? `${d.n} · الميعاد بقى ${range(s.s, s.e)}` : `${d.n} · العيادة مش هتنعقد`;
   return `<div class="td-r"><span class="badge b-${!k ? 'new' : k === 'cover' || (k === 'sub' && tdsOpen !== 'abs') ? 'sub' : k === 'sub' ? 'abs' : k}">${lab}</span><strong class="dlink" data-doc="${esc(s.d)}">${esc(line)}</strong><small>${esc(s.sp)} · ${esc(range(s.s, s.e))}${loc ? ' · ' + esc(loc) : ''}${s.ch?.note ? ' · ' + esc(s.ch.note) : ''}</small></div>`;
 }
+// the case counts announced for today: doctor and number, as small boxes
+function renderTdCnt(list){
+  const box = $('#tdCnt'); if(!box) return;
+  const rows = pub() ? [] : list.filter(s => s.n > 0 && s.st?.k !== 'abs');
+  box.hidden = !rows.length; if(!rows.length){ box.innerHTML = ''; return; }
+  const tot = rows.reduce((a, s) => a + s.n, 0);
+  box.innerHTML = `<div class="tdc-h"><h3>أعداد الحالات المعلنة</h3><span class="tdc-tot">${arD(tot)} حالة في ${arD(rows.length)} ${rows.length > 2 && rows.length < 11 ? 'عيادات' : 'عيادة'}</span></div>
+    <div class="tdc-g">${rows.map(s => { const nm = s.st?.k === 'sub' ? s.st.sub : doc(s.d).n; return `<div class="tdc-b dlink" data-doc="${esc(s.st?.k === 'sub' && s.ch?.sub ? s.ch.sub : s.d)}"><b>${esc(nm)}</b><span>${arD(s.n)}</span></div>`; }).join('')}</div>`;
+}
 function renderTdSum(t, list){
   const box = $('#tdSum'); if(!box) return;
   const by = {abs:[], sub:[], time:[], add:[]};
@@ -3954,6 +3976,7 @@ function renderToday(){
   const list = daySlots(t).filter(s => s.sp !== NOSP);
   const chs = list.filter(s => s.st);
   renderTdSum(t, list);
+  renderTdCnt(list);
   S.rmDate = ''; renderRooms();
   const joined = S.changes.filter(c => c.t === 'joined' && c.from === t), left = S.changes.filter(c => c.t === 'left' && c.from === t);
   const cases = list.reduce((a, s) => a + (s.n || 0), 0);
