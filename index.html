@@ -1018,7 +1018,7 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
   </section>
 
   <section class="view" id="v-rooms">
-    <div class="bar"><div><div class="eyebrow">للتمريض والاستعلامات</div><h2>التسكين</h2><p class="note">كل حجرة برقمها والدكاترة اللي فيها. <span class="rm-key"><i class="k-live"></i>شغالة دلوقتي <i class="k-prep"></i>الحجز بدأ (قبل الميعاد بنص ساعة)</span></p></div><div class="ctrls"><input type="date" id="rmDate" aria-label="التاريخ"></div></div>
+    <div class="bar"><div><div class="eyebrow">للتمريض والاستعلامات</div><h2>التسكين</h2><p class="note">كل حجرة برقمها والدكاترة اللي فيها. <span class="rm-key"><i class="k-live"></i>تعمل الآن <i class="k-prep"></i>الحجز بدأ (قبل الميعاد بنص ساعة)</span></p></div><div class="ctrls"><input type="date" id="rmDate" aria-label="التاريخ"></div></div>
   </section>
   <section class="view" id="v-today">
     <div class="bar"><div><div class="eyebrow">للاستقبال والتمريض وفريق العمل</div><h2>النهارده في المجمع</h2><p class="note">الاعتذارات وجدول اليوم وتفاصيل الأدوار والتنبيهات في صفحة واحدة، وبتتحدّث لوحدها مع أي تعديل.</p></div>
@@ -1032,7 +1032,7 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
       </div>
       <div class="panel td-box"><div class="td-bh"><h3>جدول النهارده</h3><a href="#day" class="note">الجدول بالتفصيل ←</a></div><div id="tdList" class="td-scroll"></div></div>
     </div>
-    <div class="td-rooms"><div class="td-bh td-rmh"><h3>التسكين النهارده</h3><span class="note rm-key"><i class="k-live"></i>شغالة دلوقتي <i class="k-prep"></i>الحجز بدأ (قبل الميعاد بنص ساعة)</span></div><div id="rmList"></div></div><div id="tdFloors" hidden></div>
+    <div class="td-rooms"><div class="td-bh td-rmh"><h3>التسكين النهارده</h3><span class="note rm-key"><i class="k-live"></i>تعمل الآن <i class="k-prep"></i>الحجز بدأ (قبل الميعاد بنص ساعة)</span></div><div id="rmList"></div></div><div id="tdFloors" hidden></div>
   </section>
 
   <section class="view" id="v-week">
@@ -3783,11 +3783,11 @@ function renderRooms(){
       const sps = [...new Set(rr.map(s => s.sp))].join(' · ');
       const rows = rr.map(s => { const d = doc(s.d), k = s.st?.k, who = k === 'sub' ? s.st.sub : d.n;
         const left = tmin(s.s) - nowM;
-        const state = k === 'abs' ? s.st.txt : !today ? '' : s.e <= hm ? 'خلصت' : s.s <= hm ? 'شغالة دلوقتي' : soon(s) ? 'الحجز بدأ' : '';
+        const state = k === 'abs' ? s.st.txt : !today ? '' : s.e <= hm ? 'خلصت' : s.s <= hm ? 'تعمل الآن' : soon(s) ? 'الحجز بدأ' : '';
         const cls = k === 'abs' ? 'off' : !today ? '' : s.e <= hm ? 'done' : s.s <= hm ? 'live' : soon(s) ? 'prep' : 'soon';
         const note = k === 'sub' ? 'بدل ' + d.n : k && k !== 'abs' ? s.st.txt : '';
-        return `<div class="rm-dr ${cls}"><div class="rm-drh"><strong class="dlink" data-doc="${esc(s.d)}">${esc(who)}</strong>${state ? `<span class="rm-st">${esc(state)}</span>` : ''}</div><div class="rm-t"><span>${esc(fmtT(s.s))} – ${esc(fmtT(s.e))}${cls === 'prep' ? `<em class="rm-left">يبدأ بعد ${left} دقيقة</em>` : ''}</span>${k !== 'abs' ? `<span class="rm-n${s.n ? '' : ' z'}">${s.n ? esc(casesTxt(s.n)) : '٠ حالة'}</span>` : ''}</div><div class="rm-m">${esc(s.sp)}${s.ds ? ' (' + esc(s.ds) + ')' : ''}${note ? ' · ' + esc(note) : ''}</div></div>`; }).join('');
-      return `<article class="rm-card${live ? ' is-live' : prep ? ' is-prep' : ''}${rr.length ? '' : ' empty'}"><header><div><b>${esc(base(r))}</b></div>${(() => { const n = rr.reduce((a, s) => a + (s.st?.k === 'abs' ? 0 : (+s.n || 0)), 0); return n ? `<span class="rm-cases">${n} حالة</span>` : ''; })()}${no(r) ? `<span class="rm-no">${esc(no(r))}</span>` : ''}${live ? '<i class="rm-lamp">شغالة</i>' : prep ? '<i class="rm-lamp">الحجز بدأ</i>' : ''}</header><div class="rm-body">${rows || '<p class="rm-none">الحجرة فاضية</p>'}</div></article>`;
+        return `<div class="rm-dr ${cls}"><div class="rm-drh"><strong class="dlink" data-doc="${esc(s.d)}">${esc(who)}</strong>${state ? `<span class="rm-st">${esc(state)}</span>` : ''}</div><div class="rm-t"><span>${esc(fmtT(s.s))} – ${esc(fmtT(s.e))}</span>${k !== 'abs' ? `<span class="rm-n${s.n ? '' : ' z'}">${s.n ? esc(casesTxt(s.n)) : '٠ حالة'}</span>` : ''}</div><div class="rm-m">${esc(s.sp)}${s.ds ? ' (' + esc(s.ds) + ')' : ''}${note ? ' · ' + esc(note) : ''}</div></div>`; }).join('');
+      return `<article class="rm-card${live ? ' is-live' : prep ? ' is-prep' : ''}${rr.length ? '' : ' empty'}"><header><div><b>${esc(base(r))}</b></div>${(() => { const n = rr.reduce((a, s) => a + (s.st?.k === 'abs' ? 0 : (+s.n || 0)), 0); return n ? `<span class="rm-cases">${n} حالة</span>` : ''; })()}${no(r) ? `<span class="rm-no">${esc(no(r))}</span>` : ''}${live ? '<i class="rm-lamp">تعمل الآن</i>' : prep ? '<i class="rm-lamp">الحجز بدأ</i>' : ''}</header><div class="rm-body">${rows || '<p class="rm-none">الحجرة فاضية</p>'}</div></article>`;
     }).join('')}</div></section>`; }).join('');
 }
 
