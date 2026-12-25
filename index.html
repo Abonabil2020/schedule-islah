@@ -1063,6 +1063,17 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
 @media(max-width:900px){.tds-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:640px){.tds-tiles{grid-template-columns:1fr 1fr!important}.tds-t.cnt{grid-column:1/-1}}
 </style>
+<style id="tdlist">
+.td-cnr{max-height:360px;overflow:auto}
+.td-cn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px;border-top:1px solid #eef0f3}
+.td-cn:first-child{border-top:0}
+.td-cn span{display:flex;flex-direction:column;cursor:pointer;min-width:0}
+.td-cn b{font-size:14.5px}
+.td-cn small{font-size:12.5px;color:var(--mute)}
+.td-cn em{font-style:normal;flex:none;min-width:2.4em;text-align:center;font-size:16px;font-weight:800;color:#0f766e;background:#ecf8f6;border:1px solid #c4e8e2;border-radius:9px;padding:2px 8px}
+.panel.td-rooms{margin-top:16px;padding:16px 18px}
+.panel.td-rooms .td-rmh{margin-bottom:12px}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -1154,10 +1165,11 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
       <div class="td-stack">
         <div class="panel td-box td-ch"><div class="td-bh"><h3>اعتذارات وتعديلات اليوم</h3><a href="#changes" class="note">كل التعديلات ←</a></div><div id="tdCh"></div></div>
         <div class="panel td-box"><div class="td-bh"><h3>تنبيهات الإدارة</h3><a href="#board" class="note">لوحة التنبيهات ←</a></div><div id="tdAl"></div></div>
+        <div class="panel td-box" id="tdCnL" hidden><div class="td-bh"><h3>الحالات المعلنة</h3><span class="note" id="tdCnT"></span></div><div id="tdCnR" class="td-cnr"></div></div>
       </div>
       <div class="panel td-box"><div class="td-bh"><h3>جدول اليوم</h3><a href="#day" class="note">الجدول بالتفصيل ←</a></div><div id="tdList" class="td-scroll"></div></div>
     </div>
-    <div class="td-rooms"><div class="td-bh td-rmh"><h3>العيادات والحجرات</h3><span class="note rm-key"><i class="k-live"></i>تعمل الآن <i class="k-prep"></i>الحجز بدأ (قبل الميعاد بنص ساعة)</span></div><div id="rmList"></div></div><div id="tdFloors" hidden></div>
+    <div class="panel td-box td-rooms"><div class="td-bh td-rmh"><h3>العيادات والحجرات</h3><span class="note rm-key"><i class="k-live"></i>تعمل الآن <i class="k-prep"></i>الحجز بدأ (قبل الميعاد بنص ساعة)</span></div><div id="rmList"></div></div><div id="tdFloors" hidden></div>
   </section>
 
   <section class="view" id="v-week">
@@ -3986,6 +3998,10 @@ function renderToday(){
   const list = daySlots(t).filter(s => s.sp !== NOSP);
   const chs = list.filter(s => s.st);
   renderTdSum(t, list);
+  { const box = $('#tdCnL'), rows = pub() ? [] : list.filter(s => s.n > 0 && s.st?.k !== 'abs').sort((a, b) => a.s < b.s ? -1 : a.s > b.s ? 1 : 0);
+    if(box){ box.hidden = !rows.length;
+      $('#tdCnT').textContent = rows.length ? `${rows.reduce((a, s) => a + s.n, 0)} حالة` : '';
+      $('#tdCnR').innerHTML = rows.map(s => { const sub = s.st?.k === 'sub', nm = sub ? s.st.sub : doc(s.d).n; return `<div class="td-cn"><span class="dlink" data-doc="${esc(sub && s.ch?.sub ? s.ch.sub : s.d)}"><b>${esc(nm)}</b><small>${esc(s.sp)} · ${esc(fmtT(s.s))}</small></span><em>${s.n}</em></div>`; }).join(''); } }
   S.rmDate = ''; renderRooms();
   const joined = S.changes.filter(c => c.t === 'joined' && c.from === t), left = S.changes.filter(c => c.t === 'left' && c.from === t);
   const cases = list.reduce((a, s) => a + (s.n || 0), 0);
