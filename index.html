@@ -1127,6 +1127,7 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
 .lg-act{justify-self:start;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;background:#eef0f3;color:#334155}
 .lg-act.a-add{background:#eff8f3;color:#1d7a4c}
 .lg-act.a-edit{background:#fdf7ec;color:#a4650a}
+.lg-act.a-search,.lg-act.a-copy,.lg-act.a-send,.lg-act.a-img{background:#eef3fb;color:#1e4e8c}
 .lg-act.a-del{background:#fdf1ef;color:#b91c1c}
 .lg-sum{font-weight:700;color:#2a0a17;min-width:0}
 .lg-by{font-weight:700;color:#5a1a33;white-space:nowrap;font-size:13px}
@@ -1499,7 +1500,7 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
       </div>
       <div class="panel" id="logPanel" hidden>
         <h3>سجل التحديثات</h3>
-        <p class="note">كل تعديل اتعمل في السيستم: مين عمله، والساعة كام، وإيه اللي اتغير. دوس على أي سطر تشوف قبل وبعد.</p>
+        <p class="note">كل تعديل اتعمل في السيستم، وكمان البحث والردود الجاهزة والحجامة والصور: مين عمله، والساعة كام. دوس على أي تعديل تشوف قبل وبعد.</p>
         <div class="lg-f"><select id="lgWho" aria-label="الشخص"><option value="">كل الناس</option></select><select id="lgKind" aria-label="النوع"><option value="">كل الأنواع</option></select><input type="search" id="lgQ" placeholder="دوّر باسم دكتور أو كلمة"></div>
         <div id="lgList"></div>
       </div>
@@ -2348,8 +2349,10 @@ async function backupIn(file){
 function clean(v){ return JSON.parse(JSON.stringify(v)); }
 /* ---------- audit log: every change, by whom and when ---------- */
 const AUD_SKIP = /^(acks|msgs)\//;
-const AUD_C = {changes:'اعتذار/تعديل', added:'دكتور زيادة', slotEdits:'ميعاد في الجدول', counts:'عدد الحالات', alerts:'تنبيه', news:'خبر', meta:'إعدادات', drafts:'مسودة', roles:'حساب'};
-const AUD_ACT = {add:'إضافة', edit:'تعديل', del:'مسح'};
+const AUD_C = {search:'بحث', reply:'ردود جاهزة', hijama:'حجامة', img:'صور', changes:'اعتذار/تعديل', added:'دكتور زيادة', slotEdits:'ميعاد في الجدول', counts:'عدد الحالات', alerts:'تنبيه', news:'خبر', meta:'إعدادات', drafts:'مسودة', roles:'حساب'};
+const AUD_ACT = {add:'إضافة', edit:'تعديل', del:'مسح', search:'بحث', copy:'نسخ', send:'واتساب', img:'صورة'};
+const actLog = (kind, act, sum) => auditLog(kind + '/' + act, act, null, null, sum);
+let srchT = null, srchLast = '';
 function audName(o){ if(!o || typeof o !== 'object') return ''; if(o.name || o.user) return o.name || o.user; if(o.nm) return o.nm; if(o.d){ try{ return doc(o.d).n || ''; }catch(e){} } return ''; }
 function audSum(path, b, p){
   const [c, ...rest] = path.split('/'), id = rest.join('/'), o = b || p || {}, out = [AUD_C[c] || c];
@@ -2790,8 +2793,8 @@ const ready = () => { if(!$q('hjName').value.trim() || !$q('hjDate').value){ toa
 $q('hjForm').addEventListener('input', show);
 $q('hjForm').addEventListener('click', e => { const b = e.target.closest('[data-hjg]'); if(!b) return; g = b.dataset.hjg;
   document.querySelectorAll('[data-hjg]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); show(); });
-$q('hjCopy').onclick = async () => { if(!ready()) return; try{ await navigator.clipboard.writeText(text()); toast('اتنسخت الرسالة'); }catch(e){ toast('مش قادر ينسخ، حدّد الرسالة وانسخها'); } };
-$q('hjWa').onclick = () => { if(!ready()) return; window.open('https://wa.me/?text=' + encodeURIComponent(text()), '_blank', 'noopener'); };
+$q('hjCopy').onclick = async () => { if(!ready()) return; actLog('hijama', 'copy', 'نسخ رسالة حجز حجامة · ' + ($q('hjName').value || '').trim()); try{ await navigator.clipboard.writeText(text()); toast('اتنسخت الرسالة'); }catch(e){ toast('مش قادر ينسخ، حدّد الرسالة وانسخها'); } };
+$q('hjWa').onclick = () => { if(!ready()) return; actLog('hijama', 'send', 'رسالة حجز حجامة على واتساب · ' + ($q('hjName').value || '').trim()); window.open('https://wa.me/?text=' + encodeURIComponent(text()), '_blank', 'noopener'); };
 $q('hjClear').onclick = () => { ['hjName','hjNote','hjPhone','hjDate'].forEach(id => { $q(id).value = ''; }); $q('hjPicBox').hidden = true; hjBlob = null; show(); $q('hjName').focus(); };
 
 const sh = (d, t) => { const [y, m, dd] = d.split('-').map(Number); return {day: DAYS[new Date(y, m - 1, dd).getDay()], date: arD(`${dd} / ${m} / ${y}`), time: t ? arD(`${(+t.split(':')[0]) % 12 || 12}:${t.split(':')[1]}`) + (+t.split(':')[0] < 12 ? ' صباحًا' : ' مساءً') : ''}; };
@@ -2830,7 +2833,7 @@ async function hjCanvas(){
   return cv;
 }
 let hjBlob = null;
-$q('hjImg').onclick = async () => { if(!ready()) return; const cv = await hjCanvas(); const url = cv.toDataURL('image/png');
+$q('hjImg').onclick = async () => { if(!ready()) return; actLog('hijama', 'img', 'صورة حجز حجامة · ' + ($q('hjName').value || '').trim()); const cv = await hjCanvas(); const url = cv.toDataURL('image/png');
   $q('hjPic').src = url; $q('hjDl').href = url; $q('hjPicBox').hidden = false; cv.toBlob(b => { hjBlob = b; }); $q('hjPicBox').scrollIntoView({behavior:'smooth', block:'nearest'}); };
 $q('hjShare').onclick = async () => { if(!hjBlob) return; const f = new File([hjBlob], 'حجز-حجامة.png', {type:'image/png'});
   if(navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f], text: text()}); }catch(e){} } else { $q('hjDl').click(); toast('الصورة اتنزلت، ابعتها من واتساب'); } };
@@ -2948,7 +2951,7 @@ function renderReply(){
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-rt]'); if(b){ RP.t = b.dataset.rt; renderReply(); return; }
   const g = e.target.closest('[data-rg]'); if(g){ RP.g = g.dataset.rg; renderReply(); return; }
-  if(e.target.closest('#rpCopy')) copyText($('#rpOut').value);
+  if(e.target.closest('#rpCopy')){ copyText($('#rpOut').value); actLog('reply', 'copy', 'نسخ رد · ' + (($('#rpOut').value || '').trim().split('\n')[0] || '').slice(0, 90)); }
   if(e.target.closest('#rpImg')) openShare('poster', RP.date || todayStr());
 });
 document.addEventListener('change', e => {
@@ -3378,6 +3381,7 @@ async function openShare(kind, payload){
   const text = kind === 'tpl' ? tplText(payload) : kind === 'vac' ? vacText() : kind === 'poster' ? posterText(payload) : kind === 'day' || kind === 'sheet' ? dayShareText(payload) : kind === 'chday' ? chDayText() : kind === 'news' ? newsShareText(payload) : kind === 'alert' ? alertShareText(payload) : noticeShareText(payload);
   const url = cv.toDataURL('image/png');
   const name = imgName(kind, payload);
+  try{ const IL = {day:'جدول اليوم', sheet:'جدول اليوم بشكل الشيت', chday:'تعديلات اليوم', poster:'جدول اليوم للجمهور', vac:'الإجازات', news:'خبر'}; actLog('img', 'img', 'صورة ' + (kind === 'tpl' ? (TPLS[payload.k]?.t || 'قالب') : (IL[kind] || kind)) + ((kind === 'day' || kind === 'sheet') && S.date ? ' · ' + fmtDate(S.date) : kind === 'poster' && typeof payload === 'string' ? ' · ' + fmtDate(payload) : '')); }catch(e){}
   const wa = 'https://wa.me/?text=' + encodeURIComponent(text);
   $('#ovIn').innerHTML = `<div class="share-sheet">
     <div class="sh-head"><h3>${kind === 'tpl' ? esc(TPLS[payload.k].t) : kind === 'vac' ? 'أطباء في إجازة الفترة القادمة' : kind === 'sheet' ? 'جدول اليوم بشكل الشيت' : kind === 'poster' ? 'جدول اليوم للجمهور' : kind === 'day' ? 'مشاركة جدول اليوم' : kind === 'chday' ? 'تعديلات جدول اليوم' : kind === 'news' ? 'نشر الخبر' : kind === 'alert' ? 'ابعت التنبيه للجروبات' : 'مشاركة الإعلان'}</h3><span class="note">${kind === 'poster' ? 'بنفس شكل الجدول اللي بينزل للناس' : kind === 'news' ? 'للفيس بوك والواتساب' : kind === 'alert' ? 'لجروبات فريق العمل' : pub() ? 'نسخة الجمهور · من غير أسماء' : 'النسخة الداخلية · بالأسماء'}</span></div>
@@ -4247,8 +4251,8 @@ $('#daySpec').onchange = e => { S.daySpec = e.target.value; render(); };
 $('#dayDate').onchange = e => { if(e.target.value){ S.date = e.target.value; render(); } };
 $('#grpSeg').onclick = e => { const b = e.target.closest('[data-g]'); if(b){ S.group = b.dataset.g; render(); } };
 $('#wkDays').onclick = e => { const b = e.target.closest('[data-w]'); if(b){ S.wkDay = +b.dataset.w; render(); } };
-$('#q').oninput = e => { S.q = e.target.value; renderSearch(); };
-$('#specChips').onclick = e => { const b = e.target.closest('[data-sp]'); if(b){ S.q = b.dataset.sp; $('#q').value = S.q; renderSearch(); $('#results').scrollIntoView({behavior:'smooth', block:'start'}); } };
+$('#q').oninput = e => { S.q = e.target.value; renderSearch(); clearTimeout(srchT); srchT = setTimeout(() => { const q = (S.q || '').trim(); if(q.length >= 2 && q !== srchLast){ srchLast = q; actLog('search', 'search', 'بحث عن «' + q + '»'); } }, 1800); };
+$('#specChips').onclick = e => { const b = e.target.closest('[data-sp]'); if(b){ S.q = b.dataset.sp; if(S.q !== srchLast){ srchLast = S.q; actLog('search', 'search', 'بحث عن تخصص «' + S.q + '»'); } $('#q').value = S.q; renderSearch(); $('#results').scrollIntoView({behavior:'smooth', block:'start'}); } };
 $('#qClr').onclick = () => { S.q = ''; $('#q').value = ''; renderSearch(); $('#q').focus(); };
 $('#dayGroup').onchange = e => { dayGroup = e.target.value; renderDay(); };
 $('#dayViewMode').onclick = e => { const b = e.target.closest('[data-layout]'); if(b){ dayLayout = b.dataset.layout; renderDay(); } };
@@ -4506,7 +4510,7 @@ function renderLog(){
     const d = new Date(x.at || 0), ds = dstr(d);
     if(ds !== day){ day = ds; html += `<div class="lg-day">${esc(fmtDate(ds))}</div>`; }
     const open = lgOpen === x.id;
-    html += `<div class="lg-r${open ? ' on' : ''}" data-lg="${esc(x.id)}"><span class="lg-tm">${esc(fmtT(pad(d.getHours()) + ':' + pad(d.getMinutes())))}</span><span class="lg-act a-${esc(x.act || '')}">${esc(AUD_ACT[x.act] || x.act || '')}</span><span class="lg-sum">${esc(x.sum || x.path || '')}</span><span class="lg-by">${esc(x.nm || '')}${x.role ? ` <i>${esc(ROLES[x.role] || x.role)}</i>` : ''}</span></div>${open ? `<div class="lg-d">${audDiff(x.b, x.p)}</div>` : ''}`;
+    html += `<div class="lg-r${open ? ' on' : ''}" data-lg="${esc(x.id)}"><span class="lg-tm">${esc(fmtT(pad(d.getHours()) + ':' + pad(d.getMinutes())))}</span><span class="lg-act a-${esc(x.act || '')}">${esc(AUD_ACT[x.act] || x.act || '')}</span><span class="lg-sum">${esc(x.sum || x.path || '')}</span><span class="lg-by">${esc(x.nm || '')}${x.role ? ` <i>${esc(ROLES[x.role] || x.role)}</i>` : ''}</span></div>${open && (x.b || x.p) ? `<div class="lg-d">${audDiff(x.b, x.p)}</div>` : ''}`;
   });
   $('#lgList').innerHTML = html;
 }
