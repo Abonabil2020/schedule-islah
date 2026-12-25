@@ -1001,6 +1001,7 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
 html.tv-down .tv-main{filter:grayscale(.35)}
 </style>
 <style id="tabroomsoff">#tabRooms{display:none!important}</style>
+<style id="wkds">.e .e-ds{color:#a3264a;font-weight:700}</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -1461,7 +1462,7 @@ function fillSpecSelect(sel, val){
 function entry(s, today, absSet){
   const d = doc(s.d); const abs = absSet.has(s.d);
   const room = pub() ? '' : (S.group === 'sp' ? s.r : s.sp);
-  return `<div class="e${s.o && !pub() ? ' out' : ''}${abs ? ' abs' : ''}" data-doc="${esc(s.d)}"><b>${esc(who(d))}</b><span>${esc(range(s.s,s.e))}</span>${room ? `<span>${esc(room)}</span>` : ''}${s.from && s.from > today ? `<div><span class="badge b-new">من ${esc(fmtDate(s.from))}</span></div>` : ''}</div>`;
+  return `<div class="e${s.o && !pub() ? ' out' : ''}${abs ? ' abs' : ''}" data-doc="${esc(s.d)}"><b>${esc(who(d))}</b><span>${esc(range(s.s,s.e))}</span>${room ? `<span>${esc(room)}</span>` : ''}${s.ds ? `<span class="e-ds">${esc(s.ds)}</span>` : ''}${s.from && s.from > today ? `<div><span class="badge b-new">من ${esc(fmtDate(s.from))}</span></div>` : ''}</div>`;
 }
 let wkQ = '';
 function renderWeek(){
