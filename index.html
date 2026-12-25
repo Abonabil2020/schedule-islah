@@ -975,11 +975,36 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
 .tv-leg i{width:1.6rem!important;height:1.6rem!important}
 .tv-leg .dn{color:#9a8890}
 </style>
+<style id="tv5">
+.tv-top{background:radial-gradient(60rem 18rem at 85% -40%,#e05a7f55,transparent 70%),radial-gradient(40rem 16rem at 10% 140%,#1f7fbf40,transparent 70%),linear-gradient(115deg,#2c0716,#5a1230 45%,#8e2448)!important;color:#fff;box-shadow:0 .6rem 2.4rem #2c071640!important;padding:1rem 2.6rem!important;overflow:hidden}
+.tv-top::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff07 0 .15rem,transparent .15rem 2.4rem);pointer-events:none}
+.tv-top::after{height:.3rem!important;background:linear-gradient(270deg,#f0a6bd,#e05a7f 40%,#5fb4ea)!important}
+.tv-logo{height:4.6rem!important;background:#fff;border-radius:1.1rem;padding:.45rem 1rem;box-shadow:0 .3rem 1.2rem #0003;position:relative}
+.tv-ttl{position:relative}
+.tv-ttl h1{color:#fff!important;font-size:2.9rem!important;letter-spacing:.02em;text-shadow:0 .2rem 1rem #0004}
+.tv-ttl p{color:#f6c9d7!important;font-size:1.55rem!important}
+.tv-now{position:relative;gap:1.6rem!important}
+.tv-st{display:flex;flex-direction:column;align-items:flex-end;gap:.55rem}
+.tv-net{display:inline-flex;align-items:center;gap.7rem;gap:.7rem;font-size:1.55rem;font-weight:800;color:#d6f5e2;background:#ffffff14;border:.1rem solid #ffffff2a;border-radius:99rem;padding:.35rem 1.1rem}
+.tv-net i{width:1rem;height:1rem;border-radius:50%;background:#34d27a;box-shadow:0 0 0 .3rem #34d27a33;animation:tvP 2s infinite}
+.tv-net.bad{color:#fff;background:#dc2626;border-color:#fca5a5}
+.tv-net.bad i{background:#fff;box-shadow:none;animation:tvBl 1s steps(2) infinite}
+.tv-upd{font-size:1.6rem;font-weight:700;color:#f6dbe4}
+.tv-upd b{color:#fff;font-weight:800}
+.tv-upd small{font-size:.9em;opacity:.8}
+.tv-clock{display:flex!important;align-items:baseline;gap:.2rem;background:#ffffff14!important;border:.12rem solid #ffffff33;color:#fff!important;font-size:4.6rem!important;min-width:0!important;padding:.15rem 1.6rem!important;border-radius:1.3rem!important;box-shadow:inset 0 .1rem 0 #ffffff26,0 .5rem 1.6rem #0003;direction:ltr}
+.tv-clock i{font-style:normal;animation:tvBl 2s steps(2) infinite;margin:0 .1rem}
+.tv-clock small{font-size:.45em;font-weight:800;color:#f6c9d7;margin-right:.9rem;align-self:center}
+@keyframes tvBl{50%{opacity:.25}}
+.tv-off{position:absolute;inset:auto 0 0 0;transform:translateY(100%);background:#dc2626;color:#fff;text-align:center;font-size:1.6rem;font-weight:800;padding:.4rem;z-index:3}
+.tv-top{position:relative;overflow:visible!important}
+html.tv-down .tv-main{filter:grayscale(.35)}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
   <div class="tv-top"><img class="tv-logo" src="img/logo.png" alt="مجمع الإصلاح الطبي"><div class="tv-ttl"><h1>جدول العيادات اليوم</h1><p id="tvDate"></p></div>
-    <div class="tv-now"><span class="tv-live"><i></i><span id="tvCount">بيتحدّث لوحده</span></span><span class="tv-clock" id="tvClock"></span></div></div>
+    <div class="tv-now"><div class="tv-st"><span class="tv-net" id="tvNet"><i></i><span>متصل</span></span><span class="tv-upd" id="tvUpd"></span></div><span class="tv-clock" id="tvClock"></span></div><span class="tv-off" id="tvOff" hidden>الاتصال مقطوع، الجدول ممكن ميكونش محدّث</span></div>
   <div class="tv-main"><div class="tv-body" id="tvBody"></div></div>
   <div class="tv-svc" id="tvSvc"></div>
   <div class="tv-foot"><span hidden id="tvPh"></span><span hidden id="tvAd"></span>
@@ -2038,6 +2063,7 @@ function onData(key, arr){
   const prev = new Set(S[key].map(x => x.id)), first = !loaded[key];
   if(['slotEdits','added','drafts'].includes(key)) arr = arr.map(nrRow);
   S[key] = arr; loaded[key] = true;
+  if(TV && !first && ['changes','slotEdits','added'].includes(key)) S.tvUpd = Date.now();
   if(S.fb) arr.forEach(x => { if(key === 'msgs' && x.nm && !S.names[x.by]) S.names[x.by] = x.nm; if(key === 'acks' && x._nm && !S.names[x.id]) S.names[x.id] = x._nm; });
   if(first) return;
   const fresh = arr.filter(x => !prev.has(x.id));
@@ -2194,7 +2220,7 @@ function renderTV(){
     const items = ks.map(k => `<div class="tv-grp"><div class="tv-dep">${esc(k)}<small>${cnt(F[fl][k].length)}</small></div>${F[fl][k].map(row).join('')}</div>`).join('');
     return `<div class="tv-floor${fl === 'الدور الأرضي' ? ' g' : ''}" data-n="${n + ks.length}"><div class="tv-fh"><b>${esc(fl)}</b><small>${cnt(n)}</small></div><div class="tv-cols">${items}</div></div>`; }).join('')
     : '<p class="tv-empty">مفيش عيادات النهارده</p>';
-  $('#tvCount').textContent = live ? `${arD(live)} ${live > 2 && live < 11 ? 'عيادات تعمل' : 'عيادة تعمل'} الآن` : 'بيتحدّث لوحده';
+  { const t = S.tvUpd || Math.max(0, ...S.changes.map(c => +c.created || 0)); const el = $('#tvUpd'); if(t){ const d = new Date(t), h = d.getHours(), same = todayStr() === `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; el.innerHTML = `آخر تحديث للجدول <b>${arD(`${h % 12 || 12}:${pad(d.getMinutes())}`)} ${h < 12 ? 'ص' : 'م'}</b>${same ? '' : ` <small>${esc(DAYN[d.getDay()])}</small>`}`; el.hidden = false; } else el.hidden = true; }
   tvFit();
 }
 function tvFit(){
@@ -2208,8 +2234,12 @@ function tvFit(){
   for(let i = 0; i < 50 && low() > lim() + 1; i++){ k *= .96; box.style.setProperty('--k', k.toFixed(3)); }
 }
 if(TV) setTimeout(() => {   // after the whole script has run
-  const tick = () => { const n = new Date(), h = n.getHours(), m = n.getMinutes(); $('#tvClock').textContent = arD(`${h % 12 || 12}:${String(m).padStart(2, '0')}`) + (h < 12 ? ' ص' : ' م'); };
+  const tick = () => { const n = new Date(), h = n.getHours(), m = n.getMinutes(); $('#tvClock').innerHTML = `<small>${h < 12 ? 'ص' : 'م'}</small><span>${arD(String(h % 12 || 12))}</span><i>:</i><span>${arD(String(m).padStart(2, '0'))}</span>`; };
   tick(); setInterval(tick, 5000);
+  let fbOn = null, hooked = false;
+  const net = () => { const on = navigator.onLine && fbOn !== false; $('#tvNet').classList.toggle('bad', !on); $('#tvNet').lastChild.textContent = on ? 'متصل' : 'مفصول'; $('#tvOff').hidden = on; document.documentElement.classList.toggle('tv-down', !on); };
+  const hook = () => { if(hooked) return; try{ if(window.firebase && firebase.apps && firebase.apps.length && firebase.database){ hooked = true; let t0 = 0; firebase.database().ref('.info/connected').on('value', sn => { const v = !!sn.val(); clearTimeout(t0); if(v){ fbOn = true; net(); } else t0 = setTimeout(() => { fbOn = false; net(); }, 4000); }); } }catch(e){} };
+  addEventListener('online', net); addEventListener('offline', net); hook(); net(); setInterval(() => { hook(); net(); }, 5000);
   let lastDay = todayStr(), lastMin = -1;
   setInterval(() => { const n = new Date(); if(todayStr() !== lastDay) location.reload(); if(n.getMinutes() !== lastMin){ lastMin = n.getMinutes(); renderTV(); } }, 15000);
   setTimeout(() => location.reload(), 4 * 3600 * 1000);   // pick up page updates a few times a day
