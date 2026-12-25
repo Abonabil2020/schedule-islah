@@ -1055,6 +1055,14 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
 .tdc-b span{flex:none;min-width:2.2em;text-align:center;font-size:18px;font-weight:800;color:#fff;background:#1d7a4c;border-radius:9px;padding:2px 8px}
 @media(max-width:640px){.tdc-g{grid-template-columns:1fr 1fr}}
 </style>
+<style id="cnt5">
+.tds-tiles{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.tds-t.cnt{--tc:#0f766e;--tc-b:#c4e8e2;--tc-bg:#ecf8f6}
+.tds-t small{font-size:12px;font-weight:700;color:#7a6a72}
+#tdsD .tdc-g{grid-column:1/-1}
+@media(max-width:900px){.tds-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:640px){.tds-tiles{grid-template-columns:1fr 1fr!important}.tds-t.cnt{grid-column:1/-1}}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -1142,7 +1150,6 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
       <div class="ctrls"><button type="button" class="btn" id="tdChImg">صورة تعديلات اليوم</button><button type="button" class="btn ghost" id="tdSheet">صورة الشيت الداخلي</button><button type="button" class="btn ghost" id="tdPoster">صورة الجدول للناس</button></div></div>
     <div class="day-hero td-hero"><div><span class="eyebrow">اليوم</span><h3 id="tdDate"></h3><p id="tdSub"></p></div><div class="td-now" id="tdNow"></div></div>
     <div class="panel tds" id="tdSum"></div>
-    <div class="panel tdc" id="tdCnt" hidden></div>
     <div class="td-cols">
       <div class="td-stack">
         <div class="panel td-box td-ch"><div class="td-bh"><h3>اعتذارات وتعديلات اليوم</h3><a href="#changes" class="note">كل التعديلات ←</a></div><div id="tdCh"></div></div>
@@ -3955,15 +3962,18 @@ function renderTdCnt(list){
 }
 function renderTdSum(t, list){
   const box = $('#tdSum'); if(!box) return;
-  const by = {abs:[], sub:[], time:[], add:[]};
+  const by = {abs:[], sub:[], time:[], add:[], cnt:[]};
   list.forEach(s => tdsKinds(s).forEach(k => by[k].push(s)));
-  const total = list.filter(s => tdsKinds(s).length).length;
+  if(!pub()) by.cnt = list.filter(s => s.n > 0 && s.st?.k !== 'abs');
+  const total = list.filter(s => tdsKinds(s).length).length, cases = by.cnt.reduce((a, s) => a + s.n, 0), any = total || by.cnt.length;
   if(tdsOpen && !by[tdsOpen].length) tdsOpen = '';
   const aid = 'd' + t, mine = ackDoc(meId())[aid], seen = ackersOf(aid).length;
-  const tiles = TDS.map(([k, l]) => `<button type="button" class="tds-t ${k}${by[k].length ? '' : ' zero'}" data-tds="${k}" aria-pressed="${tdsOpen === k}"${by[k].length ? '' : ' tabindex="-1"'}><b>${by[k].length}</b><span>${l}</span></button>`).join('');
+  const tiles = TDS.map(([k, l]) => `<button type="button" class="tds-t ${k}${by[k].length ? '' : ' zero'}" data-tds="${k}" aria-pressed="${tdsOpen === k}"${by[k].length ? '' : ' tabindex="-1"'}><b>${by[k].length}</b><span>${l}</span></button>`).join('')
+    + (pub() ? '' : `<button type="button" class="tds-t cnt${cases ? '' : ' zero'}" data-tds="cnt" aria-pressed="${tdsOpen === 'cnt'}"${cases ? '' : ' tabindex="-1"'}><b>${cases}</b><span>الحالات المعلنة${by.cnt.length ? ` <small>في ${by.cnt.length} ${by.cnt.length > 2 && by.cnt.length < 11 ? 'عيادات' : 'عيادة'}</small>` : ''}</span></button>`);
+  const cntBoxes = () => `<div class="tdc-g">${by.cnt.map(s => { const nm = s.st?.k === 'sub' ? s.st.sub : doc(s.d).n; return `<div class="tdc-b dlink" data-doc="${esc(s.st?.k === 'sub' && s.ch?.sub ? s.ch.sub : s.d)}"><b>${esc(nm)}</b><span>${arD(s.n)}</span></div>`; }).join('')}</div>`;
   const ack = !total || !(meId()) ? '' : `<div class="tds-ack">${mine ? `<span class="tds-ok">✓ أكدت إنك شفت تغييرات اليوم · ${esc(hmOf(mine))}</span>` : `<button type="button" class="btn" id="tdsAck">شفت تغييرات اليوم</button>`}${S.canEdit ? `<button type="button" class="tds-who" id="tdsWho">${seen ? `أكّد ${seen} من الفريق` : 'لسه محدش أكّد'}</button>` : ''}</div>`;
-  box.innerHTML = `<div class="tds-h"><h3>ملخص تغييرات اليوم</h3><span class="note">${total ? 'دوس على أي رقم تظهرلك التفاصيل' : ''}</span></div>`
-    + (total ? `<div class="tds-tiles">${tiles}</div><div class="tds-d" id="tdsD"${tdsOpen ? '' : ' hidden'}>${tdsOpen ? by[tdsOpen].map(tdsRow).join('') : ''}</div>${ack}` : '<p class="tds-none">مفيش تغييرات اليوم. كل العيادات حسب الجدول.</p>');
+  box.innerHTML = `<div class="tds-h"><h3>ملخص تغييرات اليوم</h3><span class="note">${any ? 'دوس على أي رقم تظهرلك التفاصيل' : ''}</span></div>`
+    + (any ? `<div class="tds-tiles">${tiles}</div><div class="tds-d" id="tdsD"${tdsOpen ? '' : ' hidden'}>${tdsOpen === 'cnt' ? cntBoxes() : tdsOpen ? by[tdsOpen].map(tdsRow).join('') : ''}</div>${total ? '' : '<p class="tds-none">مفيش تغييرات اليوم. كل العيادات حسب الجدول.</p>'}${ack}` : '<p class="tds-none">مفيش تغييرات اليوم. كل العيادات حسب الجدول.</p>');
   if(S.canEdit && seen) resolveNames(ackersOf(aid));
 }
 document.addEventListener('click', e => {
@@ -3976,7 +3986,6 @@ function renderToday(){
   const list = daySlots(t).filter(s => s.sp !== NOSP);
   const chs = list.filter(s => s.st);
   renderTdSum(t, list);
-  renderTdCnt(list);
   S.rmDate = ''; renderRooms();
   const joined = S.changes.filter(c => c.t === 'joined' && c.from === t), left = S.changes.filter(c => c.t === 'left' && c.from === t);
   const cases = list.reduce((a, s) => a + (s.n || 0), 0);
