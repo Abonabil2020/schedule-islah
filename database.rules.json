@@ -7,6 +7,12 @@
         ".read": "auth != null && auth.uid === $uid"
       }
     },
+    "logins": {
+      ".write": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || auth.token.email === 'admin@islah.clinic')",
+      "$user": {
+        ".read": true
+      }
+    },
     "clinicSchedule": {
       "changes": {
         ".read": true,
@@ -29,26 +35,26 @@
         ".write": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || auth.token.email === 'admin@islah.clinic')"
       },
       "counts": {
-        ".read": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || root.child('roles/' + auth.uid + '/role').val() === 'nurse' || auth.token.email === 'admin@islah.clinic')",
+        ".read": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || root.child('roles/' + auth.uid + '/role').val() === 'nurse' || root.child('roles/' + auth.uid + '/role').val() === 'social' || auth.token.email === 'admin@islah.clinic')",
         ".write": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || auth.token.email === 'admin@islah.clinic')"
       },
       "alerts": {
-        ".read": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || root.child('roles/' + auth.uid + '/role').val() === 'nurse' || auth.token.email === 'admin@islah.clinic')",
+        ".read": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || root.child('roles/' + auth.uid + '/role').val() === 'nurse' || root.child('roles/' + auth.uid + '/role').val() === 'social' || auth.token.email === 'admin@islah.clinic')",
         ".write": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || auth.token.email === 'admin@islah.clinic')"
       },
       "acks": {
-        ".read": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || root.child('roles/' + auth.uid + '/role').val() === 'nurse' || auth.token.email === 'admin@islah.clinic')",
+        ".read": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || root.child('roles/' + auth.uid + '/role').val() === 'nurse' || root.child('roles/' + auth.uid + '/role').val() === 'social' || auth.token.email === 'admin@islah.clinic')",
         "$uid": {
-          ".write": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || root.child('roles/' + auth.uid + '/role').val() === 'nurse' || auth.token.email === 'admin@islah.clinic') && (auth.uid === $uid || auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || auth.token.email === 'admin@islah.clinic'))"
+          ".write": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || root.child('roles/' + auth.uid + '/role').val() === 'nurse' || root.child('roles/' + auth.uid + '/role').val() === 'social' || auth.token.email === 'admin@islah.clinic') && (auth.uid === $uid || auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || auth.token.email === 'admin@islah.clinic'))"
         }
       },
       "msgs": {
-        ".read": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || root.child('roles/' + auth.uid + '/role').val() === 'nurse' || auth.token.email === 'admin@islah.clinic')",
+        ".read": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || root.child('roles/' + auth.uid + '/role').val() === 'nurse' || root.child('roles/' + auth.uid + '/role').val() === 'social' || auth.token.email === 'admin@islah.clinic')",
         ".indexOn": [
           "at"
         ],
         "$id": {
-          ".write": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || root.child('roles/' + auth.uid + '/role').val() === 'nurse' || auth.token.email === 'admin@islah.clinic') && ((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid) || auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || auth.token.email === 'admin@islah.clinic'))"
+          ".write": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || root.child('roles/' + auth.uid + '/role').val() === 'clinics_manager' || root.child('roles/' + auth.uid + '/role').val() === 'nursing_manager' || root.child('roles/' + auth.uid + '/role').val() === 'reception' || root.child('roles/' + auth.uid + '/role').val() === 'nurse' || root.child('roles/' + auth.uid + '/role').val() === 'social' || auth.token.email === 'admin@islah.clinic') && ((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid) || auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'admin' || auth.token.email === 'admin@islah.clinic'))"
         }
       }
     },

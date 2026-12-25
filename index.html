@@ -1074,6 +1074,16 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
 .panel.td-rooms{margin-top:16px;padding:16px 18px}
 .panel.td-rooms .td-rmh{margin-bottom:12px}
 </style>
+<style id="acct">
+.acc-r{align-items:center}
+.acc-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn.sm{padding:7px 12px;font-size:13px;min-height:0}
+.btn.acc-del{color:#b91c1c;border-color:#f3c9c4}
+.btn.acc-del:hover{background:#fdf1ef}
+.acc-off h3{color:#8a7a82}
+.acc-st{font-size:12px;font-weight:700;color:#b91c1c;background:#fdf1ef;border:1px solid #f3c9c4;border-radius:999px;padding:2px 9px;vertical-align:middle}
+.acc-me{font-size:12px;font-weight:700;color:#1d7a4c;background:#eff8f3;border:1px solid #cfe9dc;border-radius:999px;padding:2px 9px;vertical-align:middle}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -1386,8 +1396,8 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
       </div>
       <div class="panel" id="accPanel" hidden>
         <h3>الحسابات والصلاحيات</h3>
-        <p class="note">اعمل حساب لكل واحد، وهو يدخل باسم الدخول وكلمة السر من زرار «دخول الموظفين». «موقوف» يقفل الحساب من غير ما يتمسح.</p>
-        <form class="f" id="accForm"><label>الاسم<input type="text" id="acN" required placeholder="أ. منى"></label><label>اسم الدخول (إنجليزي)<input type="text" id="acU" required dir="ltr" pattern="[A-Za-z0-9._-]+" autocomplete="off"></label><label>كلمة السر<input type="text" id="acP" required minlength="6" dir="ltr" autocomplete="off"></label><label>الدور<select id="acR"><option value="nurse">تمريض</option><option value="reception">استعلامات</option><option value="clinics_manager">مدير العيادات</option><option value="nursing_manager">مديرة التمريض</option><option value="admin">أدمن</option></select></label><div class="ctrls"><button class="btn" type="submit">إضافة حساب</button></div></form>
+        <p class="note">اعمل حساب لكل واحد، وهو يدخل باسم الدخول وكلمة السر من زرار «دخول الموظفين». «إيقاف» يقفل الحساب من غير ما يتمسح، و«حذف» يشيله خالص، و«كلمة السر» تعمله كلمة سر جديدة بنفس اسم الدخول.</p>
+        <form class="f" id="accForm"><label>الاسم<input type="text" id="acN" required placeholder="أ. منى"></label><label>اسم الدخول (إنجليزي)<input type="text" id="acU" required dir="ltr" pattern="[A-Za-z0-9._-]+" autocomplete="off"></label><label>كلمة السر<input type="text" id="acP" required minlength="6" dir="ltr" autocomplete="off"></label><label>الدور<select id="acR"><option value="nurse">تمريض</option><option value="reception">استعلامات</option><option value="social">Social Media</option><option value="clinics_manager">مدير العيادات</option><option value="nursing_manager">مديرة التمريض</option><option value="admin">أدمن</option></select></label><div class="ctrls"><button class="btn" type="submit">إضافة حساب</button></div></form>
         <div id="accList" style="margin-top:12px"></div>
       </div>
       <div class="panel" id="bkPanel">
@@ -2261,7 +2271,7 @@ function loginDialog(kind){
     <div class="ctrls"><button class="btn" type="submit">دخول</button><button type="button" class="btn ghost" id="ovX">بعدين</button></div></form>`;
   $('#ov').classList.add('on'); $('#lgE').focus();
   $('#lgForm').onsubmit = async e => {
-    e.preventDefault(); let em = $('#lgE').value.trim().toLowerCase(); if(!em.includes('@')) em += '@' + (cfg.domain || 'islah.clinic');
+    e.preventDefault(); let em = $('#lgE').value.trim().toLowerCase(); if(!em.includes('@')){ let alt = ''; if(/^[a-z0-9._-]+$/.test(em)){ try{ alt = (await firebase.database().ref('logins/' + em.replace(/\./g, ',')).once('value')).val() || ''; }catch(x){} } em = alt || em + '@' + (cfg.domain || 'islah.clinic'); }
     $('#lgErr').textContent = '';
     try{ await firebase.auth().signInWithEmailAndPassword(em, $('#lgP').value); $('#ov').classList.remove('on'); }
     catch(err){ const c = err?.code || ''; $('#lgErr').textContent = /network/.test(c) ? 'مفيش إنترنت، جرّب تاني' : /too-many/.test(c) ? 'محاولات كتير، استنى شوية' : 'الحساب أو كلمة السر غلط'; }
@@ -4267,7 +4277,7 @@ function detach(){
   ['changes','added','slotEdits','counts','alerts','acks','news','drafts','msgs'].forEach(k => { S[k] = []; loaded[k] = false; });
   S.rooms = {}; S.spRen = {}; S.ov = {}; S.phys = {}; S.specSaved = {};
 }
-const ROLES = {admin:'أدمن', clinics_manager:'مدير العيادات', nursing_manager:'مديرة التمريض', reception:'استعلامات', nurse:'تمريض'};
+const ROLES = {admin:'أدمن', clinics_manager:'مدير العيادات', nursing_manager:'مديرة التمريض', reception:'استعلامات', nurse:'تمريض', social:'Social Media'};
 function showLand(){ const l = $('#land'); if(!l) return; l.hidden = !(S.fb && !S.me && (!location.hash || location.hash === '#start')); }
 if($('#land')){
   $('#land').onclick = e => { const b = e.target.closest('[data-login]'); if(b) loginDialog(b.dataset.login); };
@@ -4310,7 +4320,10 @@ function renderAcc(){
   if(!S.fb || !S.canEdit){ p.hidden = true; return; } p.hidden = S.admSec !== 'accPanel';
   if(!S.accSub){ S.accSub = true; S.rdb.ref('roles').on('value', s => { S.accs = s.val() || {}; renderAcc(); }, () => {}); }
   const a = Object.entries(S.accs || {}).sort((x, y) => (x[1].name || '').localeCompare(y[1].name || '', 'ar'));
-  $('#accList').innerHTML = a.length ? a.map(([id, v]) => `<div class="row"><div class="t" dir="ltr">${esc(v.user || '')}</div><div><h3>${esc(v.name || '')}</h3></div><div><select aria-label="الدور" data-acc="${esc(id)}">${Object.entries(ROLES).map(([k, t]) => `<option value="${k}"${v.role === k ? ' selected' : ''}>${t}</option>`).join('')}<option value=""${v.role ? '' : ' selected'}>موقوف</option></select></div></div>`).join('') : '<div class="empty">مفيش حسابات لسه</div>';
+  $('#accList').innerHTML = a.length ? a.map(([id, v]) => { const me = S.me && S.me.id === id, off = !v.role;
+    return `<div class="row acc-r${off ? ' acc-off' : ''}"><div class="t" dir="ltr">${esc(v.user || '')}</div><div><h3>${esc(v.name || '')}${off ? ' <span class="acc-st">موقوف</span>' : ''}${me ? ' <span class="acc-me">حسابك</span>' : ''}</h3></div>
+    <div class="acc-a">${off ? '' : `<select aria-label="الدور" data-acc="${esc(id)}"${me ? ' disabled' : ''}>${Object.entries(ROLES).map(([k, t]) => `<option value="${k}"${v.role === k ? ' selected' : ''}>${t}</option>`).join('')}</select>`}
+    ${me ? '' : `<button type="button" class="btn ghost sm" data-acc-stop="${esc(id)}">${off ? 'تشغيل' : 'إيقاف'}</button><button type="button" class="btn ghost sm" data-acc-pw="${esc(id)}">كلمة السر</button><button type="button" class="btn ghost sm acc-del" data-acc-del="${esc(id)}">حذف</button>`}</div></div>`; }).join('') : '<div class="empty">مفيش حسابات لسه</div>';
 }
 if($('#accForm')){
   $('#accForm').onsubmit = async e => {
@@ -4324,6 +4337,31 @@ if($('#accForm')){
     }catch(err){ const c = err?.code || ''; toast(/email-already/.test(c) ? 'اسم الدخول ده موجود قبل كده' : /weak-password/.test(c) ? 'كلمة السر لازم ٦ حروف على الأقل' : /invalid-email/.test(c) ? 'اسم الدخول بالإنجليزي من غير مسافات' : 'ماتعملش الحساب، جرّب تاني'); }
   };
   $('#accList').onchange = async e => { const sel = e.target.closest('[data-acc]'); if(!sel) return; try{ await S.rdb.ref('roles/' + sel.dataset.acc + '/role').set(sel.value); toast('اتغيّر الدور'); }catch(err){ fail(err); } };
+  $('#accList').onclick = async e => {
+    const st = e.target.closest('[data-acc-stop]'), pw = e.target.closest('[data-acc-pw]'), dl = e.target.closest('[data-acc-del]');
+    const id = (st || pw || dl)?.dataset.accStop || (st || pw || dl)?.dataset.accPw || (st || pw || dl)?.dataset.accDel; if(!id) return;
+    const v = S.accs[id] || {}; if(S.me && S.me.id === id) return;
+    if(st){ try{ if(v.role) await S.rdb.ref('roles/' + id).update({role:'', was:v.role}); else await S.rdb.ref('roles/' + id).update({role:v.was || 'nurse', was:null}); toast(v.role ? 'الحساب اتوقف' : 'الحساب اشتغل تاني'); }catch(err){ fail(err); } return; }
+    if(dl){ if(!confirm(`تحذف حساب «${v.name || v.user}»؟ مش هيقدر يدخل تاني.`)) return;
+      try{ await S.rdb.ref('roles/' + id).remove(); toast('الحساب اتحذف'); }catch(err){ fail(err); } return; }
+    if(pw){
+      openOv(`<form class="share-sheet" id="pwForm"><div class="sh-head"><h3>كلمة سر جديدة · ${esc(v.name || v.user)}</h3><span class="note">اسم الدخول هيفضل «${esc(v.user || '')}»</span></div>
+        <div class="f"><label class="full">كلمة السر الجديدة<input type="text" id="pwN" required minlength="6" dir="ltr" autocomplete="off"></label></div>
+        <div class="ctrls"><button class="btn" type="submit">حفظ</button></div></form>`);
+      $('#pwN').focus();
+      $('#pwForm').onsubmit = async ev => {
+        ev.preventDefault(); const cfg = window.ISLAH_FIREBASE, user = (v.user || '').toLowerCase(); if(!user) return;
+        const em = user + '.' + Date.now().toString(36) + '@' + (cfg.domain || 'islah.clinic');
+        try{
+          const app2 = firebase.apps.find(a => a.name === 'acc') || firebase.initializeApp(cfg.firebase, 'acc');
+          const c = await app2.auth().createUserWithEmailAndPassword(em, $('#pwN').value); await app2.auth().signOut();
+          const nv = {...v, at:Date.now()}; delete nv.was;
+          await S.rdb.ref().update({['roles/' + c.user.uid]: v.role ? nv : {...nv, was:v.was || null}, ['logins/' + user.replace(/\./g, ',')]: em, ['roles/' + id]: null});
+          $('#ov').classList.remove('on'); toast('كلمة السر اتغيرت');
+        }catch(err){ const k = err?.code || ''; toast(/weak-password/.test(k) ? 'كلمة السر لازم ٦ حروف على الأقل' : /PERMISSION|permission/.test(k + (err?.message || '')) ? 'محتاج تحط القواعد الجديدة في Firebase الأول' : 'ماتغيرتش، جرّب تاني'); }
+      };
+    }
+  };
 }
 route();
 (async () => {
