@@ -922,6 +922,22 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
 .rm-cases{font-size:12px;font-weight:800;color:#1d7a4c;background:#eff8f3;border:1px solid #cfe9dc;border-radius:999px;padding:2px 9px;margin-inline-start:auto;white-space:nowrap}
 .rm-card header .rm-cases + .rm-no{margin-inline-start:6px}
 </style>
+<style id="rmgrid4">
+#v-today .rm-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+#v-today .rm-floor{padding:16px!important}
+#v-today .rm-card header b{font-size:17px}
+#v-today .rm-body{padding:10px 12px!important;gap:8px!important}
+#v-today .rm-dr{padding:10px 12px!important}
+#v-today .rm-drh strong{font-size:15.5px}
+#v-today .rm-t{font-size:14px!important}
+#v-today .rm-m{font-size:13px!important}
+.rm-n{font-size:12.5px;font-weight:800;color:#1d7a4c;background:#eff8f3;border:1px solid #cfe9dc;border-radius:999px;padding:1px 9px;white-space:nowrap;margin-inline-start:auto}
+.rm-n.z{color:#8a7a82;background:#f6f1f3;border-color:#ece2e6}
+#v-today .rm-t{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#v-today .rm-drh{flex-wrap:nowrap!important}
+@media(max-width:1100px){#v-today .rm-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:640px){#v-today .rm-grid{grid-template-columns:1fr!important}}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -3757,7 +3773,7 @@ function renderRooms(){
   const rooms = [...new Set(D.rooms.concat(list.map(s => s.r).filter(Boolean)))];
   const fl = r => floorOf(r) || NOFL, floors = [...new Set(rooms.map(fl))].sort((a, b) => floorIdx(a) - floorIdx(b));
   const no = r => (/(\d+)\s*$/.exec(r) || [])[1] || '', base = r => r.replace(/\s*\d+\s*$/, '');
-  $('#rmList').innerHTML = floors.map(f => { const rs = rooms.filter(r => fl(r) === f).sort(roomOrder);
+  $('#rmList').innerHTML = floors.map(f => { const rs = rooms.filter(r => fl(r) === f).sort((a, b) => { const SEQ = ['301','303','307','308','309','310','311','312','104','105','320','109'], ia = SEQ.indexOf(no(a)), ib = SEQ.indexOf(no(b)); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || roomOrder(a, b); });
     return `<section class="rm-floor"><div class="rm-flh"><h3>${esc(f)}</h3><span>${rs.length} ${rs.length > 2 && rs.length < 11 ? 'حجرات' : 'حجرة'}</span></div><div class="rm-grid">${rs.map(r => {
       const rr = list.filter(s => s.r === r).sort((a, b) => a.s.localeCompare(b.s));
       const tmin = v => { const [h, m] = String(v || '0:0').split(':').map(Number); return h * 60 + (m || 0); }, nowM = tmin(hm);
@@ -3767,10 +3783,10 @@ function renderRooms(){
       const sps = [...new Set(rr.map(s => s.sp))].join(' · ');
       const rows = rr.map(s => { const d = doc(s.d), k = s.st?.k, who = k === 'sub' ? s.st.sub : d.n;
         const left = tmin(s.s) - nowM;
-        const state = k === 'abs' ? s.st.txt : !today ? '' : s.e <= hm ? 'خلصت' : s.s <= hm ? 'شغالة دلوقتي' : soon(s) ? 'الحجز بدأ' : 'لسه';
+        const state = k === 'abs' ? s.st.txt : !today ? '' : s.e <= hm ? 'خلصت' : s.s <= hm ? 'شغالة دلوقتي' : soon(s) ? 'الحجز بدأ' : '';
         const cls = k === 'abs' ? 'off' : !today ? '' : s.e <= hm ? 'done' : s.s <= hm ? 'live' : soon(s) ? 'prep' : 'soon';
         const note = k === 'sub' ? 'بدل ' + d.n : k && k !== 'abs' ? s.st.txt : '';
-        return `<div class="rm-dr ${cls}"><div class="rm-drh"><strong class="dlink" data-doc="${esc(s.d)}">${esc(who)}</strong>${state ? `<span class="rm-st">${esc(state)}</span>` : ''}</div><div class="rm-t">${esc(fmtT(s.s))} – ${esc(fmtT(s.e))}${cls === 'prep' ? `<em class="rm-left">يبدأ بعد ${left} دقيقة</em>` : ''}</div><div class="rm-m">${esc(s.sp)}${s.ds ? ' (' + esc(s.ds) + ')' : ''}${k !== 'abs' && s.n ? ' · ' + esc(s.n) + ' حالة' : ''}${note ? ' · ' + esc(note) : ''}</div></div>`; }).join('');
+        return `<div class="rm-dr ${cls}"><div class="rm-drh"><strong class="dlink" data-doc="${esc(s.d)}">${esc(who)}</strong>${state ? `<span class="rm-st">${esc(state)}</span>` : ''}</div><div class="rm-t"><span>${esc(fmtT(s.s))} – ${esc(fmtT(s.e))}${cls === 'prep' ? `<em class="rm-left">يبدأ بعد ${left} دقيقة</em>` : ''}</span>${k !== 'abs' ? `<span class="rm-n${s.n ? '' : ' z'}">${s.n ? esc(casesTxt(s.n)) : '٠ حالة'}</span>` : ''}</div><div class="rm-m">${esc(s.sp)}${s.ds ? ' (' + esc(s.ds) + ')' : ''}${note ? ' · ' + esc(note) : ''}</div></div>`; }).join('');
       return `<article class="rm-card${live ? ' is-live' : prep ? ' is-prep' : ''}${rr.length ? '' : ' empty'}"><header><div><b>${esc(base(r))}</b></div>${(() => { const n = rr.reduce((a, s) => a + (s.st?.k === 'abs' ? 0 : (+s.n || 0)), 0); return n ? `<span class="rm-cases">${n} حالة</span>` : ''; })()}${no(r) ? `<span class="rm-no">${esc(no(r))}</span>` : ''}${live ? '<i class="rm-lamp">شغالة</i>' : prep ? '<i class="rm-lamp">الحجز بدأ</i>' : ''}</header><div class="rm-body">${rows || '<p class="rm-none">الحجرة فاضية</p>'}</div></article>`;
     }).join('')}</div></section>`; }).join('');
 }
