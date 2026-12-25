@@ -1141,6 +1141,37 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
 #lgList{max-height:70vh;overflow:auto}
 @media(max-width:640px){.lg-r{grid-template-columns:4.6em minmax(0,1fr);}.lg-act{grid-column:1}.lg-sum{grid-column:2;grid-row:1 / span 2}.lg-by{grid-column:1 / -1;font-size:12px}}
 </style>
+<style id="stats2">
+.st-rng{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}
+.st-rng button{font:inherit;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;border:1px solid #e6d3dc;background:#fff;color:#5a1a33;cursor:pointer}
+.st-rng button[aria-pressed=true]{background:#8e2448;border-color:#8e2448;color:#fff}
+.st-cust{display:inline-flex;gap:8px;flex-wrap:wrap}
+.st-cust label{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.st-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 16px}
+.st-t{display:flex;flex-direction:column;gap:2px;padding:16px 18px;background:#fff;border:1.5px solid var(--b);border-radius:16px;position:relative;overflow:hidden}
+.st-t::before{content:"";position:absolute;inset:0 0 auto auto;width:5px;height:100%;background:var(--c)}
+.st-t b{font-size:34px;line-height:1.1;color:var(--c);font-weight:800}
+.st-t span{font-size:15px;font-weight:700;color:#3a2a32}
+.st-t small{font-size:12.5px;color:var(--mute);font-weight:700}
+.st-n{--c:#8e2448;--b:#ecd6df}.st-d{--c:#0f766e;--b:#c4e8e2}.st-a{--c:#c0392b;--b:#f3d3cf}.st-tiles .st-t:nth-child(4){--c:#c27a0e;--b:#f3e2c2}
+.st-p{padding:16px 18px;margin-bottom:16px}
+.st-tbl{display:flex;flex-direction:column}
+.st-h,.st-row{display:grid;grid-template-columns:9em repeat(4,minmax(0,1fr));gap:12px;align-items:center;padding:9px 4px}
+.st-h{font-size:13px;font-weight:700;color:var(--mute);border-bottom:1px solid #ecdfe5}
+.st-row{border-bottom:1px solid #f1e8ec}
+.st-row span:first-child{display:flex;flex-direction:column}
+.st-row small{font-size:12px;color:var(--mute)}
+.st-bar{display:flex;align-items:center;gap:8px}
+.st-bar i{display:block;height:10px;border-radius:6px;min-width:3px}
+.st-bar em{font-style:normal;font-weight:800;font-size:14px;color:#2a0a17}
+.st-num{font-weight:800}
+.st-num.r{color:#c0392b}.st-num.o{color:#c27a0e}
+.st-go{cursor:pointer}.st-go:hover{background:#fbf6f8}
+#stDaysW summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}
+#stDaysW summary h3{margin:0}
+#stDays{margin-top:10px;max-height:60vh;overflow:auto}
+@media(max-width:820px){.st-tiles{grid-template-columns:1fr 1fr}.st-h,.st-row{grid-template-columns:6.5em repeat(4,minmax(0,1fr));gap:6px;font-size:13px}.st-bar{flex-direction:column;align-items:flex-start;gap:2px}}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -1167,7 +1198,7 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
     <a href="#reply" data-v="reply" id="tabReply"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>ردود جاهزة<i class="th">ردود على أسئلة الناس</i></span></a>
     <a href="#hijama" data-v="hijama" id="tabHj"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M12 12v5M9.5 14.5h5"/></svg><span>حجز حجامة<i class="th">رسالة الحجز جاهزة للإرسال</i></span></a>
     <a href="?tv" target="_blank" rel="noopener" id="tabTv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>شاشة العرض<i class="th">تفتح في تاب جديد للشاشة الكبيرة</i></span></a>
-    <a href="#board" data-v="board" id="tabBoard"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg><span>لوحة التنبيهات<i class="th">تنبيهات للفريق كله</i></span><b class="nbadge" id="bdBadge" hidden></b></a>
+    <a href="#stats" data-v="stats" id="tabStats"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>الإحصائيات<i class="th">اعتذارات ومواعيد وفترات ودكاترة</i></span></a><a href="#board" data-v="board" id="tabBoard"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg><span>لوحة التنبيهات<i class="th">تنبيهات للفريق كله</i></span><b class="nbadge" id="bdBadge" hidden></b></a>
     <a href="#team" data-v="team" id="tabTeam"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg><span>رسايل الفريق<i class="th">كلام بين الفريق</i></span><b class="nbadge" id="tmBadge" hidden></b></a>
     <b class="tgrp" id="grpAdm">التعديلات والإدارة</b>
     <a href="#changes" data-v="changes"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>التعديلات والإعلانات<i class="th">سجل الاعتذارات والتغييرات</i></span></a>
@@ -1320,6 +1351,15 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
     <div id="chList"></div>
   </section>
 
+  <section class="view" id="v-stats">
+    <div class="bar"><div><div class="eyebrow">لفريق العمل</div><h2>الإحصائيات</h2><p class="note">اعتذارات الدكاترة وتغيير المواعيد وعدد الفترات والدكاترة، مقسمة على أيام الأسبوع.</p></div></div>
+    <div class="st-rng" role="group" aria-label="الفترة"><button type="button" data-st="w">الأسبوع ده</button><button type="button" data-st="m">الشهر ده</button><button type="button" data-st="pm">الشهر اللي فات</button><button type="button" data-st="c">من تاريخ لتاريخ</button>
+      <span class="st-cust" id="stCust" hidden><label>من <input type="date" id="stFrom"></label><label>لحد <input type="date" id="stTo"></label></span></div>
+    <p class="note" id="stRange"></p>
+    <div class="st-tiles" id="stTiles"></div>
+    <div class="panel st-p"><div class="td-bh"><h3>حسب أيام الأسبوع</h3></div><div id="stWd"></div></div>
+    <details class="panel st-p" id="stDaysW"><summary><h3>يوم بيوم</h3><span class="note">دوس على أي يوم تفتح جدوله</span></summary><div id="stDays"></div></details>
+  </section>
   <section class="view" id="v-board">
     <div class="bar"><div><div class="eyebrow">لفريق العمل</div><h2>لوحة التنبيهات</h2><p class="note">تنبيهات الإدارة وتعديلات اليوم في مكان واحد. دوس «شفته» بعد ما تقرا التنبيه.</p></div><button type="button" class="btn" id="bdNew" hidden>+ تنبيه جديد</button></div>
     <div id="bdToday"></div>
@@ -2360,7 +2400,7 @@ function loginDialog(kind){
 }
 
 /* ---------- render & routing ---------- */
-const TITLES = {rooms:'التسكين', guide:'دليل السيستم', today:'ملخص اليوم', day:'جدول اليوم', week:'الجدول الأسبوعي', search:'بحث', reply:'ردود جاهزة', hijama:'حجز حجامة', changes:'التعديلات والإعلانات', board:'لوحة التنبيهات', team:'رسايل الفريق', post:'نشر خبر', manage:'الإدارة'};
+const TITLES = {stats:'الإحصائيات', rooms:'التسكين', guide:'دليل السيستم', today:'ملخص اليوم', day:'جدول اليوم', week:'الجدول الأسبوعي', search:'بحث', reply:'ردود جاهزة', hijama:'حجز حجامة', changes:'التعديلات والإعلانات', board:'لوحة التنبيهات', team:'رسايل الفريق', post:'نشر خبر', manage:'الإدارة'};
 /* ---------- TV screen (?tv): today's clinics, live ---------- */
 const TV = document.documentElement.classList.contains('tv');
 const tvMin = hm => { const [h, m] = String(hm || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
@@ -2435,7 +2475,7 @@ function render(){
   $('#tabAdmin').hidden = !(S.canEdit || S.canChange) || pub(); $('#changeAction').hidden = !(S.canEdit || S.canChange) || pub();
   if(S.canEdit){ $('#admStats').hidden = !!S.admSec; $('#admTiles').hidden = !!S.admSec; $('#admBack').hidden = !S.admSec; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== S.admSec || ((p.id === 'accPanel' || p.id === 'logPanel') && !S.fb)); document.querySelectorAll('#v-manage .adm-tile').forEach(t => t.hidden = (t.dataset.sec === 'accPanel' || t.dataset.sec === 'logPanel') && !S.fb); }
   else { $('#admTiles').hidden = true; $('#admBack').hidden = true; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== 'chPanel'); }
-  $('#tabBoard').hidden = pub(); $('#tabHj').hidden = pub(); $('#tabTv').hidden = pub(); $('#tabRooms').hidden = true; $('#tabToday').hidden = pub(); $('#tabGuide').hidden = pub(); document.querySelectorAll('.tabs .tgrp').forEach(g => g.hidden = pub()); if(S.view === 'guide'){ if(pub()){ S.view = 'day'; return render(); } renderGuide(); } if(S.view === 'today' && pub()){ S.view = 'day'; return render(); } $('#tabReply').hidden = pub(); $('#tabTeam').hidden = pub(); $('#tabPost').hidden = !S.canEdit || pub();
+  $('#tabBoard').hidden = pub(); $('#tabStats').hidden = pub(); $('#tabHj').hidden = pub(); $('#tabTv').hidden = pub(); $('#tabRooms').hidden = true; $('#tabToday').hidden = pub(); $('#tabGuide').hidden = pub(); document.querySelectorAll('.tabs .tgrp').forEach(g => g.hidden = pub()); if(S.view === 'guide'){ if(pub()){ S.view = 'day'; return render(); } renderGuide(); } if(S.view === 'today' && pub()){ S.view = 'day'; return render(); } $('#tabReply').hidden = pub(); $('#tabTeam').hidden = pub(); $('#tabPost').hidden = !S.canEdit || pub();
   $('#crumb').textContent = TITLES[S.view]; $('#pageTitle').textContent = TITLES[S.view];
   fillSpecSelect($('#wkSpec'), S.wkSpec); fillSpecSelect($('#daySpec'), S.daySpec);
   document.querySelectorAll('#grpSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === S.group)));
@@ -2448,10 +2488,54 @@ function render(){
   if(S.view === 'changes') renderChanges();
   if(S.view === 'manage') renderAdmin();
   if(S.view === 'board') renderBoard();
+  if(S.view === 'stats') renderStats();
   if(S.view === 'team') renderTeam();
   if(S.view === 'post') renderPost();
   updateBadges();
 }
+/* ---------- statistics ---------- */
+let stMode = 'm';
+const stPd = ds => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d); };
+function stRange(){
+  const t = stPd(todayStr());
+  if(stMode === 'w'){ const a = new Date(t); a.setDate(t.getDate() - ((t.getDay() + 1) % 7)); const b = new Date(a); b.setDate(a.getDate() + 6); return [dstr(a), dstr(b)]; }
+  if(stMode === 'pm'){ return [dstr(new Date(t.getFullYear(), t.getMonth() - 1, 1)), dstr(new Date(t.getFullYear(), t.getMonth(), 0))]; }
+  if(stMode === 'c'){ let a = $('#stFrom').value, b = $('#stTo').value; if(!a || !b) return null; if(a > b) [a, b] = [b, a]; return [a, b]; }
+  return [dstr(new Date(t.getFullYear(), t.getMonth(), 1)), dstr(new Date(t.getFullYear(), t.getMonth() + 1, 0))];
+}
+function stDay(ds){
+  const list = daySlots(ds).filter(s => s.sp !== NOSP);
+  const abs = list.filter(s => s.st?.k === 'abs' || s.st?.k === 'sub');
+  const docs = new Set(list.filter(s => s.st?.k !== 'abs').map(s => s.st?.k === 'sub' && s.ch?.sub ? s.ch.sub : s.d));
+  return {ds, n:list.length, docs, abs:abs.length, vac:abs.filter(s => s.ch?.t === 'vac').length, time:list.filter(s => s.st?.k === 'time' || s.st?.k === 'late').length};
+}
+function renderStats(){
+  document.querySelectorAll('[data-st]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st === stMode)));
+  $('#stCust').hidden = stMode !== 'c';
+  const r = stRange();
+  if(!r){ $('#stRange').textContent = 'اختار التاريخين'; ['#stTiles', '#stWd', '#stDays'].forEach(k => $(k).innerHTML = ''); return; }
+  const days = []; for(let d = stPd(r[0]), e = stPd(r[1]); d <= e && days.length < 400; d.setDate(d.getDate() + 1)) days.push(stDay(dstr(d)));
+  $('#stRange').textContent = `من ${fmtDate(r[0])} لحد ${fmtDate(r[1])} · ${days.length} يوم`;
+  const all = new Set(); days.forEach(x => x.docs.forEach(d => all.add(d)));
+  const sum = k => days.reduce((a, x) => a + x[k], 0), A = sum('abs'), V = sum('vac'), T = sum('time'), N = sum('n');
+  $('#stTiles').innerHTML = [
+    ['n', N, 'فترة', 'عدد الفترات'],
+    ['d', all.size, 'دكتور', 'عدد الدكاترة اللي اشتغلوا'],
+    ['a', A, 'اعتذار', `اعتذارات الدكاترة${V ? ` · منهم ${V} إجازة` : ''}`],
+    ['t', T, 'تغيير', 'تغيير المواعيد']
+  ].map(([k, v, u, l]) => `<div class="st-t st-${k}"><b>${v}</b><span>${l}</span>${N && (k === 'a' || k === 't') ? `<small>${Math.round(v / N * 100)}% من الفترات</small>` : ''}</div>`).join('');
+  // by weekday, Saturday first
+  const order = [6, 0, 1, 2, 3, 4, 5], W = order.map(w => { const ds = days.filter(x => stPd(x.ds).getDay() === w), ds2 = new Set(); ds.forEach(x => x.docs.forEach(d => ds2.add(d))); return {w, c:ds.length, n:ds.reduce((a, x) => a + x.n, 0), d:ds2.size, abs:ds.reduce((a, x) => a + x.abs, 0), time:ds.reduce((a, x) => a + x.time, 0)}; }).filter(x => x.c);
+  const mx = k => Math.max(1, ...W.map(x => x[k]));
+  const bar = (v, m, c) => `<span class="st-bar"><i style="width:${Math.round(v / m * 100)}%;background:${c}"></i><em>${v}</em></span>`;
+  $('#stWd').innerHTML = `<div class="st-tbl"><div class="st-h"><span>اليوم</span><span>الفترات</span><span>الدكاترة</span><span>الاعتذارات</span><span>تغيير المواعيد</span></div>${W.map(x => `<div class="st-row"><span><b>${DAYN[x.w]}</b>${x.c > 1 ? `<small>${x.c} مرات</small>` : ''}</span>${bar(x.n, mx('n'), '#8e2448')}${bar(x.d, mx('d'), '#0f766e')}${bar(x.abs, mx('abs'), '#c0392b')}${bar(x.time, mx('time'), '#c27a0e')}</div>`).join('')}</div>`;
+  $('#stDays').innerHTML = `<div class="st-tbl st-days"><div class="st-h"><span>التاريخ</span><span>الفترات</span><span>الدكاترة</span><span>الاعتذارات</span><span>تغيير المواعيد</span></div>${days.map(x => `<div class="st-row st-go" data-stday="${x.ds}"><span><b>${esc(fmtDate(x.ds))}</b></span><span class="st-num">${x.n}</span><span class="st-num">${x.docs.size}</span><span class="st-num${x.abs ? ' r' : ''}">${x.abs}</span><span class="st-num${x.time ? ' o' : ''}">${x.time}</span></div>`).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-st]'); if(b){ stMode = b.dataset.st; renderStats(); return; }
+  const d = e.target.closest('[data-stday]'); if(d){ S.date = d.dataset.stday; location.hash = 'day'; }
+});
+document.addEventListener('change', e => { if(e.target.id === 'stFrom' || e.target.id === 'stTo') renderStats(); });
 /* ---------- ready-made image templates (نشر خبر) ---------- */
 const TPLS = {
   join:{t:'انضمام جديد', s:'طبيب جديد في أسرة المجمع', a:'#c9962e', b:'#f3d58a', d:'#8a6414', l:'#fbf3e1', ic:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M19 3v6M16 6h6"/>', need:'doc'},
@@ -2978,10 +3062,10 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-doc
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches?.('.time-block[data-doc]')) docCard(e.target.dataset.doc); });
 function route(){
   const h = location.hash.slice(1);
-  S.view = ['rooms','guide','today','week','day','search','reply','hijama','changes','board','team','post','manage'].includes(h) ? h : (pub() ? 'day' : 'today');
+  S.view = ['rooms','guide','today','week','day','search','reply','hijama','changes','board','team','post','manage','stats'].includes(h) ? h : (pub() ? 'day' : 'today');
   if((S.view === 'today' || S.view === 'guide') && pub()) S.view = 'day';
   if((S.view === 'manage' || S.view === 'post') && (!(S.canEdit || (S.canChange && S.view === 'manage')) || pub())) S.view = 'day';
-  if((S.view === 'board' || S.view === 'team' || S.view === 'reply' || S.view === 'hijama' || S.view === 'rooms') && pub()) S.view = 'day';
+  if((S.view === 'board' || S.view === 'stats' || S.view === 'team' || S.view === 'reply' || S.view === 'hijama' || S.view === 'rooms') && pub()) S.view = 'day';
   if(S.view === 'rooms') S.view = 'today';
   if(S.view === 'team') tmJump = true;
   render();
