@@ -938,6 +938,7 @@ html.tv #tv{display:flex;flex-direction:column;position:fixed;inset:0;font-famil
 @media(max-width:1100px){#v-today .rm-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:640px){#v-today .rm-grid{grid-template-columns:1fr!important}}
 </style>
+<style id="ecgna">#tvSvc span.na{opacity:.6}</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -1367,6 +1368,8 @@ function activeOn(c, date){
 }
 
 const dayCounts = date => ((S.counts || []).find(c => c.id === date) || {}).map || {};
+const ECG = 'رسم القلب بالمجهود';
+const ecgSlot = date => daySlots(date).find(x => (x.ds || '').includes(ECG) && x.st?.k !== 'abs');
 function daySlots(date){
   const w = wdOf(date), gone = leftBy(date);
   const ch = S.changes.filter(c => activeOn(c, date));
@@ -2145,10 +2148,10 @@ function renderTV(){
   const w = d0.getDay(), sv = [];
   try{ physRows(w).forEach(p => sv.push({t: (p.t.startsWith('جلسات') ? '' : 'عيادة ') + p.t, s: p.s, e: p.e})); }catch(err){}
   IFIX.filter(r => r[1] !== 'العلاج الطبيعي').forEach(r => sv.push({t: r[3], s: r[4], e: r[5]}));
-  sv.push({t: 'رسم القلب بالمجهود'});
+  { const x = ecgSlot(ds); sv.push(x ? {t: ECG, s: x.s, e: x.e} : {t: ECG, na: 'غير متاحة النهارده'}); }
   sv.push({t: 'استقبال الأطفال والحضانات والتمريض المنزلي', tm: '٢٤ ساعة'});
   $('#tvSvc').innerHTML = '<b>خدمات المجمع</b>' + sv.map(v => { const on = v.tm || (v.s && nm >= tvMin(v.s) && nm < tvMin(v.e));
-    return `<span class="${on ? 'on' : ''}">${esc(v.t)}${v.tm || v.s ? ` <i>${esc(v.tm || tT(v.s, v.e))}</i>` : ''}</span>`; }).join('');
+    return `<span class="${on ? 'on' : ''}${v.na ? ' na' : ''}">${esc(v.t)}${v.na ? ` <i>${esc(v.na)}</i>` : v.tm || v.s ? ` <i>${esc(v.tm || tT(v.s, v.e))}</i>` : ''}</span>`; }).join('');
   const floors = Object.keys(F).sort((a, b) => floorIdx(a) - floorIdx(b));
   box.innerHTML = L.length ? floors.map(fl => { const ks = Object.keys(F[fl]).sort(byAr), n = ks.reduce((t, k) => t + F[fl][k].length, 0);
     const items = ks.map(k => `<div class="tv-grp"><div class="tv-dep">${esc(k)}<small>${cnt(F[fl][k].length)}</small></div>${F[fl][k].map(row).join('')}</div>`).join('');
@@ -3324,7 +3327,7 @@ function inDayData(date){
     let who = iName(doc(s.d).n), red = false;
     if(s.st?.k === 'sub'){ who = iName(s.st.sub); }
     else if(s.st?.k === 'abs'){ who = 'معتذر'; red = true; }
-    const ds = s.ds ? 'عيادة ' + s.ds.replace(/^عيادة\s+/, '') : (ILABEL[s.sp] || 'عيادة ' + m[1]);
+    const ds = s.ds ? (s.ds.includes(ECG) ? 'فترة ' + ECG : 'عيادة ' + s.ds.replace(/^عيادة\s+/, '')) : (ILABEL[s.sp] || 'عيادة ' + m[1]);
     add(floorOf(s.r), dept, {who, red, ds, t: iTime(s.s, s.e), n: s.n || '', s: s.s});
   });
   physRows(w).forEach(p => add(p.fl || 'الدور الأرضي', 'العلاج الطبيعي', {who: p.k || 'جلسات', svc: 1, ds: (p.t.startsWith('جلسات') ? '' : 'عيادة ') + p.t + (p.g === 'f' ? ' (أخصائية)' : ' (أخصائي)'), t: iTime(p.s, p.e), n: '', s: p.s || '99'}));
@@ -3343,6 +3346,7 @@ async function inDayCanvas(date){
   const HH = 34, TH = 26, RH = 38;
   const m = document.createElement('canvas').getContext('2d');
   const data = inDayData(date);
+  { const x = ecgSlot(date); IOTHER[1][2] = x ? iTime(x.s, x.e) : 'غير متاحة'; }
   const rowH = r => { m.font = F(700, 14); const L = wrapText(m, r.ds, CW[1] - 12); r.L = L.slice(0, 3); r.fs = 16; m.font = F(700, 16); while(r.fs > 13 && m.measureText(r.who).width > CW[0] - 10){ r.fs--; m.font = F(700, r.fs); } const N = wrapText(m, r.who, CW[0] - 10); r.N = N.slice(0, 2); return Math.max(RH, r.L.length * 17 + 8, r.N.length * 19 + 8); };
   data.forEach(f => f.secs.forEach(s => { s.rows.forEach(r => r.h = rowH(r)); s.h = HH + TH + s.rows.reduce((a, r) => a + r.h, 0) + 12; }));
   // place: shortest column first, keeping the department order
@@ -3592,7 +3596,7 @@ function sheetData(date){
     let who = iName(d.n), red = false, g = d.g;
     if(s.st?.k === 'sub'){ who = iName(s.st.sub); const sd = s.ch?.sub ? doc(s.ch.sub) : null; if(sd) g = sd.g; }
     else if(s.st?.k === 'abs'){ who = d.g === 'f' ? 'معتذرة' : 'معتذر'; red = true; }
-    const ds = s.ds ? 'عيادة ' + s.ds.replace(/^عيادة\s+/, '') : (ILABEL[s.sp] || 'عيادة ' + m[1]);
+    const ds = s.ds ? (s.ds.includes(ECG) ? 'فترة ' + ECG : 'عيادة ' + s.ds.replace(/^عيادة\s+/, '')) : (ILABEL[s.sp] || 'عيادة ' + m[1]);
     const fl = flName(floorOf(s.r) || '').replace(/^الدور\s+/, '');
     add(dept, {ds, g: g === 'f' ? '(طبيبة)' : '(طبيب)', who, red, n: s.n || '', fl, t: iTime(s.s, s.e), s: s.s, late: s.st?.k === 'late' ? s.st.txt : ''});
   });
