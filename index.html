@@ -1084,6 +1084,63 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
 .acc-st{font-size:12px;font-weight:700;color:#b91c1c;background:#fdf1ef;border:1px solid #f3c9c4;border-radius:999px;padding:2px 9px;vertical-align:middle}
 .acc-me{font-size:12px;font-weight:700;color:#1d7a4c;background:#eff8f3;border:1px solid #cfe9dc;border-radius:999px;padding:2px 9px;vertical-align:middle}
 </style>
+<style id="land2">
+html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden!important}
+.land{background:linear-gradient(180deg,#fbf6f8 0%,#f5f1f3 100%);scrollbar-width:none}
+.land::-webkit-scrollbar{display:none}
+.land::before{content:"";position:absolute;inset:auto 0 0 0;height:46%;background:url(img/building.jpg) center 30%/cover no-repeat;opacity:.07;filter:grayscale(1);pointer-events:none;-webkit-mask-image:linear-gradient(to top,#000 30%,transparent);mask-image:linear-gradient(to top,#000 30%,transparent)}
+.land-top,.land-in{position:relative}
+.land-top{padding:18px 22px}
+.land-adm{display:inline-flex;align-items:center;gap:7px;color:#5a1a33;border-color:#e6d3dc;padding:9px 18px;box-shadow:0 2px 8px -4px #5a123040}
+.land-adm::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center/contain no-repeat}
+.land-in{gap:22px;padding-bottom:56px}
+.land-in img{width:min(280px,66vw)}
+.land-in h1{font-size:clamp(26px,4vw,36px);color:#3d0d22;letter-spacing:0}
+.land-in h1::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:#a3264a;margin:12px auto 0}
+.land-in p{margin:-8px 0 6px;font-size:15px}
+.land-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:min(780px,100%)}
+.land-card{position:relative;gap:12px;padding:30px 20px 26px;border:1px solid #ecdfe5;border-radius:22px;box-shadow:0 1px 2px #5a12300d,0 12px 28px -18px #5a123040;transition:transform .15s,box-shadow .15s,border-color .15s}
+.land-card:hover{transform:translateY(-3px);border-color:#c98aa3;box-shadow:0 1px 2px #5a12300d,0 18px 34px -18px #5a123066}
+.land-card svg{width:30px;height:30px;padding:15px;box-sizing:content-box;border-radius:18px;background:#f8eef2;color:#8e2448}
+.land-card b{font-size:19px;color:#2a0a17}
+.land-card small{font-size:13.5px;margin:0}
+.land-card.vis{background:linear-gradient(155deg,#a3264a,#5e1430);box-shadow:0 18px 34px -16px #5e143099}
+.land-card.vis svg{background:#ffffff26;color:#fff}
+.land-card.vis b{color:#fff}
+.land-card.vis small{color:#ffffffd0}
+@media(max-width:640px){
+ .land-cards{grid-template-columns:1fr;gap:12px}
+ .land-card{flex-direction:row;padding:16px 18px;text-align:right;gap:14px}
+ .land-card svg{width:24px;height:24px;padding:12px;border-radius:14px}
+ .land-card b{font-size:17px}
+ .land-card small{margin-inline-start:auto;font-size:12.5px;white-space:nowrap}
+ .land-card b{white-space:nowrap}
+}
+</style>
+<style id="auditlog">
+.lg-f{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.lg-f select,.lg-f input{flex:1 1 180px}
+.lg-day{position:sticky;top:0;background:#fff;font-weight:800;color:#7a1838;font-size:14px;padding:12px 2px 6px;border-bottom:1px solid #ecdfe5;z-index:1}
+.lg-r{display:grid;grid-template-columns:5.5em 4.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid #f1e8ec;cursor:pointer;font-size:14px}
+.lg-r:hover,.lg-r.on{background:#fbf6f8}
+.lg-tm{color:var(--mute);font-weight:700;font-size:13px}
+.lg-act{justify-self:start;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;background:#eef0f3;color:#334155}
+.lg-act.a-add{background:#eff8f3;color:#1d7a4c}
+.lg-act.a-edit{background:#fdf7ec;color:#a4650a}
+.lg-act.a-del{background:#fdf1ef;color:#b91c1c}
+.lg-sum{font-weight:700;color:#2a0a17;min-width:0}
+.lg-by{font-weight:700;color:#5a1a33;white-space:nowrap;font-size:13px}
+.lg-by i{font-style:normal;font-weight:600;color:var(--mute);font-size:12px}
+.lg-d{padding:10px 12px 14px;background:#fbf6f8;border-bottom:1px solid #f1e8ec}
+.lg-t{width:100%;border-collapse:collapse;font-size:13px}
+.lg-t th,.lg-t td{text-align:right;padding:6px 8px;border-bottom:1px solid #ecdfe5;vertical-align:top;word-break:break-word}
+.lg-t th{color:var(--mute);font-weight:700}
+.lg-t td:first-child{font-weight:700;color:#5a1a33;white-space:nowrap}
+.lg-kv{display:grid;grid-template-columns:3em 1fr;gap:8px;font-size:13px;margin:4px 0}
+.lg-kv code{white-space:pre-wrap;word-break:break-all}
+#lgList{max-height:70vh;overflow:auto}
+@media(max-width:640px){.lg-r{grid-template-columns:4.6em minmax(0,1fr);}.lg-act{grid-column:1}.lg-sum{grid-column:2;grid-row:1 / span 2}.lg-by{grid-column:1 / -1;font-size:12px}}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -1310,7 +1367,7 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
     <div class="admin-jump" hidden></div><section class="adm-stats" id="admStats">
       <div class="as-nums"><div class="as-n"><b id="asSp">0</b><span>تخصص</span></div><div class="as-n"><b id="asDr">0</b><span>دكتور</span></div><div class="as-n" hidden><b id="asSl">0</b><span>ميعاد في الأسبوع</span></div><div class="as-n" hidden><b id="asRm">0</b><span>حجرة</span></div></div>
       <div class="as-find"><input type="search" id="asQ" placeholder="ابحث عن تخصص أو دكتور…" autocomplete="off"><div id="asRes" class="as-res" hidden></div></div>
-    </section><div class="adm-tiles" id="admTiles"><button type="button" class="adm-tile" data-sec="edPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg><b>تعديل الجدول</b><small>مواعيد الدكاترة</small></button><button type="button" class="adm-tile" data-sec="chPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><b>تسجيل تعديل</b><small>اعتذار، إجازة، تأخير</small></button><button type="button" class="adm-tile" data-sec="accPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg><b>الحسابات</b><small>الموظفين والصلاحيات</small></button><button type="button" class="adm-tile" data-sec="drPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21a7 7 0 0 1 14 0M12 14v4M10 16h4"/></svg><b>دكتور جديد</b><small>إضافة وتحت التفاوض</small></button><button type="button" class="adm-tile" data-sec="flPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg><b>الأدوار</b><small>مين في أنهي أوضة</small></button><button type="button" class="adm-tile" data-sec="infoPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><b>التخصص الدقيق</b><small>وخدمات العيادات</small></button><button type="button" class="adm-tile" data-sec="phPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/></svg><b>العلاج الطبيعي</b><small>مواعيد الجلسات</small></button><button type="button" class="adm-tile" data-sec="rvPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><b>تحتاج مراجعة</b><small>بيانات ناقصة</small></button><button type="button" class="adm-tile" data-sec="spPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><b>التخصصات</b><small>ضيف تخصص جديد أو غيّر اسمه</small></button><button type="button" class="adm-tile" data-sec="emPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 15h6"/></svg><b>مواعيد فاضية</b><small>في الجدول القديم</small></button><button type="button" class="adm-tile" data-sec="srcPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><b>الجدول المعلن</b><small>المزامنة مع الشيت</small></button><button type="button" class="adm-tile" data-sec="bkPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><b>نسخة البيانات</b><small>حفظ واسترجاع</small></button></div><button type="button" class="btn ghost sm adm-back" id="admBack" hidden>→ كل الأقسام</button>
+    </section><div class="adm-tiles" id="admTiles"><button type="button" class="adm-tile" data-sec="edPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg><b>تعديل الجدول</b><small>مواعيد الدكاترة</small></button><button type="button" class="adm-tile" data-sec="chPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><b>تسجيل تعديل</b><small>اعتذار، إجازة، تأخير</small></button><button type="button" class="adm-tile" data-sec="logPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><b>سجل التحديثات</b><small>كل تعديل بمين وإمتى</small></button><button type="button" class="adm-tile" data-sec="accPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg><b>الحسابات</b><small>الموظفين والصلاحيات</small></button><button type="button" class="adm-tile" data-sec="drPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21a7 7 0 0 1 14 0M12 14v4M10 16h4"/></svg><b>دكتور جديد</b><small>إضافة وتحت التفاوض</small></button><button type="button" class="adm-tile" data-sec="flPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg><b>الأدوار</b><small>مين في أنهي أوضة</small></button><button type="button" class="adm-tile" data-sec="infoPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><b>التخصص الدقيق</b><small>وخدمات العيادات</small></button><button type="button" class="adm-tile" data-sec="phPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/></svg><b>العلاج الطبيعي</b><small>مواعيد الجلسات</small></button><button type="button" class="adm-tile" data-sec="rvPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><b>تحتاج مراجعة</b><small>بيانات ناقصة</small></button><button type="button" class="adm-tile" data-sec="spPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><b>التخصصات</b><small>ضيف تخصص جديد أو غيّر اسمه</small></button><button type="button" class="adm-tile" data-sec="emPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 15h6"/></svg><b>مواعيد فاضية</b><small>في الجدول القديم</small></button><button type="button" class="adm-tile" data-sec="srcPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><b>الجدول المعلن</b><small>المزامنة مع الشيت</small></button><button type="button" class="adm-tile" data-sec="bkPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><b>نسخة البيانات</b><small>حفظ واسترجاع</small></button></div><button type="button" class="btn ghost sm adm-back" id="admBack" hidden>→ كل الأقسام</button>
     <div class="adm">
       <div class="panel" id="edPanel">
         <div class="ed-head"><h3>تعديل الجدول</h3><div class="seg" id="edMode" role="group" aria-label="نوع التعديل"><button type="button" data-m="week" aria-pressed="true">الأسبوعي</button><button type="button" data-m="day" aria-pressed="false">يوم معيّن</button></div></div>
@@ -1399,6 +1456,12 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
         <p class="note">اعمل حساب لكل واحد، وهو يدخل باسم الدخول وكلمة السر من زرار «دخول الموظفين». «إيقاف» يقفل الحساب من غير ما يتمسح، و«حذف» يشيله خالص، و«كلمة السر» تعمله كلمة سر جديدة بنفس اسم الدخول.</p>
         <form class="f" id="accForm"><label>الاسم<input type="text" id="acN" required placeholder="أ. منى"></label><label>اسم الدخول (إنجليزي)<input type="text" id="acU" required dir="ltr" pattern="[A-Za-z0-9._-]+" autocomplete="off"></label><label>كلمة السر<input type="text" id="acP" required minlength="6" dir="ltr" autocomplete="off"></label><label>الدور<select id="acR"><option value="nurse">تمريض</option><option value="reception">استعلامات</option><option value="social">Social Media</option><option value="clinics_manager">مدير العيادات</option><option value="nursing_manager">مديرة التمريض</option><option value="admin">أدمن</option></select></label><div class="ctrls"><button class="btn" type="submit">إضافة حساب</button></div></form>
         <div id="accList" style="margin-top:12px"></div>
+      </div>
+      <div class="panel" id="logPanel" hidden>
+        <h3>سجل التحديثات</h3>
+        <p class="note">كل تعديل اتعمل في السيستم: مين عمله، والساعة كام، وإيه اللي اتغير. دوس على أي سطر تشوف قبل وبعد.</p>
+        <div class="lg-f"><select id="lgWho" aria-label="الشخص"><option value="">كل الناس</option></select><select id="lgKind" aria-label="النوع"><option value="">كل الأنواع</option></select><input type="search" id="lgQ" placeholder="دوّر باسم دكتور أو كلمة"></div>
+        <div id="lgList"></div>
       </div>
       <div class="panel" id="bkPanel">
         <h3>نسخة من البيانات</h3>
@@ -1728,7 +1791,7 @@ function renderAdmin(){
   $('#rvList').innerHTML = pending.length ? pending.map(d => `<div class="rv" data-id="${d.id}"><div><b>${esc(d.n)}</b>${d.rv.length ? `<ul>${d.rv.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}</div><select aria-label="النوع" data-f="g"><option value="m"${d.g==='m'?' selected':''}>طبيب</option><option value="f"${d.g==='f'?' selected':''}>طبيبة</option></select><input type="text" aria-label="الاسم" data-f="n" value="${esc(d.n)}"><button type="button" class="btn sm" data-rv="${d.id}">تم</button></div>`).join('') : '<div class="empty">كل البيانات اتراجعت.</div>';
   $('#emCount').textContent = D.empty.length;
   $('#emList').innerHTML = D.empty.sort((a,b) => ORDER.indexOf(a.w)-ORDER.indexOf(b.w) || a.s.localeCompare(b.s)).map(e => `<div class="row"><div class="t">${esc(fmtT(e.s))} – ${esc(fmtT(e.e))}</div><div><h3>${DAYN[e.w]}</h3><p>${esc([e.sp, e.r].filter(Boolean).join(' · '))}</p></div><div></div></div>`).join('');
-  renderFloors(); renderInfo(); renderPhys(); renderAcc();
+  renderFloors(); renderInfo(); renderPhys(); renderAcc(); renderLog();
   $('#srcNote').textContent = D.src ? `آخر تحديث من الجدول المعلن: ${fmtDate(D.src.at)} · ${D.src.slots} ميعاد` : '';
   renderEditor();
 }
@@ -2243,11 +2306,29 @@ async function backupIn(file){
 
 /* firebase (GitHub version) */
 function clean(v){ return JSON.parse(JSON.stringify(v)); }
+/* ---------- audit log: every change, by whom and when ---------- */
+const AUD_SKIP = /^(acks|msgs)\//;
+const AUD_C = {changes:'اعتذار/تعديل', added:'دكتور زيادة', slotEdits:'ميعاد في الجدول', counts:'عدد الحالات', alerts:'تنبيه', news:'خبر', meta:'إعدادات', drafts:'مسودة', roles:'حساب'};
+const AUD_ACT = {add:'إضافة', edit:'تعديل', del:'مسح'};
+function audName(o){ if(!o || typeof o !== 'object') return ''; if(o.name || o.user) return o.name || o.user; if(o.nm) return o.nm; if(o.d){ try{ return doc(o.d).n || ''; }catch(e){} } return ''; }
+function audSum(path, b, p){
+  const [c, ...rest] = path.split('/'), id = rest.join('/'), o = b || p || {}, out = [AUD_C[c] || c];
+  const nm = audName(o); if(nm) out.push(nm);
+  if(c === 'roles'){ const r = (b && b.role !== undefined ? b.role : o.role); out.push(r ? (ROLES[r] || r) : 'موقوف'); }
+  else if(c === 'meta') out.push({rooms:'الحجرات والأدوار', overrides:'أسماء الدكاترة', spRen:'أسماء التخصصات', phys:'العلاج الطبيعي', spec:'التخصص الدقيق والخدمات'}[id] || id);
+  else { const dt = o.from || o.date || (c === 'counts' ? id : ''); if(dt) out.push(dt); if(o.s && o.e) out.push(o.s + ' - ' + o.e); }
+  return out.join(' · ');
+}
+function auditLog(path, act, b, p, sum){
+  if(!S.fb || !S.me || !S.rdb || AUD_SKIP.test(path)) return;
+  const js = v => v == null ? '' : JSON.stringify(v).slice(0, 6000);
+  try{ S.rdb.ref('auditLog').push({at:(window.firebase?.database?.ServerValue || {}).TIMESTAMP || Date.now(), by:S.me.id, nm:S.me.name || '', role:S.role || '', act, path, sum:sum || audSum(path, b, p), b:js(b), p:js(p)}).catch(() => {}); }catch(e){}
+}
 function rtdbAdapter(root, adminRoot){
   const refOf = path => path === 'drafts' || path.startsWith('drafts/') ? adminRoot.child(path) : root.child(path);
   const docRef = path => ({
-    set: body => refOf(path).set(clean(body)),
-    delete: () => refOf(path).remove(),
+    set: async body => { let prev = null; try{ prev = (await refOf(path).once('value')).val(); }catch(e){} const r = await refOf(path).set(clean(body)); auditLog(path, prev == null ? 'add' : 'edit', clean(body), prev); return r; },
+    delete: async () => { let prev = null; try{ prev = (await refOf(path).once('value')).val(); }catch(e){} const r = await refOf(path).remove(); auditLog(path, 'del', null, prev); return r; },
     onSnapshot: (cb, err) => { const r = refOf(path), h = s => cb({exists: s.exists(), data: () => s.val(), metadata:{fromCache:false}}); r.on('value', h, err); return () => r.off('value', h); }
   });
   const listen = (q, cb, err) => { const h = s => { const o = s.val() || {}; cb({metadata:{fromCache:false}, docs: Object.keys(o).map(id => ({id, data: () => o[id]}))}); }; q.on('value', h, err); return () => q.off('value', h); };
@@ -2352,7 +2433,7 @@ function render(){
   $('#mIn').setAttribute('aria-pressed', String(!pub())); $('#mPub').setAttribute('aria-pressed', String(pub()));
   $('#pubNote').hidden = !pub();
   $('#tabAdmin').hidden = !(S.canEdit || S.canChange) || pub(); $('#changeAction').hidden = !(S.canEdit || S.canChange) || pub();
-  if(S.canEdit){ $('#admStats').hidden = !!S.admSec; $('#admTiles').hidden = !!S.admSec; $('#admBack').hidden = !S.admSec; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== S.admSec || (p.id === 'accPanel' && !S.fb)); document.querySelectorAll('#v-manage .adm-tile').forEach(t => t.hidden = t.dataset.sec === 'accPanel' && !S.fb); }
+  if(S.canEdit){ $('#admStats').hidden = !!S.admSec; $('#admTiles').hidden = !!S.admSec; $('#admBack').hidden = !S.admSec; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== S.admSec || ((p.id === 'accPanel' || p.id === 'logPanel') && !S.fb)); document.querySelectorAll('#v-manage .adm-tile').forEach(t => t.hidden = (t.dataset.sec === 'accPanel' || t.dataset.sec === 'logPanel') && !S.fb); }
   else { $('#admTiles').hidden = true; $('#admBack').hidden = true; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== 'chPanel'); }
   $('#tabBoard').hidden = pub(); $('#tabHj').hidden = pub(); $('#tabTv').hidden = pub(); $('#tabRooms').hidden = true; $('#tabToday').hidden = pub(); $('#tabGuide').hidden = pub(); document.querySelectorAll('.tabs .tgrp').forEach(g => g.hidden = pub()); if(S.view === 'guide'){ if(pub()){ S.view = 'day'; return render(); } renderGuide(); } if(S.view === 'today' && pub()){ S.view = 'day'; return render(); } $('#tabReply').hidden = pub(); $('#tabTeam').hidden = pub(); $('#tabPost').hidden = !S.canEdit || pub();
   $('#crumb').textContent = TITLES[S.view]; $('#pageTitle').textContent = TITLES[S.view];
@@ -4300,7 +4381,7 @@ function bootFirebase(cfg){
       if(!role && (u.email || '').toLowerCase() === (cfg.owner || '').toLowerCase()) role = 'admin';
     }
     S.role = role;
-    S.canEdit = role === 'admin';
+    S.canEdit = role === 'admin' || role === 'clinics_manager';
     S.canChange = S.canEdit || role === 'clinics_manager' || role === 'nursing_manager' || role === 'reception';
     S.canPost = !!role;
     if(u && !u.isAnonymous){
@@ -4315,6 +4396,39 @@ function bootFirebase(cfg){
     attach(rtdbAdapter(pubRoot, admRoot));
   });
 }
+let lgOpen = '';
+function audDiff(b, p){
+  let B = {}, P = {}; try{ B = b ? JSON.parse(b) : {}; }catch(e){} try{ P = p ? JSON.parse(p) : {}; }catch(e){}
+  if(typeof B !== 'object' || typeof P !== 'object' || !B || !P) return `<div class="lg-kv"><b>قبل</b><code>${esc(p || '—')}</code></div><div class="lg-kv"><b>بعد</b><code>${esc(b || '—')}</code></div>`;
+  const keys = [...new Set([...Object.keys(P), ...Object.keys(B)])].filter(k => k !== 'at' && k !== 'created' && JSON.stringify(P[k]) !== JSON.stringify(B[k]));
+  if(!keys.length) return '<p class="note" style="margin:0">مفيش فرق ظاهر.</p>';
+  const show = v => v === undefined || v === null || v === '' ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+  return `<table class="lg-t"><tr><th></th><th>قبل</th><th>بعد</th></tr>${keys.map(k => `<tr><td>${esc(k)}</td><td>${esc(show(P[k]))}</td><td>${esc(show(B[k]))}</td></tr>`).join('')}</table>`;
+}
+function renderLog(){
+  const p = $('#logPanel'); if(!p) return;
+  if(!S.fb || !S.canEdit){ p.hidden = true; return; } p.hidden = S.admSec !== 'logPanel'; if(p.hidden) return;
+  if(!S.logSub){ S.logSub = true; S.rdb.ref('auditLog').orderByChild('at').limitToLast(600).on('value', s => { const o = s.val() || {}; S.log = Object.entries(o).map(([id, v]) => ({id, ...v})).sort((a, b) => (b.at || 0) - (a.at || 0)); renderLog(); }, () => { $('#lgList').innerHTML = '<div class="empty">السجل محتاج القواعد الجديدة في Firebase</div>'; }); }
+  const L = S.log || [];
+  const who = $('#lgWho'), kind = $('#lgKind'), wv = who.value, kv = kind.value, q = norm($('#lgQ').value || '');
+  const people = [...new Map(L.map(x => [x.by, x.nm || x.by])).entries()];
+  who.innerHTML = '<option value="">كل الناس</option>' + people.map(([id, n]) => `<option value="${esc(id)}"${id === wv ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  const kinds = [...new Set(L.map(x => (x.path || '').split('/')[0]))];
+  kind.innerHTML = '<option value="">كل الأنواع</option>' + kinds.map(k => `<option value="${esc(k)}"${k === kv ? ' selected' : ''}>${esc(AUD_C[k] || k)}</option>`).join('');
+  const rows = L.filter(x => (!wv || x.by === wv) && (!kv || (x.path || '').startsWith(kv + '/')) && (!q || norm((x.sum || '') + ' ' + (x.nm || '')).includes(q)));
+  if(!rows.length){ $('#lgList').innerHTML = `<div class="empty">${L.length ? 'مفيش نتايج' : 'لسه مفيش تعديلات متسجلة'}</div>`; return; }
+  let day = '', html = '';
+  rows.forEach(x => {
+    const d = new Date(x.at || 0), ds = dstr(d);
+    if(ds !== day){ day = ds; html += `<div class="lg-day">${esc(fmtDate(ds))}</div>`; }
+    const open = lgOpen === x.id;
+    html += `<div class="lg-r${open ? ' on' : ''}" data-lg="${esc(x.id)}"><span class="lg-tm">${esc(fmtT(pad(d.getHours()) + ':' + pad(d.getMinutes())))}</span><span class="lg-act a-${esc(x.act || '')}">${esc(AUD_ACT[x.act] || x.act || '')}</span><span class="lg-sum">${esc(x.sum || x.path || '')}</span><span class="lg-by">${esc(x.nm || '')}${x.role ? ` <i>${esc(ROLES[x.role] || x.role)}</i>` : ''}</span></div>${open ? `<div class="lg-d">${audDiff(x.b, x.p)}</div>` : ''}`;
+  });
+  $('#lgList').innerHTML = html;
+}
+document.addEventListener('click', e => { const r = e.target.closest('[data-lg]'); if(!r) return; lgOpen = lgOpen === r.dataset.lg ? '' : r.dataset.lg; renderLog(); });
+document.addEventListener('input', e => { if(e.target.id === 'lgQ') renderLog(); });
+document.addEventListener('change', e => { if(e.target.id === 'lgWho' || e.target.id === 'lgKind') renderLog(); });
 function renderAcc(){
   const p = $('#accPanel'); if(!p) return;
   if(!S.fb || !S.canEdit){ p.hidden = true; return; } p.hidden = S.admSec !== 'accPanel';
@@ -4332,18 +4446,18 @@ if($('#accForm')){
     try{
       const app2 = firebase.apps.find(a => a.name === 'acc') || firebase.initializeApp(cfg.firebase, 'acc');
       const c = await app2.auth().createUserWithEmailAndPassword(em, $('#acP').value); await app2.auth().signOut();
-      await S.rdb.ref('roles/' + c.user.uid).set({name:$('#acN').value.trim(), user, role:$('#acR').value, at:Date.now()});
+      const nv0 = {name:$('#acN').value.trim(), user, role:$('#acR').value, at:Date.now()}; await S.rdb.ref('roles/' + c.user.uid).set(nv0); auditLog('roles/' + c.user.uid, 'add', nv0, null);
       e.target.reset(); toast('الحساب اتعمل');
     }catch(err){ const c = err?.code || ''; toast(/email-already/.test(c) ? 'اسم الدخول ده موجود قبل كده' : /weak-password/.test(c) ? 'كلمة السر لازم ٦ حروف على الأقل' : /invalid-email/.test(c) ? 'اسم الدخول بالإنجليزي من غير مسافات' : 'ماتعملش الحساب، جرّب تاني'); }
   };
-  $('#accList').onchange = async e => { const sel = e.target.closest('[data-acc]'); if(!sel) return; try{ await S.rdb.ref('roles/' + sel.dataset.acc + '/role').set(sel.value); toast('اتغيّر الدور'); }catch(err){ fail(err); } };
+  $('#accList').onchange = async e => { const sel = e.target.closest('[data-acc]'); if(!sel) return; try{ const old = S.accs[sel.dataset.acc] || {}; await S.rdb.ref('roles/' + sel.dataset.acc + '/role').set(sel.value); auditLog('roles/' + sel.dataset.acc, 'edit', {...old, role:sel.value}, old); toast('اتغيّر الدور'); }catch(err){ fail(err); } };
   $('#accList').onclick = async e => {
     const st = e.target.closest('[data-acc-stop]'), pw = e.target.closest('[data-acc-pw]'), dl = e.target.closest('[data-acc-del]');
     const id = (st || pw || dl)?.dataset.accStop || (st || pw || dl)?.dataset.accPw || (st || pw || dl)?.dataset.accDel; if(!id) return;
     const v = S.accs[id] || {}; if(S.me && S.me.id === id) return;
-    if(st){ try{ if(v.role) await S.rdb.ref('roles/' + id).update({role:'', was:v.role}); else await S.rdb.ref('roles/' + id).update({role:v.was || 'nurse', was:null}); toast(v.role ? 'الحساب اتوقف' : 'الحساب اشتغل تاني'); }catch(err){ fail(err); } return; }
+    if(st){ try{ if(v.role) await S.rdb.ref('roles/' + id).update({role:'', was:v.role}); else await S.rdb.ref('roles/' + id).update({role:v.was || 'nurse', was:null}); auditLog('roles/' + id, 'edit', {...v, role:v.role ? '' : (v.was || 'nurse')}, v, `حساب · ${v.name || v.user} · ${v.role ? 'إيقاف' : 'تشغيل'}`); toast(v.role ? 'الحساب اتوقف' : 'الحساب اشتغل تاني'); }catch(err){ fail(err); } return; }
     if(dl){ if(!confirm(`تحذف حساب «${v.name || v.user}»؟ مش هيقدر يدخل تاني.`)) return;
-      try{ await S.rdb.ref('roles/' + id).remove(); toast('الحساب اتحذف'); }catch(err){ fail(err); } return; }
+      try{ await S.rdb.ref('roles/' + id).remove(); auditLog('roles/' + id, 'del', null, v, `حساب · ${v.name || v.user} · حذف`); toast('الحساب اتحذف'); }catch(err){ fail(err); } return; }
     if(pw){
       openOv(`<form class="share-sheet" id="pwForm"><div class="sh-head"><h3>كلمة سر جديدة · ${esc(v.name || v.user)}</h3><span class="note">اسم الدخول هيفضل «${esc(v.user || '')}»</span></div>
         <div class="f"><label class="full">كلمة السر الجديدة<input type="text" id="pwN" required minlength="6" dir="ltr" autocomplete="off"></label></div>
@@ -4357,7 +4471,7 @@ if($('#accForm')){
           const c = await app2.auth().createUserWithEmailAndPassword(em, $('#pwN').value); await app2.auth().signOut();
           const nv = {...v, at:Date.now()}; delete nv.was;
           await S.rdb.ref().update({['roles/' + c.user.uid]: v.role ? nv : {...nv, was:v.was || null}, ['logins/' + user.replace(/\./g, ',')]: em, ['roles/' + id]: null});
-          $('#ov').classList.remove('on'); toast('كلمة السر اتغيرت');
+          auditLog('roles/' + id, 'edit', null, null, `حساب · ${v.name || v.user} · كلمة سر جديدة`); $('#ov').classList.remove('on'); toast('كلمة السر اتغيرت');
         }catch(err){ const k = err?.code || ''; toast(/weak-password/.test(k) ? 'كلمة السر لازم ٦ حروف على الأقل' : /PERMISSION|permission/.test(k + (err?.message || '')) ? 'محتاج تحط القواعد الجديدة في Firebase الأول' : 'ماتغيرتش، جرّب تاني'); }
       };
     }
