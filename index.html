@@ -1018,6 +1018,16 @@ html.wk-lock,html.wk-lock body{overflow:hidden!important;height:100%}
 #v-week .wk .e.abs{background:#fff4f4!important;border-color:#f3c4c4!important}
 #v-week .wk .e.out{background:#fffbeb!important;border-color:#f3dfa6!important}
 </style>
+<style id="wk4">
+#v-week .wk .e .e-dsx{font-size:11.5px!important;color:#8a7a82!important;line-height:1.45;margin-top:3px}
+#v-week .wk .e .e-why{display:block;width:fit-content;margin:5px auto 0;font-size:11px!important;font-weight:800;color:#b91c1c!important;background:#fde8e8;border-radius:99px;padding:0 8px;text-decoration:none}
+#v-week .wk .e.abs{text-decoration:none!important;opacity:1!important}
+#v-week .wk .e.abs>b,#v-week .wk .e.abs>span:not(.e-why){text-decoration:line-through;opacity:.55}
+#v-week .wk td.grp .wk-rm{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#8a7a82}
+#v-week .wk td{padding:8px 6px!important}
+#v-week .wk .e{padding:9px 5px!important}
+#v-week .wk .e b{font-size:14.5px!important;letter-spacing:-.1px}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -1475,10 +1485,13 @@ function daySlots(date){
 function fillSpecSelect(sel, val){
   sel.innerHTML = '<option value="">كل التخصصات</option>' + specs().map(s => `<option${s===val?' selected':''}>${esc(s)}</option>`).join('');
 }
+let WK_ABS = {}, WK_ROOM = {};
 function entry(s, today, absSet){
-  const d = doc(s.d); const abs = absSet.has(s.d);
-  const room = pub() ? '' : (S.group === 'sp' ? s.r : s.sp);
-  return `<div class="e${s.o && !pub() ? ' out' : ''}${abs ? ' abs' : ''}" data-doc="${esc(s.d)}"><b>${esc(who(d))}</b><span>${esc(range(s.s,s.e))}</span>${room ? `<span>${esc(room)}</span>` : ''}${s.ds ? `<span class="e-ds">${esc(s.ds)}</span>` : ''}${s.from && s.from > today ? `<div><span class="badge b-new">من ${esc(fmtDate(s.from))}</span></div>` : ''}</div>`;
+  const d = doc(s.d); const abs = absSet.has(s.d), ac = WK_ABS[s.d];
+  let room = pub() ? '' : (S.group === 'sp' ? s.r : s.sp);
+  if(room && S.group === 'sp' && WK_ROOM[s.sp] === s.r) room = '';
+  const why = abs && ac ? `${ac.t === 'vac' ? 'إجازة' : (d.g === 'f' ? 'معتذرة' : 'معتذر')}${ac.to ? ' لحد ' + fmtDateS(ac.to) : ''}` : '';
+  return `<div class="e${s.o && !pub() ? ' out' : ''}${abs ? ' abs' : ''}" data-doc="${esc(s.d)}"><b>${esc(who(d))}</b><span>${esc(range(s.s,s.e))}</span>${room ? `<span>${esc(room)}</span>` : ''}${s.ds ? `<span class="${s.ds.includes('رسم القلب') ? 'e-ds' : 'e-dsx'}">${esc(s.ds)}</span>` : ''}${why ? `<span class="e-why">${esc(why)}</span>` : ''}${s.from && s.from > today ? `<div><span class="badge b-new">من ${esc(fmtDate(s.from))}</span></div>` : ''}</div>`;
 }
 let wkQ = '';
 function wkFit(){
@@ -1492,16 +1505,18 @@ function wkFit(){
 addEventListener('resize', () => { if(!TV) wkFit(); });
 function renderWeek(){
   const today = todayStr(), gone = leftBy(today);
-  const absSet = new Set(S.changes.filter(c => ((c.t === 'absent' && !subName(c)) || c.t === 'vac') && c.to && activeOn(c, today)).map(c => c.d));
+  const absCh = S.changes.filter(c => ((c.t === 'absent' && !subName(c)) || c.t === 'vac') && c.to && activeOn(c, today)), absSet = new Set(absCh.map(c => c.d));
+  WK_ABS = {}; absCh.forEach(c => { if(!WK_ABS[c.d] || (c.to || '') > (WK_ABS[c.d].to || '')) WK_ABS[c.d] = c; });
   const g = pub() ? 'sp' : S.group;
   $('#grpSeg').hidden = pub(); $('#wkHint').hidden = pub();
   const rows = allSlots().filter(s => !gone.has(s.d) && (!S.wkSpec || s.sp === S.wkSpec) && !(pub() && s.sp === NOSP) && slotHit(s, wkQ));
+  WK_ROOM = {}; if(g === 'sp' && !pub()){ const m = {}; rows.forEach(s => (m[s.sp] = m[s.sp] || new Set()).add(s.r)); Object.keys(m).forEach(k => { if(m[k].size === 1) WK_ROOM[k] = [...m[k]][0]; }); }
   $('#wkQn').hidden = !wkQ.trim(); $('#wkQn').textContent = rows.length ? `${rows.length} ميعاد مطابق لـ «${wkQ.trim()}»` : `مفيش مواعيد مطابقة لـ «${wkQ.trim()}»`;
   const keys = [...new Set(rows.map(s => g === 'sp' ? s.sp : s.r))];
   if(g === 'room') keys.sort(roomOrder); else keys.sort(byAr);
   const tw = new Date().getDay();
   $('#wkTable').innerHTML = `<thead><tr><th>${g === 'sp' ? 'التخصص' : 'المكان'}</th>${ORDER.map(w => `<th class="${w===tw?'today':''}">${DAYN[w]}</th>`).join('')}</tr></thead><tbody>` +
-    keys.map(k => `<tr><td class="grp">${esc(k)}${g === 'room' && floorOf(k) ? `<small class="ds">${esc(floorOf(k))}</small>` : ''}</td>${ORDER.map(w => `<td class="${w === tw ? 'tdy' : ''}">${rows.filter(s => (g==='sp'?s.sp:s.r) === k && s.w === w).sort((a,b)=>a.s.localeCompare(b.s)).map(s => entry(s, today, absSet)).join('')}</td>`).join('')}</tr>`).join('') + '</tbody>';
+    keys.map(k => `<tr><td class="grp">${esc(k)}${g === 'room' && floorOf(k) ? `<small class="ds">${esc(floorOf(k))}</small>` : ''}${g === 'sp' && WK_ROOM[k] ? `<small class="ds wk-rm">${esc(WK_ROOM[k])}</small>` : ''}</td>${ORDER.map(w => `<td class="${w === tw ? 'tdy' : ''}">${rows.filter(s => (g==='sp'?s.sp:s.r) === k && s.w === w).sort((a,b)=>a.s.localeCompare(b.s)).map(s => entry(s, today, absSet)).join('')}</td>`).join('')}</tr>`).join('') + '</tbody>';
   $('#wkDays').innerHTML = ORDER.map(w => `<button type="button" class="chip" data-w="${w}" aria-pressed="${w===S.wkDay}">${DAYN[w]}${w===tw?' (النهارده)':''}</button>`).join('');
   const list = rows.filter(s => s.w === S.wkDay).sort((a,b) => a.s.localeCompare(b.s));
   $('#wkMob').innerHTML = list.length ? list.map(s => slotRow(s, absSet.has(s.d) ? {k:'abs', txt:'معتذر لفترة'} : null)).join('') : '<div class="empty">مفيش عيادات في اليوم ده.</div>';
