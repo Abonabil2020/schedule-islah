@@ -1629,7 +1629,7 @@ function daySlots(date){
     for(const c of ch){
       if(c.d !== s.d) continue;
       const off = ['abs','sub'].includes(x.st?.k);
-      if(c.t === 'vac'){ x.ch = c; x.st = {k:'abs', txt:'إجازة'}; continue; }
+      if(c.t === 'vac'){ if(x.st?.k === 'sub') continue; x.ch = c; x.st = {k:'abs', txt:'إجازة'}; continue; }
       if(c.t === 'absent'){ const sn = subName(c); x.ch = c; if(sn && c.s && c.e){ x.s = c.s; x.e = c.e; } x.st = sn ? {k:'sub', txt: pub() && !c.show ? 'يحضر طبيب بديل' : 'بديل: ' + sn, sub: sn} : {k:'abs', txt:'معتذر'}; }
       else if(c.t === 'late' && !off){ x.ch = c; x.st = {k:'late', txt:'متأخر لحد '+fmtT(c.at)}; }
       else if(c.t === 'time' && c.s && c.e && !off){ x.ch = c; x.s = c.s; x.e = c.e; x.st = {k:'time', txt:'ميعاد متغير'}; }
