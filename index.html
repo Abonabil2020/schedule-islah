@@ -691,6 +691,7 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
 @media(max-width:640px){.rx-hero{padding:18px 16px;border-radius:18px}.rx-hero h2{font-size:24px}.rx-hico{display:none}.rx-types{grid-template-columns:1fr 1fr;gap:8px}.rx-t{flex-direction:row;align-items:center;padding:10px;font-size:13.5px}.rx-t i{width:34px;height:34px}}
 </style>
 <style id="tp">
+.ps-form{margin-top:14px;background:#f6f7f9;border-radius:16px;padding:14px;display:grid;gap:12px}.ps-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.ps-row label{display:grid;gap:6px;font-weight:800;font-size:14px;flex:1;min-width:170px}.ps-row label.ps-g{flex:0 0 130px;min-width:120px}.ps-form input,.ps-form select{min-height:46px;border:1.5px solid #e3e6ec;border-radius:12px;padding:8px 12px;font:inherit;font-size:16px;background:#fff;width:100%;box-sizing:border-box;color:#1d2433}.ps-rows{display:grid;gap:8px}.ps-r{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1.5px solid #ece4e7;border-radius:14px;padding:8px}.ps-r input,.ps-r select{flex:1;min-width:110px;width:auto}.ps-r select{flex:0 0 110px}.ps-r .wide{flex:3;min-width:220px}.ps-del{border:0;background:#fdecef;color:#b4233c;border-radius:10px;min-width:46px;min-height:46px;font:inherit;font-weight:800;cursor:pointer}.ps-prev{display:flex;justify-content:center}.ps-cv{width:100%;max-width:540px;height:auto;border-radius:14px;box-shadow:0 10px 30px #1d243322}.ps-act{display:flex;justify-content:center}.ps-act .btn{font-size:16px;padding:12px 26px;border-radius:14px}.ps-hint{color:#6b7280;font-size:14px;margin:0}.ps-form .btn.ghost{min-height:46px}#pstGrid{grid-template-columns:repeat(5,1fr)}@media(max-width:900px){#pstGrid{grid-template-columns:1fr 1fr}}
 .tp-box{background:#fff;border:1.5px solid #ece4e7;border-radius:24px;padding:20px;margin-bottom:18px;color:#1d2433;box-shadow:0 14px 34px #1d243312}
 .tp-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 4px 14px}.tp-h b{font-size:24px}.tp-h span{color:#6b7280;font-weight:700;font-size:14px}
 .tp-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
@@ -1411,6 +1412,8 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
 
   <section class="view" id="v-post">
     <div class="bar"><div><div class="eyebrow">للفيس بوك والواتساب</div><h2>نشر خبر</h2><p class="note">اكتب الخبر، وهتطلعلك صورة بشعار المجمع ونص جاهز للنشر.</p></div></div>
+    <div class="tp-box" id="pstBox"><div class="tp-h"><b>بوسترات الاعتذارات والتعديلات</b><span>اختار النوع، وخد البيانات من التعديلات المسجلة أو اكتبها بنفسك</span></div>
+      <div class="tp-grid" id="pstGrid"></div><div class="ps-form" id="pstForm" hidden></div></div>
     <div class="tp-box" id="tplBox"><div class="tp-h"><b>قوالب جاهزة</b><span>اختار القالب، والصورة تطلع بالبيانات من الجدول لوحدها</span></div>
       <div class="tp-grid" id="tplGrid"></div><div class="tp-ctl" id="tplCtl" hidden></div></div>
     <div class="tp-sep"><button type="button" class="wr-btn" id="wrBtn" aria-expanded="false" aria-controls="wrBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>اكتب خبر بنفسك</span><i aria-hidden="true">⌄</i></button></div>
@@ -2799,6 +2802,202 @@ document.addEventListener('click', e => {
 
 document.addEventListener('change', e => { if(e.target.id === 'tplDate' && $('#tplOne')) $('#tplOne').innerHTML = oneOpts(e.target.value || todayStr()); });
 
+/* ---------- poster form: apology / swap / exception / clinic notice / group table ---------- */
+const PST = {
+  one:{t:'اعتذار فردي', s:'طبيب معتذر والعيادة مش متاحة', h:'اعتذار عن الحضور', a:'#e0313f', b:'#ff9aa2', ic:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>'},
+  swap:{t:'تبديل', s:'طبيب معتذر وطبيب بديل', h:'تنويه هام', a:'#7c5ce6', b:'#c9b5ff', ic:'<path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 0 8h-1"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/>'},
+  exc:{t:'استثناء', s:'تعديل موعد عيادة', h:'تعديل موعد عيادة', a:'#f08a24', b:'#ffc98f', ic:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>'},
+  clinic:{t:'تنويه لعيادة', s:'كذا تعديل في عيادة واحدة', h:'تنويه هام', a:'#1fa398', b:'#8de3d9', ic:'<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1Z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'},
+  group:{t:'جماعي', s:'كل التعديلات في جدول واحد', h:'تعديلات اليوم', a:'#3b7dd8', b:'#a9cbff', ic:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M3 15.5h18M10 10v11"/>'}
+};
+const PSKD = {x:'معتذر', ok:'بديل', tm:'ميعاد', in:'تنويه'};
+let PM = null, psT = 0, psN = 0;
+const psSrc = ds => daySlots(ds).filter(s => s.sp !== NOSP && ['abs','sub','time','late'].includes(s.st?.k));
+const psSp = s => VSP[s.sp] || s.sp;
+const psClinic = s => /^عيادة /.test(s.r || '') ? s.r : 'عيادة ' + psSp(s);
+const psSubN = s => !s.ch ? '' : s.ch.show === false ? ((s.ch.sub ? doc(s.ch.sub).g : 'm') === 'f' ? 'طبيبة بديلة' : 'طبيب بديل') : tName(s.st.sub || '');
+const psTm = (s, e) => s && e ? `من ${arD(fmtT(s))} إلى ${arD(fmtT(e))}` : '';
+const psDay = ds => ds === todayStr() ? 'اليوم' : 'يوم ' + tDate(ds);
+const psClean = v => String(v || '').trim();
+function psRow(s, short){
+  const d = doc(s.d), f = d.g === 'f', k = s.st.k, r = {sp: psSp(s), n: tName(d.n), g: d.g, kd: 'x', txt: ''};
+  if(k === 'abs') r.txt = s.st.txt === 'إجازة' ? 'في إجازة' : short ? (f ? 'معتذرة' : 'معتذر') : `${f ? 'معتذرة' : 'معتذر'} عن الحضور`;
+  else if(k === 'sub'){ r.kd = 'ok'; r.txt = short ? `بديل: ${psSubN(s)}` : `${f ? 'معتذرة' : 'معتذر'} · يحضر بدلاً ${f ? 'منها' : 'منه'} ${psSubN(s)}`; }
+  else if(k === 'time'){ r.kd = 'tm'; r.txt = short ? psTm(s.s, s.e) : 'الموعد ' + psTm(s.s, s.e); }
+  else if(k === 'late'){ r.kd = 'tm'; r.txt = `${f ? 'تتأخر' : 'يتأخر'} حتى ${arD(fmtT(s.ch?.at || ''))}`; }
+  return r;
+}
+function psOpts(){
+  const k = PM.k, L = psSrc(PM.date);
+  if(k === 'group') return '';
+  if(k === 'clinic'){ const sps = [...new Set(L.map(psSp))]; return `<option value="">اكتب بنفسك</option>` + sps.map(sp => `<option value="${esc(sp)}">${esc(sp)} (${arD(L.filter(s => psSp(s) === sp).length)})</option>`).join(''); }
+  const want = k === 'one' ? ['abs'] : k === 'swap' ? ['sub'] : ['time'];
+  return `<option value="">اكتب بنفسك</option>` + L.filter(s => want.includes(s.st.k)).map(s => `<option value="${esc(s.id)}">${esc(tName(doc(s.d).n))} · ${esc(psSp(s))} · ${esc(tT(s.s, s.e))}</option>`).join('');
+}
+function psApply(v){
+  const k = PM.k, L = psSrc(PM.date);
+  if(k === 'group'){ PM.rows = L.map(s => psRow(s, true)); return; }
+  if(k === 'clinic'){ if(!v) return; const M = L.filter(s => psSp(s) === v); PM.cl = M.length ? psClinic(M[0]) : PM.cl; PM.rows = M.map(s => psRow(s)); return; }
+  const s = L.find(x => x.id === v); if(!s) return;
+  const d = doc(s.d); PM.cl = psClinic(s); PM.n = tName(d.n); PM.g = d.g;
+  if(k === 'swap'){ PM.n2 = psSubN(s); PM.g2 = s.ch?.sub ? doc(s.ch.sub).g : (/طبيبة/.test(PM.n2) ? 'f' : 'm'); PM.s = s.s; PM.e = s.e; }
+  if(k === 'exc'){ PM.s = s.s; PM.e = s.e; const b = allSlots().find(z => z.id === s.id); PM.os = b && b.s !== s.s ? b.s : ''; PM.oe = b && b.e !== s.e ? b.e : ''; }
+}
+function psFirst(){ const m = psOpts().match(/<option value="([^"]+)"/); psApply(m ? m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&') : ''); return m ? m[1] : ''; }
+function psNew(k){ PM = {k, date: todayStr(), title: PST[k].h, cl: '', n: '', g: 'm', n2: '', g2: 'm', s: '', e: '', os: '', oe: '', rows: [], src: ''}; PM.src = psFirst(); }
+function psGrid(){
+  const g = $('#pstGrid'); if(!g) return;
+  g.innerHTML = Object.entries(PST).map(([id, t]) => `<button type="button" class="tp-t" data-pst="${id}" aria-pressed="${!!PM && PM.k === id}" style="--a:${t.a};--b:${t.b}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg></i><b>${t.t}</b><small>${t.s}</small></button>`).join('');
+}
+function psForm(){
+  const box = $('#pstForm'); if(!box) return;
+  if(!PM){ box.hidden = true; return; } box.hidden = false;
+  const k = PM.k, opts = psOpts();
+  const fld = (f, lab, t, x) => `<label>${lab}<input data-f="${f}" type="${t || 'text'}" value="${esc(PM[f] || '')}"${x || ''}></label>`;
+  const gs = (f, a) => `<label class="ps-g">${a || 'النوع'}<select data-f="${f}"><option value="m"${PM[f] !== 'f' ? ' selected' : ''}>طبيب</option><option value="f"${PM[f] === 'f' ? ' selected' : ''}>طبيبة</option></select></label>`;
+  const row = (...a) => `<div class="ps-row">${a.join('')}</div>`;
+  let h = row(`<label>اليوم<input data-f="date" type="date" value="${PM.date}"></label>`, opts ? `<label>من التعديلات المسجلة<select id="psSrc">${opts.replace(`value="${PM.src}"`, `value="${PM.src}" selected`)}</select></label>` : `<label>من التعديلات المسجلة<button type="button" class="btn ghost" id="psAll">هات كل تعديلات اليوم</button></label>`, fld('title', 'العنوان'));
+  if(k !== 'group') h += row(fld('cl', 'العيادة', 'text', ' list="psCls"'));
+  if(k === 'one' || k === 'exc') h += row(fld('n', 'اسم الطبيب', 'text', ' list="psDocs"'), gs('g'));
+  if(k === 'swap') h += row(fld('n', 'الطبيب المعتذر', 'text', ' list="psDocs"'), gs('g')) + row(fld('n2', 'الطبيب البديل', 'text', ' list="psDocs"'), gs('g2')) + row(fld('s', 'من', 'time'), fld('e', 'إلى', 'time'));
+  if(k === 'exc') h += row(fld('s', 'الموعد الجديد من', 'time'), fld('e', 'إلى', 'time')) + row(fld('os', 'بدلاً من (الموعد الأصلي)', 'time'), fld('oe', 'إلى', 'time'));
+  if(k === 'clinic' || k === 'group'){
+    h += `<div class="ps-rows">${PM.rows.map((r, i) => `<div class="ps-r" data-i="${i}">${k === 'group' ? `<input data-r="sp" placeholder="العيادة" value="${esc(r.sp)}" list="psSps">` : ''}<input data-r="n" placeholder="اسم الطبيب" value="${esc(r.n)}" list="psDocs"><select data-r="g"><option value="m"${r.g !== 'f' ? ' selected' : ''}>طبيب</option><option value="f"${r.g === 'f' ? ' selected' : ''}>طبيبة</option></select><select data-r="kd">${Object.entries(PSKD).map(([v, t]) => `<option value="${v}"${r.kd === v ? ' selected' : ''}>${t}</option>`).join('')}</select><input class="wide" data-r="txt" placeholder="المكتوب في البوستر" value="${esc(r.txt)}"><button type="button" class="ps-del" data-del="${i}" aria-label="امسح السطر">✕</button></div>`).join('') || '<p class="ps-hint">مفيش سطور. زوّد سطر أو هاتها من التعديلات المسجلة.</p>'}</div><div><button type="button" class="btn ghost" id="psAdd">+ زوّد سطر</button></div>`;
+  }
+  const names = [...new Set(D.doctors.map(d => tName(doc(d.id).n)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+  const sps = [...new Set(allSlots().map(psSp).filter(x => x && x !== NOSP))];
+  h += `<datalist id="psDocs">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist><datalist id="psSps">${sps.map(n => `<option value="${esc(n)}">`).join('')}</datalist><datalist id="psCls">${sps.map(n => `<option value="${esc('عيادة ' + n)}">`).join('')}</datalist>`;
+  h += `<div class="ps-prev" id="psPrev"><div class="ps-hint">بنجهّز الصورة…</div></div><div class="ps-act"><button type="button" class="btn" id="psGo">مشاركة أو حفظ الصورة</button></div>`;
+  box.innerHTML = h; psDraw();
+}
+function psSoon(){ clearTimeout(psT); psT = setTimeout(psDraw, 220); }
+async function psDraw(){ const box = $('#psPrev'); if(!box || !PM) return; const n = ++psN; let cv; try{ cv = await pstCanvas(PM); }catch(e){ return; } if(n !== psN) return; cv.className = 'ps-cv'; box.replaceChildren(cv); }
+function psGender(n){ const d = D.doctors.map(x => doc(x.id)).find(x => tName(x.n) === tName(psClean(n))); return d ? d.g : null; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pst]'); if(b){ psNew(b.dataset.pst); psGrid(); psForm(); return; }
+  if(!PM) return;
+  if(e.target.closest('#psAdd')){ PM.rows.push({sp: '', n: '', g: 'm', kd: 'x', txt: ''}); psForm(); return; }
+  const dl = e.target.closest('[data-del]'); if(dl){ PM.rows.splice(+dl.dataset.del, 1); psForm(); return; }
+  if(e.target.closest('#psAll')){ psApply(''); psForm(); return; }
+  if(e.target.closest('#psGo')) openShare('pst', JSON.parse(JSON.stringify(PM)));
+});
+document.addEventListener('input', e => {
+  if(!PM || !e.target.closest('#pstForm')) return;
+  const t = e.target, f = t.dataset.f, r = t.dataset.r;
+  if(f && f !== 'date'){ PM[f] = t.value; if(f === 'n' || f === 'n2'){ const g = psGender(t.value); if(g){ const gf = f === 'n' ? 'g' : 'g2'; PM[gf] = g; const sel = $(`#pstForm select[data-f="${gf}"]`); if(sel) sel.value = g; } } psSoon(); }
+  if(r){ const i = +t.closest('[data-i]').dataset.i, R = PM.rows[i]; R[r] = t.value; if(r === 'n'){ const g = psGender(t.value); if(g){ R.g = g; const sel = t.parentNode.querySelector('select[data-r="g"]'); if(sel) sel.value = g; } } psSoon(); }
+});
+document.addEventListener('change', e => {
+  if(!PM || !e.target.closest('#pstForm')) return;
+  const t = e.target;
+  if(t.dataset.f === 'date'){ PM.date = t.value || todayStr(); PM.rows = []; PM.src = psFirst(); psForm(); return; }
+  if(t.id === 'psSrc'){ PM.src = t.value; psApply(t.value); psForm(); return; }
+  if(t.tagName === 'SELECT'){ if(t.dataset.f) PM[t.dataset.f] = t.value; if(t.dataset.r){ PM.rows[+t.closest('[data-i]').dataset.i][t.dataset.r] = t.value; } psSoon(); }
+});
+psGrid();
+function pstText(m){
+  const f = m.g === 'f', f2 = m.g2 === 'f', day = psDay(m.date), cl = psClean(m.cl), foot = `\n\nللاستفسار: ${PINFO.phones.join(' أو ')}\nمجمع الإصلاح الطبي`;
+  if(m.k === 'one') return `${m.title}\n${psClean(m.n)} ${f ? 'معتذرة' : 'معتذر'} عن الحضور ${day}\n${cl}\n${cl ? 'غير متاحة ' + day : ''}` + foot;
+  if(m.k === 'swap') return `${m.title} – ${cl}\n${psClean(m.n)} ${f ? 'معتذرة' : 'معتذر'} عن الحضور ${day}\n${f2 ? 'وتحضر' : 'ويحضر'} بدلاً ${f ? 'منها' : 'منه'} ${psClean(m.n2)}${m.s && m.e ? ' ' + psTm(m.s, m.e) : ''}` + foot;
+  if(m.k === 'exc') return `${m.title}\n${cl}\n${psClean(m.n)}\nسيكون موعد العيادة ${day} استثناءً ${psTm(m.s, m.e)}${m.os && m.oe ? '\nبدلاً ' + psTm(m.os, m.oe) : ''}` + foot;
+  const rows = m.rows.filter(r => psClean(r.n) || psClean(r.txt));
+  if(m.k === 'clinic') return `${m.title} – ${cl} ${day}\n` + rows.map(r => `• ${psClean(r.n)}: ${arD(psClean(r.txt))}`).join('\n') + foot;
+  return `${m.title} ${tDate(m.date)}\n` + rows.map(r => `• ${psClean(r.sp)} – ${psClean(r.n)}: ${arD(psClean(r.txt))}`).join('\n') + foot;
+}
+async function pstCanvas(m){
+  await fontsReady(); const logo = await loadLogo(), bld = await loadBuilding();
+  const rows = (m.rows || []).filter(r => psClean(r.n) || psClean(r.txt) || psClean(r.sp));
+  const W = 1080, H = m.k === 'clinic' ? Math.max(1080, 380 + rows.length * 178 + 300) : m.k === 'group' ? Math.max(1080, 450 + rows.length * 104 + 300) : 1080;
+  const [cv, ctx] = newCanvas(W, H), RED = '#e0313f', DRED = '#b21b28', GRN = '#1f9d55', ORG = '#e98a15', BLU = '#2f6fd1', INK = '#111827';
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#f3f9fd'); bg.addColorStop(1, '#dcebf6'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  if(bld){ const r = Math.max(W / bld.width, H / bld.height), w = bld.width * r, h = bld.height * r; ctx.save(); ctx.globalAlpha = .16; ctx.drawImage(bld, (W - w) / 2, (H - h) / 2, w, h); ctx.restore(); }
+  const wash = ctx.createRadialGradient(W / 2, H * .5, 80, W / 2, H * .5, Math.max(620, H * .6)); wash.addColorStop(0, 'rgba(255,255,255,.93)'); wash.addColorStop(1, 'rgba(255,255,255,.4)'); ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
+  const band = (y0, y1, dir) => { ctx.beginPath(); if(dir > 0){ ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, y1); ctx.quadraticCurveTo(W / 2, y0, 0, y1); } else { ctx.moveTo(0, H); ctx.lineTo(W, H); ctx.lineTo(W, y1); ctx.quadraticCurveTo(W / 2, y0, 0, y1); } ctx.closePath(); };
+  const fit = (txt, w0, max, min, wt) => { let z = max; ctx.font = F(wt || 800, z); while(z > min && ctx.measureText(txt).width > w0){ z -= 2; ctx.font = F(wt || 800, z); } return z; };
+  ctx.save(); ctx.shadowColor = 'rgba(178,27,40,.35)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 8; band(250, 170, 1); const rg = ctx.createLinearGradient(0, 0, 0, 230); rg.addColorStop(0, '#f2434f'); rg.addColorStop(1, '#d4202f'); ctx.fillStyle = rg; ctx.fill(); ctx.restore();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, 186); ctx.quadraticCurveTo(W / 2, 268, W, 186); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; fit(psClean(m.title) || PST[m.k].h, W - 120, 96, 54); ctx.fillText(psClean(m.title) || PST[m.k].h, W / 2, 44);
+  const B = H - 260;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.12)'; ctx.shadowBlur = 24; band(B, B + 80, -1); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+  ctx.strokeStyle = RED; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, B + 72); ctx.quadraticCurveTo(W / 2, B - 12, W, B + 72); ctx.stroke();
+  if(logo){ const h = 118, w = h * logo.width / logo.height; ctx.drawImage(logo, (W - w) / 2, H - 162, w, h); }
+  const f = m.g === 'f', f2 = m.g2 === 'f', day = psDay(m.date), cl = psClean(m.cl), n = psClean(m.n), n2 = psClean(m.n2);
+  const mark = (kd, cx, cy, r) => {
+    const c = kd === 'x' ? '#c81e2c' : kd === 'ok' ? GRN : kd === 'tm' ? ORG : BLU;
+    ctx.save(); if(kd === 'tm'){ ctx.fillStyle = '#fff'; ctx.strokeStyle = RED; ctx.lineWidth = r * .14; ctx.beginPath(); ctx.arc(cx, cy, r * .9, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineCap = 'round'; ctx.lineWidth = r * .12; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + r * .42, cy - r * .38); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - r * .55); ctx.stroke(); ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(cx, cy, r * .11, 0, 7); ctx.fill();
+      for(let i = 0; i < 12; i++){ const a = i * Math.PI / 6, r1 = r * .72, r2 = r * (i % 3 ? .78 : .62); ctx.lineWidth = r * .05; ctx.beginPath(); ctx.moveTo(cx + r1 * Math.cos(a), cy + r1 * Math.sin(a)); ctx.lineTo(cx + r2 * Math.cos(a), cy + r2 * Math.sin(a)); ctx.stroke(); } ctx.restore(); return; }
+    ctx.shadowColor = c + '66'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 5; const g = ctx.createLinearGradient(0, cy - r, 0, cy + r); g.addColorStop(0, c + 'cc'); g.addColorStop(1, c); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = r * .2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); const q = r * .38;
+    if(kd === 'x'){ ctx.moveTo(cx - q, cy - q); ctx.lineTo(cx + q, cy + q); ctx.moveTo(cx + q, cy - q); ctx.lineTo(cx - q, cy + q); ctx.stroke(); }
+    else if(kd === 'ok'){ ctx.moveTo(cx - q * 1.1, cy + q * .05); ctx.lineTo(cx - q * .25, cy + q * .85); ctx.lineTo(cx + q * 1.15, cy - q * .8); ctx.stroke(); }
+    else { ctx.fillStyle = '#fff'; ctx.lineWidth = r * .18; ctx.moveTo(cx, cy - q * 1.15); ctx.lineTo(cx, cy + q * .35); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy + q * 1.05, r * .11, 0, 7); ctx.fill(); }
+    ctx.restore();
+  };
+  const box = (x, y, w, h, r, stroke) => { ctx.save(); ctx.shadowColor = 'rgba(178,27,40,.18)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 6; ctx.fillStyle = '#fff'; rrect(ctx, x, y, w, h, r); ctx.fill(); ctx.restore(); ctx.strokeStyle = stroke || RED; ctx.lineWidth = 5; rrect(ctx, x, y, w, h, r); ctx.stroke(); };
+  const pill = (txt, y, z, w0) => { ctx.font = F(800, z); const pw = Math.min(w0 || W - 200, ctx.measureText(txt).width + 110), ph = z + 50; ctx.save(); ctx.shadowColor = 'rgba(178,27,40,.35)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8; const pg = ctx.createLinearGradient(0, y, 0, y + ph); pg.addColorStop(0, '#f2434f'); pg.addColorStop(1, '#cf1f2d'); ctx.fillStyle = pg; rrect(ctx, (W - pw) / 2, y, pw, ph, ph / 2); ctx.fill(); ctx.restore(); ctx.fillStyle = '#fff'; ctx.fillText(txt, W / 2, y + 23, pw - 60); return ph; };
+  const card = (y, h, kd, l1, l2, c2) => {
+    const x = 130, w = W - 260; box(x, y, w, h, 40);
+    mark(kd, x + 86, y + h / 2, 52); ctx.fillStyle = RED; ctx.fillRect(x + 168, y + 26, 5, h - 52);
+    ctx.textAlign = 'right'; const R = x + w - 40, tw = w - 250;
+    if(l2){ ctx.fillStyle = INK; fit(l1, tw, 60, 34); ctx.fillText(l1, R, y + h / 2 - 66); ctx.fillStyle = c2 || DRED; fit(l2, tw, 46, 26, 700); ctx.fillText(l2, R, y + h / 2 + 8); }
+    else { ctx.fillStyle = INK; fit(l1, tw, 60, 30); ctx.fillText(l1, R, y + h / 2 - 34); }
+    ctx.textAlign = 'center';
+  };
+  const empty = msg => { ctx.fillStyle = DRED; ctx.font = F(700, 50); ctx.fillText(msg, W / 2, 500); ctx.textAlign = 'right'; return cv; };
+  if(m.k === 'one'){
+    if(!n) return empty('اكتب اسم الطبيب');
+    let y = 300; ctx.fillStyle = INK; fit(n, W - 140, 104, 60); ctx.fillText(n, W / 2, y);
+    y += 150; const st = `${f ? 'معتذرة' : 'معتذر'} عن الحضور ${day}`; ctx.fillStyle = DRED; fit(st, W - 140, 66, 36); ctx.fillText(st, W / 2, y);
+    y += 108; if(cl){ const z = fit(cl, W - 300, 58, 32); y += pill(cl, y, z) + 52; ctx.fillStyle = DRED; const u = `غير متاحة ${day}`; fit(u, W - 160, 100, 50); ctx.fillText(u, W / 2, y); }
+  } else if(m.k === 'swap'){
+    if(!n) return empty('اكتب اسم الطبيب المعتذر');
+    let y = 268; if(cl){ ctx.fillStyle = INK; fit(cl, W - 160, 84, 48); ctx.fillText(cl, W / 2, y); }
+    y = 376; card(y, 168, 'x', n, `${f ? 'معتذرة' : 'معتذر'} عن الحضور ${day}`);
+    y += 168 + 22; const ph = pill(`${f2 ? 'وتحضر' : 'ويحضر'} بدلاً ${f ? 'منها' : 'منه'}`, y, 44, 620);
+    y += ph + 22; card(y, 168, 'ok', n2 || '…', m.s && m.e ? psTm(m.s, m.e) : 'في نفس الميعاد', INK);
+  } else if(m.k === 'exc'){
+    if(!n) return empty('اكتب اسم الطبيب');
+    let y = 262; if(cl){ ctx.fillStyle = INK; fit(cl, W - 160, 84, 48); ctx.fillText(cl, W / 2, y); }
+    y = 360; ctx.fillStyle = INK; fit(n, W - 160, 84, 48); ctx.fillText(n, W / 2, y);
+    y = 466; const sx = `سيكون موعد العيادة ${day} استثناءً`; ctx.fillStyle = '#1f2937'; fit(sx, W - 160, 46, 28); ctx.fillText(sx, W / 2, y);
+    const old = m.os && m.oe;
+    y = old ? 572 : 600; const bx = 150, bw = W - 300, bh = 150; box(bx, y, bw, bh, 44);
+    ctx.font = F(800, 38); const lw = ctx.measureText('الموعد الجديد').width + 80; ctx.save(); const lg = ctx.createLinearGradient(0, y - 34, 0, y + 30); lg.addColorStop(0, '#f2434f'); lg.addColorStop(1, '#cf1f2d'); ctx.fillStyle = lg; rrect(ctx, (W - lw) / 2, y - 34, lw, 64, 32); ctx.fill(); ctx.restore(); ctx.fillStyle = '#fff'; ctx.fillText('الموعد الجديد', W / 2, y - 22);
+    mark('tm', bx + 92, y + bh / 2 + 6, 60); ctx.fillStyle = RED; ctx.fillRect(bx + 180, y + 34, 5, bh - 56);
+    ctx.fillStyle = INK; const nt = psTm(m.s, m.e) || '…'; fit(nt, bw - 240, 76, 36); ctx.fillText(nt, bx + 185 + (bw - 185) / 2, y + 46);
+    if(old){ y += bh + 24; const ow = bw - 80; box(bx + 40, y, ow, 96, 40); ctx.fillStyle = INK; const ot = 'بدلاً ' + psTm(m.os, m.oe); fit(ot, ow - 80, 50, 28); ctx.fillText(ot, W / 2, y + 22); }
+  } else if(m.k === 'clinic'){
+    let y = 262; if(cl){ ctx.fillStyle = INK; fit(cl, W - 160, 84, 48); ctx.fillText(cl, W / 2, y); }
+    if(!rows.length) return empty('زوّد سطر في الفورم');
+    y = 376 + Math.max(0, (H - 300 - 376 - rows.length * 178) / 2); rows.forEach(r => { const kc = {x: DRED, ok: GRN, tm: '#b45f0a', in: BLU}[r.kd] || DRED; card(y, 152, r.kd, psClean(r.n) || '…', arD(psClean(r.txt)), kc); y += 178; });
+  } else {
+    let y = 262; const dl = tDate(m.date); ctx.fillStyle = DRED; fit(dl, W - 160, 50, 30); ctx.fillText(dl, W / 2, y);
+    if(!rows.length) return empty('مفيش تعديلات في اليوم ده');
+    y = 350; const x = 70, w = W - 140, c1 = 270, c2 = 330, R = x + w;
+    ctx.save(); ctx.shadowColor = 'rgba(40,30,40,.14)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 8; ctx.fillStyle = '#fff'; rrect(ctx, x, y, w, 84 + rows.length * 104, 30); ctx.fill(); ctx.restore();
+    ctx.save(); rrect(ctx, x, y, w, 84 + rows.length * 104, 30); ctx.clip();
+    const hg = ctx.createLinearGradient(0, y, 0, y + 84); hg.addColorStop(0, '#f2434f'); hg.addColorStop(1, '#cf1f2d'); ctx.fillStyle = hg; ctx.fillRect(x, y, w, 84);
+    ctx.fillStyle = '#fff'; ctx.font = F(800, 36); ctx.fillText('العيادة', R - c1 / 2, y + 22); ctx.fillText('الطبيب', R - c1 - c2 / 2, y + 22); ctx.fillText('التعديل', x + (w - c1 - c2) / 2, y + 22);
+    let yy = y + 84;
+    rows.forEach((r, i) => {
+      ctx.fillStyle = i % 2 ? '#fff6f7' : '#ffffff'; ctx.fillRect(x, yy, w, 104);
+      ctx.fillStyle = '#f1d3d7'; ctx.fillRect(x, yy, w, 2);
+      ctx.fillStyle = INK; fit(psClean(r.sp), c1 - 30, 36, 22, 700); ctx.fillText(psClean(r.sp), R - c1 / 2, yy + 32);
+      fit(psClean(r.n), c2 - 30, 38, 22); ctx.fillText(psClean(r.n), R - c1 - c2 / 2, yy + 31);
+      const tw = w - c1 - c2, tx = arD(psClean(r.txt)), cx = x + (tw - 70) / 2 + 70; ctx.fillStyle = {x: DRED, ok: GRN, tm: '#b45f0a', in: BLU}[r.kd] || DRED;
+      if(fit(tx, tw - 100, 34, 28, 700) > 28 || ctx.measureText(tx).width <= tw - 100) ctx.fillText(tx, cx, yy + 32);
+      else { ctx.font = F(700, 28); const L2 = wrapText(ctx, tx, tw - 100).slice(0, 2); if(L2.length > 1){ ctx.fillText(L2[0], cx, yy + 14); ctx.fillText(L2[1], cx, yy + 54); } else ctx.fillText(L2[0], cx, yy + 32); }
+      mark(r.kd, x + 46, yy + 52, 24);
+      yy += 104;
+    });
+    ctx.fillStyle = '#f1d3d7'; ctx.fillRect(R - c1, y + 84, 2, rows.length * 104); ctx.fillRect(R - c1 - c2, y + 84, 2, rows.length * 104);
+    ctx.restore(); ctx.strokeStyle = RED; ctx.lineWidth = 4; rrect(ctx, x, y, w, 84 + rows.length * 104, 30); ctx.stroke();
+  }
+  ctx.textAlign = 'right';
+  return cv;
+}
+
+
 (function(){
 const $q = id => document.getElementById(id); if(!$q('hjForm')) return;
 const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -3408,13 +3607,13 @@ async function openShare(kind, payload){
   $('#ov').classList.add('on'); $('#ov').scrollTop = 0;
   let cv;
   try{ cv = await makeCanvas(kind, payload); }catch(e){ $('#ovIn').innerHTML = '<div class="share-sheet"><div class="sh-load">ماقدرناش نجهّز الصورة.</div><button type="button" class="btn x" id="ovX">اقفل</button></div>'; return; }
-  const text = kind === 'tpl' ? tplText(payload) : kind === 'vac' ? vacText() : kind === 'poster' ? posterText(payload) : kind === 'day' || kind === 'sheet' ? dayShareText(payload) : kind === 'chday' ? chDayText() : kind === 'news' ? newsShareText(payload) : kind === 'alert' ? alertShareText(payload) : noticeShareText(payload);
+  const text = kind === 'pst' ? pstText(payload) : kind === 'tpl' ? tplText(payload) : kind === 'vac' ? vacText() : kind === 'poster' ? posterText(payload) : kind === 'day' || kind === 'sheet' ? dayShareText(payload) : kind === 'chday' ? chDayText() : kind === 'news' ? newsShareText(payload) : kind === 'alert' ? alertShareText(payload) : noticeShareText(payload);
   const url = cv.toDataURL('image/png');
   const name = imgName(kind, payload);
-  try{ const IL = {day:'جدول اليوم', sheet:'جدول اليوم بشكل الشيت', chday:'تعديلات اليوم', poster:'جدول اليوم للجمهور', vac:'الإجازات', news:'خبر'}; actLog('img', 'img', 'صورة ' + (kind === 'tpl' ? (TPLS[payload.k]?.t || 'قالب') : (IL[kind] || kind)) + ((kind === 'day' || kind === 'sheet') && S.date ? ' · ' + fmtDate(S.date) : kind === 'poster' && typeof payload === 'string' ? ' · ' + fmtDate(payload) : '')); }catch(e){}
+  try{ const IL = {day:'جدول اليوم', sheet:'جدول اليوم بشكل الشيت', chday:'تعديلات اليوم', poster:'جدول اليوم للجمهور', vac:'الإجازات', news:'خبر', pst:'بوستر'}; actLog('img', 'img', 'صورة ' + (kind === 'tpl' ? (TPLS[payload.k]?.t || 'قالب') : (IL[kind] || kind)) + ((kind === 'day' || kind === 'sheet') && S.date ? ' · ' + fmtDate(S.date) : kind === 'poster' && typeof payload === 'string' ? ' · ' + fmtDate(payload) : '')); }catch(e){}
   const wa = 'https://wa.me/?text=' + encodeURIComponent(text);
   $('#ovIn').innerHTML = `<div class="share-sheet">
-    <div class="sh-head"><h3>${kind === 'tpl' ? esc(TPLS[payload.k].t) : kind === 'vac' ? 'أطباء في إجازة الفترة القادمة' : kind === 'sheet' ? 'جدول اليوم بشكل الشيت' : kind === 'poster' ? 'جدول اليوم للجمهور' : kind === 'day' ? 'مشاركة جدول اليوم' : kind === 'chday' ? 'تعديلات جدول اليوم' : kind === 'news' ? 'نشر الخبر' : kind === 'alert' ? 'ابعت التنبيه للجروبات' : 'مشاركة الإعلان'}</h3><span class="note">${kind === 'poster' ? 'بنفس شكل الجدول اللي بينزل للناس' : kind === 'news' ? 'للفيس بوك والواتساب' : kind === 'alert' ? 'لجروبات فريق العمل' : pub() ? 'نسخة الجمهور · من غير أسماء' : 'النسخة الداخلية · بالأسماء'}</span></div>
+    <div class="sh-head"><h3>${kind === 'pst' ? esc(psClean(payload.title) || PST[payload.k].t) : kind === 'tpl' ? esc(TPLS[payload.k].t) : kind === 'vac' ? 'أطباء في إجازة الفترة القادمة' : kind === 'sheet' ? 'جدول اليوم بشكل الشيت' : kind === 'poster' ? 'جدول اليوم للجمهور' : kind === 'day' ? 'مشاركة جدول اليوم' : kind === 'chday' ? 'تعديلات جدول اليوم' : kind === 'news' ? 'نشر الخبر' : kind === 'alert' ? 'ابعت التنبيه للجروبات' : 'مشاركة الإعلان'}</h3><span class="note">${kind === 'poster' ? 'بنفس شكل الجدول اللي بينزل للناس' : kind === 'news' ? 'للفيس بوك والواتساب' : kind === 'alert' ? 'لجروبات فريق العمل' : pub() ? 'نسخة الجمهور · من غير أسماء' : 'النسخة الداخلية · بالأسماء'}</span></div>
     <img class="sh-img" alt="صورة جاهزة للمشاركة" src="${url}">
     <div class="sh-actions">
       <button type="button" class="btn" id="shNative"${navigator.share ? '' : ' hidden'}>مشاركة</button>
@@ -4109,8 +4308,8 @@ async function vacCanvas(){
   tab(H - 92, 92, 460, 'مجمع الإصلاح الطبي', 40, false);
   return cv;
 }
-const makeCanvas = (kind, p) => kind === 'tpl' ? tplCanvas(p) : kind === 'vac' ? vacCanvas() : kind === 'sheet' ? sheetCanvas(S.date) : kind === 'poster' ? posterCanvas(p) : kind === 'day' ? (pub() ? posterCanvas(S.date) : inDayCanvas(S.date)) : kind === 'chday' ? chDayCanvas() : kind === 'news' ? newsCanvas(p) : kind === 'alert' ? newsCanvas(alertNews(p)) : (['absent','late','time','joined'].includes(p.t) ? notice2Canvas(p) : noticeCanvas(p));
-const imgName = (kind, p) => kind === 'tpl' ? `islah-${p.k}-${p.date || todayStr()}.png` : kind === 'vac' ? `islah-vacations-${todayStr()}.png` : kind === 'sheet' ? `islah-sheet-${S.date}.png` : kind === 'poster' ? `islah-schedule-${p}.png` : kind === 'news' ? `islah-news-${todayStr()}.png` : kind === 'alert' ? `islah-alert-${todayStr()}.png` : kind === 'day' ? `islah-clinics-${S.date}.png` : kind === 'chday' ? `islah-changes-${S.date}.png` : `islah-notice-${p.t}-${p.from}.png`;
+const makeCanvas = (kind, p) => kind === 'pst' ? pstCanvas(p) : kind === 'tpl' ? tplCanvas(p) : kind === 'vac' ? vacCanvas() : kind === 'sheet' ? sheetCanvas(S.date) : kind === 'poster' ? posterCanvas(p) : kind === 'day' ? (pub() ? posterCanvas(S.date) : inDayCanvas(S.date)) : kind === 'chday' ? chDayCanvas() : kind === 'news' ? newsCanvas(p) : kind === 'alert' ? newsCanvas(alertNews(p)) : (['absent','late','time','joined'].includes(p.t) ? notice2Canvas(p) : noticeCanvas(p));
+const imgName = (kind, p) => kind === 'pst' ? `islah-poster-${p.k}-${p.date}.png` : kind === 'tpl' ? `islah-${p.k}-${p.date || todayStr()}.png` : kind === 'vac' ? `islah-vacations-${todayStr()}.png` : kind === 'sheet' ? `islah-sheet-${S.date}.png` : kind === 'poster' ? `islah-schedule-${p}.png` : kind === 'news' ? `islah-news-${todayStr()}.png` : kind === 'alert' ? `islah-alert-${todayStr()}.png` : kind === 'day' ? `islah-clinics-${S.date}.png` : kind === 'chday' ? `islah-changes-${S.date}.png` : `islah-notice-${p.t}-${p.from}.png`;
 async function saveCanvas(cv, filename){
   const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
   const C = window.claude;
