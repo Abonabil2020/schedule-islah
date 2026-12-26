@@ -2811,7 +2811,8 @@ const PST = {
   group:{t:'جماعي', s:'كل التعديلات في جدول واحد', h:'تعديلات اليوم', a:'#3b7dd8', b:'#a9cbff', ic:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M3 15.5h18M10 10v11"/>'}
 };
 const PSKD = {x:'معتذر', ok:'بديل', tm:'ميعاد', in:'تنويه'};
-let PM = null, psT = 0, psN = 0;
+let PM = null, psT = 0, psN = 0, PSBG = null;
+const psBg = () => PSBG || (PSBG = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'img/poster-bg.jpg?v=1'; }));
 const psSrc = ds => daySlots(ds).filter(s => s.sp !== NOSP && ['abs','sub','time','late'].includes(s.st?.k));
 const psSp = s => VSP[s.sp] || s.sp;
 const psClinic = s => /^عيادة /.test(s.r || '') ? s.r : 'عيادة ' + psSp(s);
@@ -2905,13 +2906,13 @@ function pstText(m){
   return `${m.title} ${tDate(m.date)}\n` + rows.map(r => `• ${psClean(r.sp)} – ${psClean(r.n)}: ${arD(psClean(r.txt))}`).join('\n') + foot;
 }
 async function pstCanvas(m){
-  await fontsReady(); const logo = await loadLogo(), bld = await loadBuilding();
+  await fontsReady(); const logo = await loadLogo(), bld = await psBg();
   const rows = (m.rows || []).filter(r => psClean(r.n) || psClean(r.txt) || psClean(r.sp));
   const W = 1080, H = m.k === 'clinic' ? Math.max(1080, 380 + rows.length * 178 + 300) : m.k === 'group' ? Math.max(1080, 450 + rows.length * 104 + 300) : 1080;
   const [cv, ctx] = newCanvas(W, H), RED = '#e0313f', DRED = '#b21b28', GRN = '#1f9d55', ORG = '#e98a15', BLU = '#2f6fd1', INK = '#111827';
   const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#f3f9fd'); bg.addColorStop(1, '#dcebf6'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  if(bld){ const r = Math.max(W / bld.width, H / bld.height), w = bld.width * r, h = bld.height * r; ctx.save(); ctx.globalAlpha = .16; ctx.drawImage(bld, (W - w) / 2, (H - h) / 2, w, h); ctx.restore(); }
-  const wash = ctx.createRadialGradient(W / 2, H * .5, 80, W / 2, H * .5, Math.max(620, H * .6)); wash.addColorStop(0, 'rgba(255,255,255,.93)'); wash.addColorStop(1, 'rgba(255,255,255,.4)'); ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
+  if(bld){ const r = Math.max(W / bld.width, H / bld.height), w = bld.width * r, h = bld.height * r; ctx.save(); ctx.globalAlpha = .5; ctx.filter = 'grayscale(.3)'; ctx.drawImage(bld, (W - w) / 2, (H - h) * .35, w, h); ctx.restore(); }
+  const wash = ctx.createRadialGradient(W / 2, H * .52, 120, W / 2, H * .52, Math.max(640, H * .62)); wash.addColorStop(0, 'rgba(255,255,255,.8)'); wash.addColorStop(.7, 'rgba(255,255,255,.55)'); wash.addColorStop(1, 'rgba(255,255,255,.25)'); ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
   const band = (y0, y1, dir) => { ctx.beginPath(); if(dir > 0){ ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, y1); ctx.quadraticCurveTo(W / 2, y0, 0, y1); } else { ctx.moveTo(0, H); ctx.lineTo(W, H); ctx.lineTo(W, y1); ctx.quadraticCurveTo(W / 2, y0, 0, y1); } ctx.closePath(); };
   const fit = (txt, w0, max, min, wt) => { let z = max; ctx.font = F(wt || 800, z); while(z > min && ctx.measureText(txt).width > w0){ z -= 2; ctx.font = F(wt || 800, z); } return z; };
   ctx.save(); ctx.shadowColor = 'rgba(178,27,40,.35)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 8; band(250, 170, 1); const rg = ctx.createLinearGradient(0, 0, 0, 230); rg.addColorStop(0, '#f2434f'); rg.addColorStop(1, '#d4202f'); ctx.fillStyle = rg; ctx.fill(); ctx.restore();
