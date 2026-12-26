@@ -2747,7 +2747,7 @@ async function joinCanvas(p){
     const bio = String(p.bio || '').split(/\n+/).map(psClean).filter(Boolean).slice(0, 4);
     const cl = psClean(p.cl), when = psClean(p.when);
     let y = bio.length > 3 ? 488 : 516; ctx.fillStyle = CO; fit(name, W - 200, 92, 56); ctx.fillText(name, W / 2, y);
-    y += bio.length ? 128 : 142; ctx.fillStyle = INK; bio.forEach(l => { fit(l, W - 110, 32, 20); ctx.fillText(l, W / 2, y); y += 44; });
+    y += bio.length ? 128 : 142; ctx.fillStyle = INK; ctx.fillStyle = '#2b2b2b'; bio.forEach(l => { fit(l, W - 110, 34, 20, 400); ctx.fillText(l, W / 2, y); y += 46; });
     y += bio.length ? 40 : 0; if(cl){ ctx.fillStyle = INK; fit(cl, W - 110, 60, 30); ctx.fillText(cl, W / 2, y); y += 78; }
     if(when){ ctx.fillStyle = CO; fit(jWest(when), W - 140, 36, 22); ctx.fillText(jWest(when), W / 2, y); }
   }
