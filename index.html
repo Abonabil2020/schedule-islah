@@ -702,7 +702,7 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
 .tp-t[aria-pressed=true]{background:#fff;color:#1d2433;border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 55%,transparent)}.tp-t[aria-pressed=true] small{color:#6b5a60}.tp-t[aria-pressed=true] i{background:var(--a);color:#fff}
 .tp-ctl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:14px;background:#f6f7f9;border-radius:16px;padding:14px}
 .tp-ctl label{display:grid;gap:6px;font-weight:800;font-size:14px;min-width:240px;flex:1}
-.tp-ctl input{min-height:48px;border:1.5px solid #e3e6ec;border-radius:12px;padding:8px 12px;font:inherit;font-size:16px}
+.tp-ctl .tp-wide{flex-basis:100%}.tp-ctl textarea{border:1.5px solid #e3e6ec;border-radius:12px;padding:8px 12px;font:inherit;font-size:16px;resize:vertical}.tp-ctl input{min-height:48px;border:1.5px solid #e3e6ec;border-radius:12px;padding:8px 12px;font:inherit;font-size:16px}
 .tp-ctl .note{color:#6b7280!important;flex:1}
 .tp-ctl .btn{font-size:16px;padding:12px 22px;border-radius:14px}
 .tp-sep{display:flex;align-items:center;gap:12px;color:var(--mute);font-weight:800;margin:4px 0 16px}.tp-sep::before,.tp-sep::after{content:"";flex:1;height:1px;background:#e2c3cf}
@@ -2625,7 +2625,7 @@ function tplText(p){
     const sub = s.st.k === 'sub' ? (s.ch && s.ch.show === false ? 'طبيب بديل' : tName(s.st.sub)) : '';
     return `${tName(d.n)} ${f ? 'معتذرة' : 'معتذر'} عن الحضور ${day}\nعيادة ${VSP[s.sp] || s.sp}` + (sub ? `\nيحضر بدلاً ${f ? 'منها' : 'منه'} ${sub} في نفس الميعاد` : `\nالعيادة غير متاحة ${day}`) + `\n\nللاستفسار: ${PINFO.phones.join(' أو ')}\nمجمع الإصلاح الطبي`; }
   let b = '';
-  if(p.k === 'join' && D0.doc) b = `يسعدنا انضمام ${tName(D0.doc.n)} لأسرة مجمع الإصلاح الطبي\nالتخصص: ${D0.sps.join(' و')}\n\nالمواعيد:\n` + D0.lines.map(l => '• ' + l).join('\n');
+  if(p.k === 'join' && D0.doc) b = `يسعدنا انضمام ${tName(D0.doc.n)} لأسرة مجمع الإصلاح الطبي` + (p.bio ? '\n' + String(p.bio).trim() : '') + `\n\n${p.cl || 'التخصص: ' + D0.sps.join(' و')}\n` + (p.when ? p.when : D0.lines.map(l => '• ' + l).join('\n'));
   else if(D0.rows) b = D0.rows.length ? D0.rows.map(r => `• ${r.n} (${r.sp}): ${r.tag}${r.sub ? ' · ' + r.sub : ''}`).join('\n') : 'لا يوجد';
   else if(D0.cols) b = D0.cols.map(c => `• ${c.h}: ${rDays([...c.w])}`).join('\n');
   else if(D0.groups) b = D0.groups.map(g => `*${g.h}*\n` + g.rows.map(r => `• ${r.n}: ${r.lines ? r.lines.join('، ') : r.tag}${r.note ? ' (' + r.note + ')' : ''}`).join('\n')).join('\n\n');
@@ -2709,8 +2709,63 @@ async function oneCanvas(p){
   ctx.textAlign = 'right';
   return cv;
 }
+const JIMG = {};
+const jImg = src => JIMG[src] || (JIMG[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
+const jWest = t => String(t || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function joinDefaults(name){
+  const id = docIdByName(name); if(!id) return null;
+  const sps = [...new Set(rWeekSlots().filter(s => s.d === id).map(s => s.sp))];
+  const g = {}; rWeekSlots().filter(s => s.d === id).forEach(s => { const k = s.s + '|' + s.e; (g[k] = g[k] || []).push(s.w); });
+  const t = hm => { let [h, m] = hm.split(':').map(Number); const hh = h > 12 ? h - 12 : (h || 12); return hh + (m ? '.' + String(m).padStart(2, '0') : '') + (h < 12 ? ' ص' : ' م'); };
+  const when = Object.entries(g).map(([k, ws]) => { const [s, e] = k.split('|'); return `${rDays([...new Set(ws)])} من ${t(s)} إلى ${t(e)}`; }).join(' و') + (Object.keys(g).length ? ' من كل أسبوع' : '');
+  return {cl: sps.length ? 'عيادة ' + sps.map(sp => VSP[sp] || sp).join(' و') : '', when};
+}
+async function joinCanvas(p){
+  await fontsReady();
+  const [bw, ph, ft] = await Promise.all([jImg('img/poster-bg.jpg?v=1'), jImg('img/join-photo.jpg?v=1'), jImg('img/join-foot.png?v=2')]);
+  const W = 1080, H = 1080, CO = '#f3676f', INK = '#161616';
+  const [cv, ctx] = newCanvas(W, H);
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#e4e4e4'); bg.addColorStop(.45, '#efefef'); bg.addColorStop(1, '#f6f6f6'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // black & white building, top right, fading into the grey
+  if(bw){ ctx.save(); ctx.beginPath(); ctx.moveTo(430, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 330); ctx.bezierCurveTo(900, 250, 760, 230, 600, 236); ctx.bezierCurveTo(520, 240, 470, 150, 430, 0); ctx.closePath(); ctx.clip();
+    const r = Math.max(700 / bw.width, 420 / bw.height) * 1.15, w = bw.width * r, h = bw.height * r; ctx.filter = 'grayscale(1) contrast(1.05) brightness(1.08)'; ctx.drawImage(bw, W - w * .86, -h * .26, w, h); ctx.filter = 'none';
+    const fd = ctx.createLinearGradient(430, 0, 760, 0); fd.addColorStop(0, 'rgba(228,228,228,1)'); fd.addColorStop(1, 'rgba(228,228,228,0)'); ctx.fillStyle = fd; ctx.fillRect(430, 0, 330, 340); ctx.restore(); }
+  // grey wave band and coral ribbon
+  ctx.fillStyle = '#c9c9c9'; ctx.beginPath(); ctx.moveTo(0, 300); ctx.bezierCurveTo(250, 230, 420, 470, 640, 360); ctx.bezierCurveTo(820, 270, 960, 300, W, 330); ctx.lineTo(W, 360); ctx.bezierCurveTo(940, 330, 820, 320, 660, 400); ctx.bezierCurveTo(430, 510, 240, 300, 0, 380); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(0, 380); ctx.bezierCurveTo(240, 300, 430, 510, 660, 400); ctx.bezierCurveTo(820, 320, 940, 330, W, 360); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+  const wg = ctx.createLinearGradient(0, 360, 0, H); wg.addColorStop(0, '#ffffff'); wg.addColorStop(.5, '#f3f3f3'); wg.addColorStop(1, '#ececec'); ctx.fillStyle = wg; ctx.fill();
+  ctx.fillStyle = CO; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(220, 0); ctx.bezierCurveTo(300, 60, 340, 120, 470, 190); ctx.bezierCurveTo(560, 235, 620, 232, 700, 226); ctx.bezierCurveTo(600, 250, 520, 262, 430, 238); ctx.bezierCurveTo(300, 200, 200, 90, 0, 60); ctx.closePath(); ctx.fill();
+  // round photo with a coral ring
+  const cx = 255, cy = 255, R = 182;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; ctx.fillStyle = CO; ctx.beginPath(); ctx.arc(cx, cy, R + 12, 0, 7); ctx.fill(); ctx.restore();
+  if(ph){ ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip(); const s = 2 * R / Math.min(ph.width, ph.height); ctx.drawImage(ph, cx - ph.width * s / 2, cy - ph.height * s / 2, ph.width * s, ph.height * s); ctx.restore(); }
+  const fit = (txt, w0, max, min, wt) => { let z = max; ctx.font = F(wt || 800, z); while(z > min && ctx.measureText(txt).width > w0){ z -= 2; ctx.font = F(wt || 800, z); } return z; };
+  ctx.textAlign = 'center';
+  const id = docIdByName(p.doc), d = id ? doc(id) : null, name = d ? tName(d.n) : psClean(p.doc);
+  if(!name){ ctx.fillStyle = CO; ctx.font = F(700, 50); ctx.fillText('اختار الطبيب', W / 2, 520); }
+  else {
+    const bio = String(p.bio || '').split(/\n+/).map(psClean).filter(Boolean).slice(0, 4);
+    const cl = psClean(p.cl), when = psClean(p.when);
+    let y = bio.length > 3 ? 488 : 516; ctx.fillStyle = CO; fit(name, W - 200, 92, 56); ctx.fillText(name, W / 2, y);
+    y += bio.length ? 128 : 142; ctx.fillStyle = INK; bio.forEach(l => { fit(l, W - 110, 32, 20); ctx.fillText(l, W / 2, y); y += 44; });
+    y += bio.length ? 40 : 0; if(cl){ ctx.fillStyle = INK; fit(cl, W - 110, 60, 30); ctx.fillText(cl, W / 2, y); y += 78; }
+    if(when){ ctx.fillStyle = CO; fit(jWest(when), W - 140, 36, 22); ctx.fillText(jWest(when), W / 2, y); }
+  }
+  ctx.fillStyle = CO; ctx.beginPath(); ctx.moveTo(0, H - 100); ctx.quadraticCurveTo(W / 2, H - 150, W, H - 100); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, H - 72); ctx.quadraticCurveTo(W / 2, H - 122, W, H - 72); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+  if(ft){ const h = W * ft.height / ft.width; ctx.drawImage(ft, 0, H - 58 - h / 2, W, h); }
+  ctx.textAlign = 'right';
+  return cv;
+}
+document.addEventListener('input', e => {
+  if(e.target.id !== 'tplDoc') return; const D0 = joinDefaults(e.target.value); if(!D0) return;
+  const c = $('#tplCl'), w = $('#tplWhen'); if(c && !c.dataset.typed) c.value = D0.cl; if(w && !w.dataset.typed) w.value = D0.when;
+});
+document.addEventListener('input', e => { if(e.target.id === 'tplCl' || e.target.id === 'tplWhen') e.target.dataset.typed = e.target.value ? '1' : ''; });
+
 async function tplCanvas(p){
   if(p.k === 'one') return oneCanvas(p);
+  if(p.k === 'join') return joinCanvas(p);
   await fontsReady(); const logo = await loadLogo();
   const T = TPLS[p.k], D0 = tplData(p), W = 1080, P = 70, cw = W - 2 * P;
   const sub = p.k === 'join' || p.k === 'week' ? '' : p.k === 'vac' ? 'الفترة القادمة' : tDate(p.date || todayStr());
@@ -2787,13 +2842,14 @@ function renderTpls(){
   if(!T){ c.hidden = true; return; }
   c.hidden = false;
   if(c.dataset.k === k) return; c.dataset.k = k;
-  c.innerHTML = (T.need === 'one' ? `<label>اليوم<input type="date" id="tplDate" value="${todayStr()}"></label><label>الطبيب المعتذر<select id="tplOne">${oneOpts(todayStr())}</select></label>` : T.need === 'date' ? `<label>اليوم<input type="date" id="tplDate" value="${todayStr()}"></label>` : T.need === 'doc' ? `<label>الطبيب<input type="search" id="tplDoc" list="tplNames" placeholder="اكتب جزء من الاسم واختاره…" autocomplete="off"></label><datalist id="tplNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : `<p class="note" style="margin:0">${k === 'vac' ? 'هتطلع بكل الإجازات اللي جاية من التعديلات.' : 'هتطلع بالجدول الحالي كله.'}</p>`)
+  c.innerHTML = (T.need === 'one' ? `<label>اليوم<input type="date" id="tplDate" value="${todayStr()}"></label><label>الطبيب المعتذر<select id="tplOne">${oneOpts(todayStr())}</select></label>` : T.need === 'date' ? `<label>اليوم<input type="date" id="tplDate" value="${todayStr()}"></label>` : T.need === 'doc' ? `<label>الطبيب<input type="search" id="tplDoc" list="tplNames" placeholder="اكتب جزء من الاسم واختاره…" autocomplete="off"></label><datalist id="tplNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist><label class="tp-wide">نبذة عن الطبيب (كل سطر لوحده)<textarea id="tplBio" rows="3" placeholder="مثلاً: دكتوراة في …"></textarea></label><label>العيادة<input id="tplCl" placeholder="عيادة …"></label><label>المواعيد<input id="tplWhen" placeholder="الخميس من 7.30 م إلى 9.30 م من كل أسبوع"></label>` : `<p class="note" style="margin:0">${k === 'vac' ? 'هتطلع بكل الإجازات اللي جاية من التعديلات.' : 'هتطلع بالجدول الحالي كله.'}</p>`)
     + `<button type="button" class="btn" id="tplGo">طلّع صورة «${T.t}»</button>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-tpl]'); if(b){ $('#tplBox').dataset.k = b.dataset.tpl; renderTpls(); return; }
   if(e.target.closest('#tplGo')){
-    const k = $('#tplBox').dataset.k, p = {k, date: $('#tplDate')?.value || todayStr(), doc: $('#tplDoc')?.value || ''};
+    const k = $('#tplBox').dataset.k, p = {k, date: $('#tplDate')?.value || todayStr(), doc: $('#tplDoc')?.value || '', bio: $('#tplBio')?.value || '', cl: $('#tplCl')?.value || '', when: $('#tplWhen')?.value || ''};
+    if(k === 'day'){ openShare('poster', p.date); return; }
     if(k === 'join' && !docIdByName(p.doc)){ toast('اختار الطبيب من القايمة'); return; }
     if(k === 'one'){ p.slot = $('#tplOne')?.value || ''; if(!p.slot){ toast('مفيش طبيب معتذر في اليوم ده'); return; } }
     openShare('tpl', p);
