@@ -3795,7 +3795,7 @@ function drawTime(ctx, r, x, y, w, h){
 }
 async function posterCanvas(date){
   await fontsReady(); const logo = await loadLogo();
-  const W = 1080, P = 48, GAP = 40, colW = (W - 2 * P - GAP) / 2, CHIP = 188, RH = 42, TAB = 50;
+  const W = 1080, P = 48, GAP = 40, colW = (W - 2 * P - GAP) / 2, CHIP = 188; let RH = 42, TAB = 50, SG = 40, BAL = 0;
   const secs = posterData(date);
   const m = document.createElement('canvas').getContext('2d');
   // fit each row label on one line (shrink a little, then wrap)
@@ -3805,22 +3805,36 @@ async function posterCanvas(date){
   const wOf = (r, fs) => { m.font = F(700, fs); return m.measureText(r.t).width + (r.tag ? m.measureText(` (${r.tag})`).width : 0); };
   const all = secs.flatMap(s => s.rows.filter(r => !r.blank));
   // each row gets the biggest size that fits on one line (24 → 15); longer ones wrap at 18
-  const FMAX = 24, FMIN = 15, FWRAP = 18;
+  const FMAX = 24, FWRAP = 18; let FMIN = 15;
+  let G = 0;
   const fit = r => {
-    if(r.blank) return {fs: FMAX, lines:[''], h: RH};
+    if(!G){ const best = x => { let fs = FMAX; while(fs > FMIN && wOf(x, fs) > max) fs--; return wOf(x, fs) <= max ? fs : 0; };
+      const ok = all.map(best).filter(Boolean); G = Math.max(16, ok.length ? Math.min(...ok) : FMAX); }
+    if(r.blank) return {fs: G, lines:[''], h: RH};
+    if(wOf(r, G) <= max) return {fs: G, lines:[r.t], h: RH};
+    m.font = F(700, G); const ls = wrapText(m, r.t + (r.tag ? ` (${r.tag})` : ''), max); return {fs: G, lines: ls, wrapped:1, h: Math.max(RH, ls.length * (G + 9) + 12)};
     let fs = FMAX; while(fs > FMIN && wOf(r, fs) > max) fs--;
     if(wOf(r, fs) <= max) return {fs, lines:[r.t], h: RH};
     m.font = F(700, FWRAP); const lines = wrapText(m, r.t + (r.tag ? ` (${r.tag})` : ''), max); return {fs: FWRAP, lines, wrapped:1, h: Math.max(RH, lines.length * (FWRAP + 9) + 12)};
   };
-  secs.forEach(s => { s.rows.forEach(r => r.f = fit(r)); const one = s.rows.filter(r => !r.blank && !r.f.wrapped); const sf = one.length ? Math.min(...one.map(r => r.f.fs)) : FMAX; one.forEach(r => r.f.fs = sf); s.h = TAB + s.rows.reduce((a, r) => a + r.f.h + 3, 0) + 40; });
-  const colH = [0, 0], place = [];
+  let colH, place;
+  const lay = () => {
+  secs.forEach(s => { s.rows.forEach(r => r.f = fit(r)); const one = s.rows.filter(r => !r.blank && !r.f.wrapped); const sf = one.length ? Math.min(...one.map(r => r.f.fs)) : FMAX;  s.h = TAB + s.rows.reduce((a, r) => a + r.f.h + 3, 0) + SG; });
+  colH = [0, 0]; place = [];
   // pinned departments first in their own column, then any extra department in the shorter one, before the last pinned item
-  const pinned = [secs.filter(s => s.c === 0), secs.filter(s => s.c === 1)];
-  const extras = secs.filter(s => s.c === -1);
-  const tails = pinned.map(list => { const last = list[list.length - 1]; return last && ['التحاليل الطبية','الحضانات والتمريض المنزلي'].includes(last.k) ? list.pop() : null; });
+  const pinned = BAL ? [[], []] : [secs.filter(s => s.c === 0), secs.filter(s => s.c === 1)];
+  const tl = ['التحاليل الطبية','الحضانات والتمريض المنزلي'];
+  const extras = BAL ? secs.filter(s => !tl.includes(s.k)) : secs.filter(s => s.c === -1);
+  const tails = BAL ? secs.filter(s => tl.includes(s.k)) : pinned.map(list => { const last = list[list.length - 1]; return last && ['التحاليل الطبية','الحضانات والتمريض المنزلي'].includes(last.k) ? list.pop() : null; });
   pinned.forEach((list, c) => list.forEach(s => { place.push({s, c, y: colH[c]}); colH[c] += s.h; }));
   extras.forEach(s => { const c = colH[0] <= colH[1] ? 0 : 1; place.push({s, c, y: colH[c]}); colH[c] += s.h; });
   tails.filter(Boolean).forEach(s => { const c = colH[0] <= colH[1] ? 0 : 1; place.push({s, c, y: colH[c]}); colH[c] += s.h; });
+  };
+  // story size: shrink spacing step by step until the poster fits 1080x1920
+  { m.font = F(700, 30); const pw = PINFO.phones.reduce((a, ph) => a + 42 + m.measureText(ph).width + 30, 0); m.font = F(400, 23);
+    const ft = pw + m.measureText(PINFO.addr).width + 40 > W - 2 * 28 ? 140 : 96, budget = 1920 - 330 - 20 - ft;
+    const steps = [() => {}, () => { secs.forEach(s => s.rows = s.rows.filter(r => !r.blank)); SG = 30; }, () => { BAL = 1; }, () => { SG = 24; }, () => { RH = 38; TAB = 46; SG = 20; }];
+    for(const st of steps){ st(); lay(); if(Math.max(...colH) <= budget) break; } }
   m.font = F(700, 30); const phW = PINFO.phones.reduce((a, ph) => a + 42 + m.measureText(ph).width + 30, 0); m.font = F(400, 23); const adW = m.measureText(PINFO.addr).width;
   const FP = 28, stack = phW + adW + 40 > W - 2 * FP;
   const HEAD = 330, FOOT = stack ? 140 : 96, body = Math.max(...colH, 160);
@@ -3878,9 +3892,11 @@ async function posterCanvas(date){
       if(r.blank){}
       else if(r.f.wrapped){ ctx.fillStyle = PC.ink; const lh = r.f.fs + 9, t0 = yy + (h - r.f.lines.length * lh) / 2 + 2; r.f.lines.forEach((l, j) => { const tg = r.tag && j === r.f.lines.length - 1 && l.endsWith(`(${r.tag})`); if(!tg){ ctx.fillStyle = PC.ink; ctx.fillText(l, x, t0 + j * lh); return; } const head = l.slice(0, l.length - r.tag.length - 2).trimEnd(), hw = head ? ctx.measureText(head + ' ').width : 0; ctx.fillStyle = PC.ink; if(head) ctx.fillText(head + ' ', x, t0 + j * lh); ctx.fillText('(', x - hw, t0 + j * lh); const pw = ctx.measureText('(').width; ctx.fillStyle = PC.red2; ctx.fillText(r.tag, x - hw - pw, t0 + j * lh); ctx.fillStyle = PC.ink; ctx.fillText(')', x - hw - pw - ctx.measureText(r.tag).width, t0 + j * lh); }); }
       else {
-        const ty = yy + h / 2 - r.f.fs * .62;
+        const bl0 = ctx.textBaseline; ctx.textBaseline = 'alphabetic';
+        const mt = ctx.measureText(r.t + (r.tag ? ` (${r.tag})` : '')), ty = yy + h / 2 + (mt.actualBoundingBoxAscent - mt.actualBoundingBoxDescent) / 2;
         ctx.fillStyle = PC.ink; ctx.fillText(r.t, x, ty);
         if(r.tag){ const lw = ctx.measureText(r.t).width; ctx.fillStyle = PC.ink; ctx.fillText(' (', x - lw, ty); const pw = ctx.measureText(' (').width; ctx.fillStyle = PC.red2; ctx.fillText(r.tag, x - lw - pw, ty); const tgw = ctx.measureText(r.tag).width; ctx.fillStyle = PC.ink; ctx.fillText(')', x - lw - pw - tgw, ty); }
+        ctx.textBaseline = bl0;
       }
       yy += h + 3;
     });
