@@ -3795,7 +3795,7 @@ function drawTime(ctx, r, x, y, w, h){
 }
 async function posterCanvas(date){
   await fontsReady(); const logo = await loadLogo();
-  const W = 1080, P = 48, GAP = 40, colW = (W - 2 * P - GAP) / 2, CHIP = 188; let RH = 42, TAB = 50, SG = 40, BAL = 0;
+  const W = 1080, P = 20, GAP = 16, colW = (W - 2 * P - GAP) / 2, CHIP = 168; let RH = 34, TAB = 46, SG = 24, BAL = 0;
   const secs = posterData(date);
   const m = document.createElement('canvas').getContext('2d');
   // fit each row label on one line (shrink a little, then wrap)
@@ -3805,11 +3805,11 @@ async function posterCanvas(date){
   const wOf = (r, fs) => { m.font = F(700, fs); return m.measureText(r.t).width + (r.tag ? m.measureText(` (${r.tag})`).width : 0); };
   const all = secs.flatMap(s => s.rows.filter(r => !r.blank));
   // each row gets the biggest size that fits on one line (24 → 15); longer ones wrap at 18
-  const FMAX = 24, FWRAP = 18; let FMIN = 15;
+  const FMAX = 20, FWRAP = 18; let FMIN = 12;
   let G = 0;
   const fit = r => {
     if(!G){ const best = x => { let fs = FMAX; while(fs > FMIN && wOf(x, fs) > max) fs--; return wOf(x, fs) <= max ? fs : 0; };
-      const ok = all.map(best).filter(Boolean); G = Math.max(16, ok.length ? Math.min(...ok) : FMAX); }
+      const ok = all.map(best).filter(Boolean); G = Math.max(12, ok.length ? Math.min(...ok) : FMAX); }
     if(r.blank) return {fs: G, lines:[''], h: RH};
     if(wOf(r, G) <= max) return {fs: G, lines:[r.t], h: RH};
     m.font = F(700, G); const ls = wrapText(m, r.t + (r.tag ? ` (${r.tag})` : ''), max); return {fs: G, lines: ls, wrapped:1, h: Math.max(RH, ls.length * (G + 9) + 12)};
@@ -3833,7 +3833,7 @@ async function posterCanvas(date){
   // story size: shrink spacing step by step until the poster fits 1080x1920
   { m.font = F(700, 30); const pw = PINFO.phones.reduce((a, ph) => a + 42 + m.measureText(ph).width + 30, 0); m.font = F(400, 23);
     const ft = pw + m.measureText(PINFO.addr).width + 40 > W - 2 * 28 ? 140 : 96, budget = 1920 - 330 - 20 - ft;
-    const steps = [() => {}, () => { secs.forEach(s => s.rows = s.rows.filter(r => !r.blank)); SG = 30; }, () => { BAL = 1; }, () => { SG = 24; }, () => { RH = 38; TAB = 46; SG = 20; }];
+    const steps = [() => {}, () => { BAL = 1; }, () => { secs.forEach(s => s.rows = s.rows.filter(r => !r.blank)); }, () => { SG = 16; }];
     for(const st of steps){ st(); lay(); if(Math.max(...colH) <= budget) break; } }
   m.font = F(700, 30); const phW = PINFO.phones.reduce((a, ph) => a + 42 + m.measureText(ph).width + 30, 0); m.font = F(400, 23); const adW = m.measureText(PINFO.addr).width;
   const FP = 28, stack = phW + adW + 40 > W - 2 * FP;
@@ -3842,6 +3842,9 @@ async function posterCanvas(date){
   const [cv, ctx] = newCanvas(W, H);
   const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#ffffff'); bg.addColorStop(.3, '#f4f4f5'); bg.addColorStop(1, '#dcdcde');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  { const bgi = await psBg(); if(bgi){ const ih = Math.max(W * bgi.height / bgi.width, (H - FOOT) * .62), iw = ih * bgi.width / bgi.height, y0 = H - FOOT - ih;
+      ctx.save(); ctx.globalAlpha = .5; if('filter' in ctx) ctx.filter = 'grayscale(1)'; ctx.drawImage(bgi, (W - iw) / 2, y0, iw, ih); ctx.restore();
+      const fg = ctx.createLinearGradient(0, y0, 0, y0 + ih * .3); fg.addColorStop(0, 'rgba(240,240,241,1)'); fg.addColorStop(1, 'rgba(240,240,241,0)'); ctx.fillStyle = fg; ctx.fillRect(0, y0 - 2, W, ih * .3 + 2); } }
 
   // title tab (left)
   const tabW = 336, tabH = 196;
@@ -3872,11 +3875,14 @@ async function posterCanvas(date){
   place.forEach(({s, c, y}) => {
     const R = W - P - c * (colW + GAP), L0 = R - colW; let yy = HEAD + y;
     // header tab: right-aligned, rounded top
-    ctx.font = F(700, 29); const tw = Math.max(colW * .55, ctx.measureText(s.k).width + 70);
+    const kt = s.k.length > 14 ? s.k : s.k.split(' ').map(w => { const ar = [...w], st = w.startsWith('ال') ? 2 : 1, mid = ar.length / 2; let bi = -1, bd = 99;
+      for(let i = st; i < ar.length - 1; i++){ if('اأإآدذرزوؤةىء'.includes(ar[i]) || !/[\u0628-\u064A]/.test(ar[i + 1])) continue; const d = Math.abs(i + .5 - mid); if(d < bd){ bd = d; bi = i; } }
+      if(bi < 0 || ar.length < 3) return w; ar.splice(bi + 1, 0, 'ـــ'); return ar.join(''); }).join(' ');
+    ctx.font = F(700, 29); const tw = Math.max(colW * .55, ctx.measureText(kt).width + 70);
     const g = ctx.createLinearGradient(R - tw, 0, R, 0); g.addColorStop(0, '#e66a6a'); g.addColorStop(1, PC.red2);
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
     ctx.fillStyle = g; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(R - tw, yy, tw, TAB - 4, [20, 4, 0, 0]); else ctx.rect(R - tw, yy, tw, TAB - 4); ctx.fill(); ctx.restore();
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; if('letterSpacing' in ctx) ctx.letterSpacing = '1px'; ctx.fillText(s.k, R - tw / 2, yy + 7); if('letterSpacing' in ctx) ctx.letterSpacing = '0px'; ctx.textAlign = 'right';
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(kt, R - tw / 2, yy + 7); if('letterSpacing' in ctx) ctx.letterSpacing = '0px'; ctx.textAlign = 'right';
     yy += TAB - 4;
     const rowsH = s.rows.reduce((a, r) => a + r.f.h + 3, 0) - 3, LX = L0 + CHIP + 3, LW = colW - CHIP - 3;
     // one block per section: soft shadow, red time column with rounded outer corners
