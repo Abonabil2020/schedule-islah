@@ -1264,6 +1264,25 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
  #chList .cx-h small{display:none}
 }
 </style>
+<style id="bdtoday">
+#bdToday .tx-list{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px;background:#fff}
+#bdToday .tx-row{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--line);position:relative}
+#bdToday .tx-row:first-child{border-top:0}
+#bdToday .tx-row::before{content:"";position:absolute;inset-block:10px;inset-inline-start:0;width:4px;border-radius:0 4px 4px 0;background:var(--k)}
+#bdToday .tx-b{justify-self:start;font-size:13px;font-weight:800;color:var(--k);background:color-mix(in srgb,var(--k) 11%,#fff);padding:5px 10px;border-radius:8px;white-space:nowrap}
+#bdToday .tx-m{display:grid;gap:2px;min-width:0}
+#bdToday .tx-m b{font-size:16px;font-weight:800;color:var(--ink)}
+#bdToday .tx-m span{font-size:14px;color:#3b3640}
+#bdToday .tx-m s{text-decoration-color:color-mix(in srgb,var(--k) 60%,transparent);text-decoration-thickness:1.5px}
+#bdToday .tx-m em{font-style:normal;font-weight:800;color:var(--k)}
+#bdToday .tx-w{display:grid;gap:2px;text-align:end;justify-items:end}
+#bdToday .tx-w b{font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap}
+#bdToday .tx-w span{font-size:12px;color:var(--mute)}
+@media (max-width:640px){
+ #bdToday .tx-row{grid-template-columns:1fr auto;grid-template-areas:"b w" "m m";gap:6px 10px}
+ #bdToday .tx-b{grid-area:b} #bdToday .tx-m{grid-area:m} #bdToday .tx-w{grid-area:w;grid-auto-flow:column;align-items:baseline;gap:8px}
+}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -2296,14 +2315,17 @@ function alertCard(a){
 }
 function renderBoard(){
   const t = todayStr();
-  const it = (cls, title, sub) => `<div class="td-it ${cls}"><b>${esc(title)}</b><span>${esc(sub)}</span></div>`;
-  const items = daySlots(t).filter(s => s.st).map(s => { const d = doc(s.d), k = s.st.k;
-    const title = k === 'cover' ? `${s.sp}: يحضر ${d.n}` : k === 'abs' ? `${s.sp}: العيادة مش هتنعقد` : k === 'sub' ? `${s.sp}: يحضر ${s.st.sub}` : k === 'late' ? `${s.sp}: ${d.n} ${s.st.txt}` : `${s.sp}: الميعاد بقى ${range(s.s, s.e)}`;
-    const sub = [k === 'cover' ? s.st.txt.replace('بدل ', '') : k === 'abs' || k === 'sub' ? d.n + (d.g === 'f' ? ' معتذرة' : ' معتذر') : d.n, s.r, range(s.s, s.e)].join(' · ');
-    return it(k === 'cover' ? 'sub' : k, title, sub); })
-    .concat(S.changes.filter(c => c.t === 'joined' && c.from === t).map(c => it('new', `انضمام: ${doc(c.d).n}`, doc(c.d).sp || '')))
-    .concat(S.changes.filter(c => c.t === 'left' && c.from === t).map(c => it('abs', `آخر يوم: ${doc(c.d).n}`, doc(c.d).sp || '')));
-  $('#bdToday').innerHTML = `<div class="panel td"><div class="td-h"><h3>اليوم في العيادات · ${esc(fmtDate(t))}</h3><a href="#day" class="note">جدول اليوم ←</a></div>${items.length ? '<div class="td-grid">' + items.join('') + '</div>' : '<p class="note" style="margin:0">مفيش اعتذارات ولا تعديلات على جدول اليوم.</p>'}${items.length ? '<button type="button" class="btn ghost sm" id="bdTodayShare">ابعت تعديلات اليوم واتساب</button>' : ''}</div>`;
+  const TB = {abs:['مش هتنعقد','#c0392b'], sub:['بديل','#1f7a4d'], late:['تأخير','#b86e00'], time:['ميعاد جديد','#6a3fb5'], new:['انضمام','#1d5fa8'], left:['آخر يوم','#5f6368']};
+  const it = (k, sp, who, what, when, room) => { const [bt, bc] = TB[k] || TB.abs; return `<div class="tx-row" style="--k:${bc}"><span class="tx-b">${bt}</span><div class="tx-m"><b>${esc(sp)}</b><span>${who}${what ? ` <em>${what}</em>` : ''}</span></div><div class="tx-w">${when ? `<b>${esc(when)}</b>` : ''}${room ? `<span>${esc(room)}</span>` : ''}</div></div>`; };
+  const items = daySlots(t).filter(s => s.st).map(s => { const d = doc(s.d), k = s.st.k, f = d.g === 'f', nm = `${esc(d.n)} ${f ? 'معتذرة' : 'معتذر'}`;
+    if(k === 'abs') return it('abs', s.sp, nm, '', range(s.s, s.e), s.r);
+    if(k === 'sub') return it('sub', s.sp, nm, `← يحضر بدل${f ? 'ها' : 'ه'} ${esc(s.st.sub)}`, range(s.s, s.e), s.r);
+    if(k === 'cover') return it('sub', s.sp, esc(s.st.txt.replace('بدل ', '')), `← يحضر بدله ${esc(d.n)}`, range(s.s, s.e), s.r);
+    if(k === 'late') return it('late', s.sp, esc(d.n), esc(s.st.txt), range(s.s, s.e), s.r);
+    return it('time', s.sp, esc(d.n), 'الميعاد بقى', range(s.s, s.e), s.r); })
+    .concat(S.changes.filter(c => c.t === 'joined' && c.from === t).map(c => it('new', doc(c.d).sp || '', esc(doc(c.d).n), 'أول يوم', '', '')))
+    .concat(S.changes.filter(c => c.t === 'left' && c.from === t).map(c => it('left', doc(c.d).sp || '', esc(doc(c.d).n), 'آخر يوم في المجمع', '', '')));
+  $('#bdToday').innerHTML = `<div class="panel td"><div class="td-h"><h3>اليوم في العيادات · ${esc(fmtDate(t))}</h3><a href="#day" class="note">جدول اليوم ←</a></div>${items.length ? '<div class="tx-list">' + items.join('') + '</div>' : '<p class="note" style="margin:0">مفيش اعتذارات ولا تعديلات على جدول اليوم.</p>'}${items.length ? '<button type="button" class="btn ghost sm" id="bdTodayShare">ابعت تعديلات اليوم واتساب</button>' : ''}</div>`;
   $('#bdChips').innerHTML = [['', 'الكل']].concat(Object.entries(TO).filter(([k]) => k !== 'all')).map(([k, v]) => `<button type="button" class="chip" data-to="${k}" aria-pressed="${k === bdTo}">${esc(v)}</button>`).join('');
   const list = S.alerts.filter(forMe);
   const act = list.filter(alertActive).sort((a,b) => (b.pin?1:0) - (a.pin?1:0) || (LRANK[a.lv] ?? 2) - (LRANK[b.lv] ?? 2) || (b.at||0) - (a.at||0));
