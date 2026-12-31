@@ -3989,6 +3989,7 @@ function posterText(date){
 }
 /* ---------- internal daily sheet (names, clinic description, time, case count; split by floor) ---------- */
 const IC = {ink:'#1f1a14', title:'#3c2a0e', slate:'#1a1a1a', teal:'#e86463', red:'#e86463', blue:'#111111', grid:'#cccccc', head:'#d9d9d9', pill:'#e86463', line:'#e86463'};
+const ISPDEPT = {'جراحة جهاز هضمي':'جراحة الجهاز الهضمي والمناظير'};
 const IDEPT = {'النساء والتوليد':'النسا', 'جراحة المسالك':'المسالك البولية', 'الأنف والأذن والحنجرة':'الأنف والأذن', 'الأشعة العادية والتلفزيونية':'الأشعة التلفزيونية'};
 const ILABEL = {'نساء وتوليد':'عيادة النسا والتوليد', 'سونار':'الأشعة التلفزيونية (سونار ودوبلر)', 'سونار 4D':'سونار 4D (فور دي)'};
 const IORDER = ['الأسنان','الأطفال','الباطنة','العلاج الطبيعي','الجراحة','العظام','الأنف والأذن','التخاطب','الرمد','الجلدية','النسا','المسالك البولية','القلب والإيكو','الروماتيزم والمناعة','الصدر والحساسية','الأشعة التلفزيونية','التحاليل الطبية','الأشعة العادية','المخ والأعصاب','التغذية العلاجية','الطب النفسي','أمراض الدم','الأورام'];
@@ -4018,7 +4019,7 @@ function inDayData(date){
   const add = (fl, dept, r) => { fl = flName(fl || NOFL); const F0 = floors[fl] = floors[fl] || {}; (F0[dept] = F0[dept] || []).push(r); };
   daySlots(date).forEach(s => {
     if(s.sp === NOSP) return;
-    const m = PSP[s.sp] || [s.sp, s.sp], dept = IDEPT[m[0]] || m[0];
+    const m = PSP[s.sp] || [s.sp, s.sp], dept = ISPDEPT[s.sp] || IDEPT[m[0]] || m[0];
     let who = iName(doc(s.d).n), red = false;
     if(s.st?.k === 'sub'){ who = iName(s.st.sub); }
     else if(s.st?.k === 'abs'){ red = 'abs'; }
