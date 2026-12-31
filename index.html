@@ -1294,6 +1294,65 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
 <style id="icofix">
 .top .brand small::before{background-size:17px 17px,100% 100%!important;background-repeat:no-repeat!important;background-position:center!important}
 </style>
+<style id="tdch">
+#tdCh .tx-list{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+#tdCh .tx-row{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"b m" ". w";align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);position:relative;background:#fff}
+#tdCh .tx-row:first-child{border-top:0}
+#tdCh .tx-row::before{content:"";position:absolute;inset-block:10px;inset-inline-start:0;width:4px;border-radius:0 4px 4px 0;background:var(--k)}
+#tdCh .tx-b{grid-area:b;align-self:start;justify-self:start;font-size:13px;font-weight:800;color:var(--k);background:color-mix(in srgb,var(--k) 11%,#fff);padding:5px 10px;border-radius:8px;white-space:nowrap}
+#tdCh .tx-m{grid-area:m;display:grid;gap:2px;min-width:0}
+#tdCh .tx-m b{font-size:16px;font-weight:800;color:var(--ink)}
+#tdCh .tx-m span{font-size:14px;color:#3b3640;cursor:pointer}
+#tdCh .tx-m em{font-style:normal;font-weight:800;color:var(--k)}
+#tdCh .tx-m small{font-size:12px;color:var(--mute)}
+#tdCh .tx-w{grid-area:w;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:-6px}
+#tdCh .tx-w b{font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap}
+#tdCh .tx-w span{font-size:12px;color:var(--mute)}
+@media (max-width:640px){
+ #tdCh .tx-row{grid-template-areas:"b b" "m m" "w w";gap:6px}
+ #tdCh .tx-w{margin-top:0}
+}
+</style>
+<style id="tdch2">
+#tdCh .tc-list{display:grid;gap:10px}
+#tdCh .tc{position:relative;border-radius:16px;padding:14px 16px 12px;background:linear-gradient(180deg,color-mix(in srgb,var(--k) 7%,#fff),#fff 85%);border:1px solid color-mix(in srgb,var(--k) 22%,#fff);box-shadow:0 1px 2px #0000000a}
+#tdCh .tc::before{content:"";position:absolute;inset-block:14px;inset-inline-start:-1px;width:4px;border-radius:0 4px 4px 0;background:var(--k)}
+#tdCh .tc-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#tdCh .tc-b{font-size:12px;font-weight:800;color:#fff;background:var(--k);padding:4px 10px;border-radius:999px}
+#tdCh .tc-sp{font-size:17px;font-weight:800;color:var(--ink);flex:1;min-width:0}
+#tdCh .tc-t{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:800;color:var(--ink);background:#fff;border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap}
+#tdCh .tc-t svg{width:14px;height:14px;color:var(--k)}
+#tdCh .tc-body{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-top:12px}
+#tdCh .tc-chip{display:inline-flex;align-items:center;gap:7px;font-size:14.5px;font-weight:700;padding:6px 12px 6px 14px;border-radius:12px;cursor:pointer}
+#tdCh .tc-chip i{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#tdCh .tc-chip i svg{width:12px;height:12px}
+#tdCh .tc-chip.off{background:#f6f2f3;color:#6b6168}
+#tdCh .tc-chip.off i{background:#e9dfe3;color:#a33a3a}
+#tdCh .tc-chip.on{background:color-mix(in srgb,var(--k) 12%,#fff);color:color-mix(in srgb,var(--k) 85%,#000)}
+#tdCh .tc-chip.on i{background:var(--k);color:#fff}
+#tdCh .tc-arw{font-size:18px;font-weight:800;color:var(--k)}
+#tdCh .tc-msg{font-size:14px;font-weight:700;color:var(--k)}
+#tdCh .tc-f{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;padding-top:9px;border-top:1px dashed color-mix(in srgb,var(--k) 25%,#ddd);font-size:12.5px;color:var(--mute)}
+#tdCh .tc-f span{display:inline-flex;align-items:center;gap:5px}
+#tdCh .tc-f svg{width:14px;height:14px}
+#tdCh .tc-list{gap:7px}
+#tdCh .tc{padding:9px 12px 9px;border-radius:13px}
+#tdCh .tc::before{inset-block:9px}
+#tdCh .tc-h{gap:8px}
+#tdCh .tc-b{font-size:11.5px;padding:3px 9px}
+#tdCh .tc-sp{font-size:15.5px}
+#tdCh .tc-t{font-size:12.5px;padding:3px 9px}
+#tdCh .tc-body{margin-top:7px;gap:6px 8px}
+#tdCh .tc-chip{font-size:13.5px;padding:4px 10px 4px 12px;border-radius:10px}
+#tdCh .tc-chip i{width:17px;height:17px}
+#tdCh .tc-chip i svg{width:10px;height:10px}
+#tdCh .tc-arw{font-size:16px}
+#tdCh .tc-msg{font-size:13px}
+#tdCh .tc-f{margin:0;margin-inline-start:auto;padding:0;border:0;font-size:12px;gap:2px 10px}
+#tdCh .tc-f svg{width:13px;height:13px}
+@media (max-width:640px){#tdCh .tc-f{margin-inline-start:0;flex-basis:100%}}
+@media (max-width:640px){#tdCh .tc-sp{order:3;flex-basis:100%}#tdCh .tc-t{margin-inline-start:auto}}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -4682,13 +4741,21 @@ function renderToday(){
   const liveN = list.filter(s => s.st?.k !== 'abs' && s.s <= hm && hm < s.e).length;
   $('#tdNow').innerHTML = `<b>${esc(fmtT(hm))}</b>${liveN ? liveN + ' عيادة شغالة دلوقتي' : 'مفيش عيادات شغالة دلوقتي'}`;
   const loc = s => [s.r, floorOf(s.r)].filter(Boolean).join(' · ');
-  const chRows = chs.map(s => { const d = doc(s.d), f = d.g === 'f', k = s.st.k;
-    const lab = k === 'abs' ? (s.ch?.t === 'vac' ? 'إجازة' : f ? 'معتذرة' : 'معتذر') : k === 'sub' || k === 'cover' ? 'بديل' : k === 'late' ? 'تأخير' : 'ميعاد متغير';
-    const line = k === 'cover' ? `${d.n} ${s.st.txt}` : k === 'sub' ? `${s.st.sub} بدل ${d.n}` : k === 'late' ? `${d.n} · ${s.st.txt}` : k === 'time' ? `${d.n} · الميعاد بقى ${range(s.s, s.e)}` : `${d.n} · العيادة مش هتنعقد`;
-    return `<div class="td-r"><span class="badge b-${k === 'cover' ? 'sub' : k}">${lab}</span><strong class="dlink" data-doc="${esc(s.d)}">${esc(line)}</strong><small>${esc(s.sp)} · ${esc(range(s.s, s.e))}${loc(s) ? ' · ' + esc(loc(s)) : ''}${s.ch?.note ? ' · ' + esc(s.ch.note) : ''}</small></div>`; })
-    .concat(joined.map(c => `<div class="td-r"><span class="badge b-new">انضمام</span><strong class="dlink" data-doc="${esc(c.d)}">${esc(doc(c.d).n)}</strong><small>${esc(doc(c.d).sp || '')} · أول يوم اليوم</small></div>`))
-    .concat(left.map(c => `<div class="td-r"><span class="badge b-abs">آخر يوم</span><strong class="dlink" data-doc="${esc(c.d)}">${esc(doc(c.d).n)}</strong><small>${esc(doc(c.d).sp || '')}</small></div>`));
-  $('#tdCh').innerHTML = chRows.length ? chRows.join('') : '<p class="td-empty">مفيش اعتذارات ولا تعديلات اليوم. كل العيادات حسب الجدول.</p>';
+  const TB = {abs:['مش هتنعقد','#c0392b'], vac:['إجازة','#9c1340'], sub:['بديل','#1f7a4d'], late:['تأخير','#b86e00'], time:['ميعاد جديد','#6a3fb5'], new:['انضمام','#1d5fa8'], left:['آخر يوم','#5f6368']};
+  const IX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>', IOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>', IPIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>', ICLK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  const chip = (cls, ico, txt, id) => `<span class="tc-chip ${cls} dlink" data-doc="${esc(id)}"><i>${ico}</i>${txt}</span>`;
+  const tx = (k, sp, body, when, room, note) => { const [bt, bc] = TB[k] || TB.abs; return `<div class="tc" style="--k:${bc}"><div class="tc-h"><span class="tc-b">${bt}</span><b class="tc-sp">${esc(sp)}</b>${when ? `<span class="tc-t">${ICLK}${esc(when)}</span>` : ''}</div><div class="tc-body">${body}${room || note ? `<span class="tc-f">${room ? `<span>${IPIN}${esc(room)}</span>` : ''}${note ? `<span>${esc(note)}</span>` : ''}</span>` : ''}</div></div>`; };
+  const ARW = '<span class="tc-arw" aria-hidden="true">←</span>';
+  const chRows = chs.map(s => { const d = doc(s.d), f = d.g === 'f', k = s.st.k, w = range(s.s, s.e), r = loc(s), n = s.ch?.note || '';
+    const off = chip('off', IX, esc(d.n), s.d);
+    if(k === 'abs'){ const vac = s.ch?.t === 'vac'; return tx(vac ? 'vac' : 'abs', s.sp, off + `<span class="tc-msg">${vac ? 'في إجازة' : (f ? 'معتذرة' : 'معتذر')}</span>`, w, r, n); }
+    if(k === 'sub') return tx('sub', s.sp, off + ARW + chip('on', IOK, esc(s.st.sub), s.ch?.sub || s.d), w, r, n);
+    if(k === 'cover') return tx('sub', s.sp, chip('off', IX, esc(s.st.txt.replace('بدل ', '')), s.d) + ARW + chip('on', IOK, esc(d.n), s.d), w, r, n);
+    if(k === 'late') return tx('late', s.sp, chip('on', ICLK, esc(d.n), s.d) + `<span class="tc-msg">${esc(s.st.txt)}</span>`, w, r, n);
+    return tx('time', s.sp, chip('on', ICLK, esc(d.n), s.d) + `<span class="tc-msg">الميعاد بقى ${esc(w)}</span>`, w, r, n); })
+    .concat(joined.map(c => tx('new', doc(c.d).sp || '', chip('on', IOK, esc(doc(c.d).n), c.d) + '<span class="tc-msg">أول يوم في المجمع</span>', '', '', '')))
+    .concat(left.map(c => tx('left', doc(c.d).sp || '', chip('off', IX, esc(doc(c.d).n), c.d) + '<span class="tc-msg">آخر يوم في المجمع</span>', '', '', '')));
+  $('#tdCh').innerHTML = chRows.length ? '<div class="tc-list">' + chRows.join('') + '</div>' : '<p class="td-empty">مفيش اعتذارات ولا تعديلات اليوم. كل العيادات حسب الجدول.</p>';
   $('#tdChImg').hidden = !chs.length;
   $('#tdList').innerHTML = list.length ? list.map(s => { const d = doc(s.d), st = s.st ? `<span class="badge b-${s.st.k}">${esc(s.st.txt)}</span>` : '';
     const cls = s.st?.k === 'abs' ? 'cancelled' : s.e <= hm ? 'td-done' : s.s <= hm ? 'td-live' : '';
