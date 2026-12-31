@@ -1283,6 +1283,17 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
  #bdToday .tx-b{grid-area:b} #bdToday .tx-m{grid-area:m} #bdToday .tx-w{grid-area:w;grid-auto-flow:column;align-items:baseline;gap:8px}
 }
 </style>
+<style id="toptv">
+#tabTv{display:none!important}
+.top .top-tv{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--brand2,#5c1530);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.top .top-tv[hidden]{display:none}
+.top .top-tv svg{width:17px;height:17px}
+.top .top-tv:hover{background:var(--tint,#f7e6ed)}
+@media (max-width:760px){.top .top-tv span{display:none}.top .top-tv{width:36px;padding:0;justify-content:center}}
+</style>
+<style id="icofix">
+.top .brand small::before{background-size:17px 17px,100% 100%!important;background-repeat:no-repeat!important;background-position:center!important}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -1334,6 +1345,7 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
   <div class="brand"><div><small>جدول العيادات / <span id="crumb">جدول اليوم</span></small><h1 id="pageTitle">جدول اليوم</h1></div></div>
   <div class="ctrls">
     <div class="seg mode-switch" role="group" aria-label="نسخة الجدول"><button type="button" id="mIn" aria-pressed="true">داخلي</button><button type="button" id="mPub" aria-pressed="false">نسخة الجمهور</button></div>
+    <a href="?tv" target="_blank" rel="noopener" id="topTv" class="top-tv" title="شاشة العرض (تفتح في تاب جديد)" aria-label="شاشة العرض"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>شاشة العرض</span></a>
     <span class="sync"><span class="dot" id="syncDot"></span><span id="syncTxt">جارٍ التحميل…</span></span>
     <button type="button" class="btn ghost sm auth-btn" id="authBtn" hidden>تسجيل الدخول</button>
   </div>
@@ -2661,7 +2673,7 @@ function render(){
   $('#tabAdmin').hidden = !(S.canEdit || S.canChange) || pub(); $('#changeAction').hidden = !(S.canEdit || S.canChange) || pub();
   if(S.canEdit){ $('#admStats').hidden = !!S.admSec; $('#admTiles').hidden = !!S.admSec; $('#admBack').hidden = !S.admSec; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== S.admSec || ((p.id === 'accPanel' || p.id === 'logPanel') && !S.fb)); document.querySelectorAll('#v-manage .adm-tile').forEach(t => t.hidden = (t.dataset.sec === 'accPanel' || t.dataset.sec === 'logPanel') && !S.fb); }
   else { $('#admTiles').hidden = true; $('#admBack').hidden = true; document.querySelectorAll('#v-manage .panel').forEach(p => p.hidden = p.id !== 'chPanel'); }
-  $('#tabBoard').hidden = pub(); $('#tabStats').hidden = pub(); $('#tabHj').hidden = pub(); $('#tabTv').hidden = pub(); $('#tabRooms').hidden = true; $('#tabToday').hidden = pub(); $('#tabGuide').hidden = pub(); document.querySelectorAll('.tabs .tgrp').forEach(g => g.hidden = pub()); if(S.view === 'guide'){ if(pub()){ S.view = 'day'; return render(); } renderGuide(); } if(S.view === 'today' && pub()){ S.view = 'day'; return render(); } $('#tabReply').hidden = pub(); $('#tabTeam').hidden = pub(); $('#tabPost').hidden = !S.canEdit || pub();
+  $('#tabBoard').hidden = pub(); $('#tabStats').hidden = pub(); $('#tabHj').hidden = pub(); $('#tabTv').hidden = true; $('#topTv').hidden = pub(); $('#tabRooms').hidden = true; $('#tabToday').hidden = pub(); $('#tabGuide').hidden = pub(); document.querySelectorAll('.tabs .tgrp').forEach(g => g.hidden = pub()); if(S.view === 'guide'){ if(pub()){ S.view = 'day'; return render(); } renderGuide(); } if(S.view === 'today' && pub()){ S.view = 'day'; return render(); } $('#tabReply').hidden = pub(); $('#tabTeam').hidden = pub(); $('#tabPost').hidden = !S.canEdit || pub();
   $('#crumb').textContent = TITLES[S.view]; $('#pageTitle').textContent = TITLES[S.view];
   fillSpecSelect($('#wkSpec'), S.wkSpec); fillSpecSelect($('#daySpec'), S.daySpec);
   document.querySelectorAll('#grpSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === S.group)));
