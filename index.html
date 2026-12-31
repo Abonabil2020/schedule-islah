@@ -1359,6 +1359,9 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
 #tdList .td-hr span{font-size:12.5px;font-weight:800;color:var(--brand,#8e2448);background:var(--tint,#f7e6ed);padding:3px 12px;border-radius:999px;white-space:nowrap}
 #tdList .td-hr::after{content:"";flex:1;height:1px;background:var(--line)}
 </style>
+<style id="tdbtns">
+#v-today #tdSheet[hidden]{display:none!important}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -1444,7 +1447,7 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
   </section>
   <section class="view" id="v-today">
     <div class="bar"><div><div class="eyebrow">للاستقبال والتمريض وفريق العمل</div><h2>اليوم في المجمع</h2><p class="note">الاعتذارات وجدول اليوم وتفاصيل الأدوار والتنبيهات في صفحة واحدة، وبتتحدّث لوحدها مع أي تعديل.</p></div>
-      <div class="ctrls"><button type="button" class="btn" id="tdChImg">صورة تعديلات اليوم</button><button type="button" class="btn ghost" id="tdSheet">صورة الشيت الداخلي</button><button type="button" class="btn ghost" id="tdPoster">صورة الجدول للناس</button></div></div>
+      <div class="ctrls"><button type="button" class="btn" id="tdPoster">جدول الجمهور خارجي</button><button type="button" class="btn ghost" id="tdTeam">جدول الفريق داخلي</button><button type="button" class="btn ghost" id="tdChImg">صورة تعديلات اليوم</button><button type="button" class="btn ghost" id="tdSheet" hidden>صورة الشيت الداخلي</button></div></div>
     <div class="day-hero td-hero"><div><span class="eyebrow">اليوم</span><h3 id="tdDate"></h3><p id="tdSub"></p></div><div class="td-now" id="tdNow"></div></div>
     <div class="panel tds" id="tdSum"></div>
     <div class="td-cols">
@@ -4781,6 +4784,7 @@ function renderToday(){
 }
 $('#tdChImg').onclick = () => { S.date = todayStr(); openShare('chday'); };
 $('#tdSheet').onclick = () => { S.date = todayStr(); openShare('sheet', dayShareList()); };
+$('#tdTeam').onclick = () => { S.date = todayStr(); openShare('day', dayShareList()); };
 $('#tdPoster').onclick = () => { const m = S.mode; openShare('poster', todayStr()); };
 setInterval(() => { if(S.view === 'today' && document.visibilityState === 'visible') renderToday(); if(S.view === 'rooms' && document.visibilityState === 'visible') renderRooms(); }, 60000);
 
