@@ -1214,6 +1214,56 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
 <style id="daysrch">.dq-box{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:42px;min-width:240px;box-shadow:var(--shadow)}.dq-box svg{width:18px;height:18px;color:#8a3a57;flex:none}.dq-box input{border:0!important;outline:0;box-shadow:none!important;background:transparent;padding:0!important;min-height:40px!important;flex:1;font:inherit;font-size:14px;color:#2a0a17!important;-webkit-text-fill-color:#2a0a17!important}.dq-box input::placeholder{color:#9a8a92!important;-webkit-text-fill-color:#9a8a92!important}.dq-box:focus-within{border-color:#a3264a}@media(max-width:600px){.dq-box{min-width:0;width:100%;order:-1}}</style>
 <style id="dayteam">#v-day #dayShare{background:#f7e6ec!important;border:1.5px solid #c98aa0!important;color:#6b1f3b!important;font-weight:800;box-shadow:none!important}#v-day #dayShare svg{color:#a3264a}#v-day #dayShare:hover{background:#f1d6df!important}</style>
 <style id="dayhead2">#v-day .bar{margin-bottom:10px;gap:8px}#v-day .bar h2{display:none}#v-day .bar .ctrls{display:flex!important;flex-wrap:wrap;gap:8px;width:100%;align-items:center}#v-day #dayDate,#v-day #daySpec{min-height:40px!important;height:40px;padding:0 12px;border-radius:10px;font-size:14px;width:auto;flex:0 0 auto}#v-day #daySpec{min-width:170px}#v-day .day-share{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto;grid-column:auto}#v-day .day-share .btn{min-height:40px;padding:6px 14px;font-size:13.5px;border-radius:10px}#v-day .day-hero{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:14px 20px!important;margin-bottom:12px}#v-day .dh-t h3{font-size:23px!important;margin:2px 0 0;white-space:nowrap}#v-day .dh-t p{font-size:12px;opacity:.85}#v-day .dh-m{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important;margin:0!important;background:#ffffff14;border:1px solid #ffffff26;border-radius:12px;position:relative;z-index:1}#v-day .dh-m .metric{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:8px 14px!important;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"n l" "n s";align-items:center;gap:0 10px;color:#fff}#v-day .dh-m .metric+.metric{border-inline-start:1px solid #ffffff26!important}#v-day .dh-m .metric strong{grid-area:n;color:#fff!important;font-size:24px!important;line-height:1}#v-day .dh-m .metric>span{grid-area:l;color:#fff;font-size:12.5px}#v-day .dh-m .metric small{grid-area:s;color:#f3dfe7;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v-day .dh-m .metric:not(.go) small{display:none}#v-day .dh-m .metric:not(.go){grid-template-areas:"n l"}#v-day .dh-m .metric>span{white-space:nowrap}#v-day .dh-m .metric.attention strong{color:#ffd48a!important}#v-day .dh-m .metric.go{cursor:pointer;background:#ffb4471f!important}#v-day .dh-m .metric.go small{color:#ffd48a;text-decoration:underline}#v-day .date-nav button{min-height:36px!important;padding:4px 12px!important;font-size:14px}#v-day .date-nav button:first-child,#v-day .date-nav button:last-child{font-size:20px}@media(max-width:1100px){#v-day .day-hero{grid-template-columns:1fr auto}#v-day .dh-m{grid-column:1/-1;grid-row:2}}@media(max-width:600px){#v-day .bar .ctrls{display:grid!important;grid-template-columns:1fr 1fr}#v-day .day-share{margin:0;flex-wrap:nowrap;overflow-x:auto;grid-column:1/-1;width:100%}#v-day #dayDate,#v-day #daySpec{flex:1 1 40%;min-width:0}#v-day .dh-m{grid-template-columns:repeat(2,minmax(0,1fr))}#v-day .dh-m .metric:nth-child(3){border-inline-start:0!important}#v-day .dh-m .metric:nth-child(n+3){border-top:1px solid #ffffff26!important}#v-day .dh-t h3{font-size:20px!important}#v-day .dh-m .metric strong{font-size:20px!important}}</style>
+<style id="cxlist">
+#chList .cx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+#chList .cx-chips button{font:inherit;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+#chList .cx-chips button i{width:9px;height:9px;border-radius:50%;background:var(--k)}
+#chList .cx-chips button b{font-size:12px;color:var(--mute);font-weight:700}
+#chList .cx-chips button.on{background:var(--brand2,#5c1530);border-color:transparent;color:#fff}
+#chList .cx-chips button.on b{color:#f3d6e0}
+#chList .cx-chips button.on i{box-shadow:0 0 0 2px #fff}
+#chList .cx-sec{margin:0 0 22px}
+#chList .cx-h{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:19px;font-weight:800;color:var(--ink)}
+#chList .cx-h small{font-size:13px;font-weight:500;color:var(--mute)}
+#chList .cx-n{font-size:12px;font-weight:800;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:var(--tint,#f7e6ed);color:var(--brand,#8e2448);display:inline-flex;align-items:center;justify-content:center}
+#chList .cx-list{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#chList .cx-row{display:grid;grid-template-columns:104px 1fr auto auto;align-items:center;gap:16px;padding:14px 18px;border-top:1px solid var(--line);position:relative}
+#chList .cx-row:first-child{border-top:0}
+#chList .cx-row::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;width:4px;border-radius:0 4px 4px 0;background:var(--k)}
+#chList .cx-tag{justify-self:start;font-size:13px;font-weight:800;color:var(--k);background:color-mix(in srgb,var(--k) 11%,#fff);padding:5px 11px;border-radius:8px;white-space:nowrap}
+#chList .cx-main{min-width:0}
+#chList .cx-who{font-size:17px;font-weight:800;color:var(--ink);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+#chList .cx-sp{font-size:13px;font-weight:600;color:var(--mute)}
+#chList .cx-line{font-size:14px;color:#3b3640;margin-top:3px;line-height:1.6}
+#chList .cx-note{font-size:13px;color:var(--mute);margin-top:2px}
+#chList .cx-when{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:112px;text-align:end}
+#chList .cx-when b{font-size:14px;font-weight:800;color:var(--ink)}
+#chList .cx-when span{font-size:12px;color:var(--mute)}
+#chList .cx-bar{display:block;width:100%;height:5px;border-radius:9px;background:#eee;margin-top:5px;overflow:hidden}
+#chList .cx-bar i{display:block;height:100%;background:var(--k);border-radius:9px}
+#chList .cx-act{display:flex;gap:6px}
+#chList .cx-ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#chList .cx-ib svg{width:17px;height:17px}
+#chList .cx-ib:hover{background:var(--tint,#f7e6ed);color:var(--brand,#8e2448);border-color:transparent}
+#chList .cx-ib.del:hover{background:#fdecec;color:#c0392b}
+#chList .cx-row.past{opacity:.62}
+#chList .cx-row.past:hover{opacity:1}
+#chList .cx-past{margin-top:8px}
+#chList .cx-past summary{cursor:pointer;font-size:17px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:10px;padding:6px 0 10px;list-style:none}
+#chList .cx-past summary::before{content:"‹";font-size:20px;transition:transform .2s;display:inline-block}
+#chList .cx-past[open] summary::before{transform:rotate(-90deg)}
+@media (max-width:760px){
+ #chList .cx-row{grid-template-columns:1fr auto;grid-template-areas:"tag act" "main main" "when when";gap:6px 10px;padding:12px 16px}
+ #chList .cx-tag{grid-area:tag}
+ #chList .cx-main{grid-area:main}
+ #chList .cx-when{grid-area:when;min-width:0;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 10px;text-align:start}
+ #chList .cx-when:empty{display:none}
+ #chList .cx-when .cx-bar{width:100%;margin-top:0}
+ #chList .cx-act{grid-area:act}
+ #chList .cx-ib{width:34px;height:34px}
+ #chList .cx-h small{display:none}
+}
+</style>
 </head>
 <body>
 <div id="tv" aria-live="polite">
@@ -1855,13 +1905,44 @@ function noticeHTML(c){
 }
 function renderChanges(){
   const t = todayStr();
+  const ANN = ['left','joined','back'];
   const sorted = [...S.changes].sort((a,b) => (b.created||0) - (a.created||0));
-  const isPast = c => (c.to || c.from) < t && !['left','joined','back'].includes(c.t) || (['left','joined','back'].includes(c.t) && c.from < t && (Date.parse(t) - Date.parse(c.from)) > 14*864e5);
+  const isPast = c => (c.to || c.from) < t && !ANN.includes(c.t) || (ANN.includes(c.t) && c.from < t && (Date.parse(t) - Date.parse(c.from)) > 14*864e5);
   const cur = sorted.filter(c => !isPast(c)), past = sorted.filter(isPast);
-  const block = (arr, cls) => '<div class="grid2">' + arr.map(c => `<div class="notice-wrap ${cls}">${noticeHTML(c)}<div class="notice-tools"><button type="button" class="btn sm" data-share="${esc(c.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>مشاركة</button><button type="button" class="btn ghost sm" data-dl="${esc(c.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>تحميل صورة</button>${S.canEdit ? `<button type="button" class="btn ghost sm" data-del="${esc(c.id)}">حذف</button>` : ''}</div></div>`).join('') + '</div>';
+  const f = S.chF || '', keep = c => !f || c.t === f;
+  const IC = {
+    share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+    dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>',
+    del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
+  };
+  const day = d => fmtDate(d).replace(/^[^،]+،\s*/, '');
+  const side = c => {
+    if(c.t === 'vac' && c.from <= t){
+      const all = Math.max(1, (Date.parse(c.to || c.from) - Date.parse(c.from)) / 864e5 + 1), done = (Date.parse(t) - Date.parse(c.from)) / 864e5 + 1, left = Math.round(all - done);
+      return `<div class="cx-when"><b>${left > 0 ? 'فاضل ' + left + (left > 10 ? ' يوم' : left === 1 ? ' يوم' : left === 2 ? ' يومين' : ' أيام') : 'آخر يوم'}</b><span>لحد ${esc(day(c.to || c.from))}</span><i class="cx-bar"><i style="width:${Math.min(100, Math.round(done / all * 100))}%"></i></i></div>`;
+    }
+    if(c.from > t) return `<div class="cx-when"><b>${esc(fmtDate(c.from).split('،')[0])}</b><span>${esc(day(c.from))}</span></div>`;
+    if(c.to && c.to !== c.from) return `<div class="cx-when"><b>لحد ${esc(fmtDate(c.to).split('،')[0])}</b><span>${esc(day(c.to))}</span></div>`;
+    return c.from === t ? '<div class="cx-when"></div>' : `<div class="cx-when"><b>${esc(fmtDate(c.from).split('،')[0])}</b><span>${esc(day(c.from))}</span></div>`;
+  };
+  const row = (c, cls) => {
+    const k = KIND[c.t] || KIND.absent, x = noticeText(c);
+    return `<div class="cx-row ${cls || ''}" style="--k:${k.c}"><span class="cx-tag">${k.t}</span><div class="cx-main"><div class="cx-who">${esc(x.person)}${x.sp ? `<span class="cx-sp">${esc(x.sp)}</span>` : ''}</div><div class="cx-line">${esc(x.line)}</div>${x.note ? `<div class="cx-note">${esc(x.note)}</div>` : ''}</div>${side(c)}<div class="cx-act"><button type="button" class="cx-ib" data-share="${esc(c.id)}" title="مشاركة" aria-label="مشاركة">${IC.share}</button><button type="button" class="cx-ib" data-dl="${esc(c.id)}" title="تحميل صورة" aria-label="تحميل صورة">${IC.dl}</button>${S.canEdit ? `<button type="button" class="cx-ib del" data-del="${esc(c.id)}" title="حذف" aria-label="حذف">${IC.del}</button>` : ''}</div></div>`;
+  };
+  const sec = (title, sub, arr, cls) => arr.length ? `<section class="cx-sec"><h3 class="cx-h">${title}<span class="cx-n">${arr.length}</span>${sub ? `<small>${sub}</small>` : ''}</h3><div class="cx-list">${arr.map(c => row(c, cls)).join('')}</div></section>` : '';
+  const byFrom = (a, b) => a.from.localeCompare(b.from), byTo = (a, b) => (a.to || a.from).localeCompare(b.to || b.from);
+  const C = cur.filter(keep);
+  const today = C.filter(c => !ANN.includes(c.t) && c.t !== 'vac' && c.from <= t).sort(byFrom);
+  const vac = C.filter(c => c.t === 'vac' && c.from <= t).sort(byTo);
+  const next = C.filter(c => !ANN.includes(c.t) && c.from > t).sort(byFrom);
+  const ann = C.filter(c => ANN.includes(c.t)).sort(byFrom);
+  const kinds = Object.keys(KIND).filter(k => cur.some(c => c.t === k));
+  const chips = cur.length ? `<div class="cx-chips" role="group" aria-label="نوع التعديل"><button type="button" data-chf=""${!f ? ' class="on"' : ''}>الكل <b>${cur.length}</b></button>${kinds.map(k => `<button type="button" data-chf="${k}" style="--k:${KIND[k].c}"${f === k ? ' class="on"' : ''}><i></i>${KIND[k].t} <b>${cur.filter(c => c.t === k).length}</b></button>`).join('')}</div>` : '';
   $('#vacImg').hidden = pub() && !vacList().length;
-  $('#chList').innerHTML = (cur.length ? block(cur,'') : '<div class="empty">مفيش تعديلات سارية دلوقتي.</div>') +
-    (past.length ? `<details style="margin-top:22px"><summary class="disp" style="cursor:pointer;font-size:18px">تعديلات خلصت (${past.length})</summary><div style="margin-top:12px">${block(past,'past')}</div></details>` : '');
+  const P = past.filter(keep);
+  $('#chList').innerHTML = chips + ((today.length + vac.length + next.length + ann.length) ? sec('النهارده', 'اعتذارات وتأخير وتغيير مواعيد', today) + sec('في إجازة دلوقتي', '', vac) + sec('جاية', 'متسجلة لأيام جاية', next) + sec('إعلانات', 'انضمام ومغادرة ورجوع', ann) : '<div class="empty">مفيش تعديلات سارية دلوقتي.</div>') +
+    (P.length ? `<details class="cx-past"><summary>تعديلات خلصت <span class="cx-n">${P.length}</span></summary><div class="cx-list">${P.map(c => row(c, 'past')).join('')}</div></details>` : '');
+  $('#chList').querySelectorAll('[data-chf]').forEach(bt => bt.onclick = () => { S.chF = bt.dataset.chf; renderChanges(); });
 }
 
 /* ---------- admin ---------- */
