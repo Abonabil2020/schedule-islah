@@ -5190,7 +5190,7 @@ b.addEventListener('click',()=>{
   if(al){ const box = al.closest('.panel'); const sync = () => { box.hidden = !al.querySelector('.td-al'); }; new MutationObserver(sync).observe(al, {childList:true, subtree:true}); sync(); }
   // rooms: folded by default, opened on demand (remembered on this device)
   const rm = v.querySelector('.td-rooms');
-  if(rm){
+  if(0 && rm){
     const K = 'islah-td-rooms', w = document.createElement('div'); w.className = 'td-rtogw';
     w.innerHTML = '<button type="button" class="td-rtog" aria-expanded="false"><h3>العيادات والحجرات</h3><i>اعرضها</i></button>';
     rm.insertBefore(w, rm.firstChild);
@@ -5231,5 +5231,30 @@ function zoomImg(url){
 #imgZoom.big img{max-width:none;max-height:none;width:min(1600px,200vw);cursor:zoom-out}
 #imgZoom .iz-x{position:absolute;top:12px;inset-inline-start:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#5a1530;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px #0006}
 #imgZoom .iz-h{color:#f3dfe7;font-size:12.5px;text-align:center;padding:8px}
+</style>
+<script id="tdnav">
+(function(){
+  const v = document.getElementById('v-today'); if(!v) return;
+  const hero = v.querySelector('.td-hero'); if(!hero) return;
+  const T = [['#tdSum','ملخص التغييرات'], ['#tdCh','اعتذارات وتعديلات اليوم'], ['#tdList','تسلسل زمني للعيادات'], ['.td-rooms','العيادات والحجرات']];
+  const nav = document.createElement('nav'); nav.className = 'td-nav'; nav.setAttribute('aria-label', 'أقسام الصفحة');
+  nav.innerHTML = '<span>في الصفحة دي:</span>' + T.map(([q, t], i) => `<button type="button" data-go="${i}">${t}<i aria-hidden="true">↓</i></button>`).join('');
+  hero.after(nav);
+  nav.onclick = e => { const b = e.target.closest('[data-go]'); if(!b) return; const el = v.querySelector(T[+b.dataset.go][0]); const box = el && (el.closest('.panel') || el); if(box){ box.scrollIntoView({behavior:'smooth', block:'start'}); box.classList.remove('td-flash'); void box.offsetWidth; box.classList.add('td-flash'); } };
+  document.querySelectorAll('#v-today .td-rmh h3').forEach(h => h.style.display = '');
+})();
+</script>
+<style id="tdnavcss">
+#v-today .td-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+#v-today .td-nav>span{font-size:13px;font-weight:700;color:var(--mute)}
+#v-today .td-nav button{font:inherit;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--brand2,#5c1530);cursor:pointer}
+#v-today .td-nav button i{font-style:normal;font-size:12px;color:var(--brand,#8e2448)}
+#v-today .td-nav button:hover{background:var(--tint,#f7e6ed);border-color:transparent}
+#v-today .td-flash{animation:tdFlash 1.4s ease}
+@keyframes tdFlash{0%,40%{box-shadow:0 0 0 3px color-mix(in srgb,var(--brand,#8e2448) 45%,transparent)}100%{box-shadow:none}}
+#v-today .td-rooms .td-rtogw{display:none}
+#v-today .td-rooms.td-closed>*{display:revert}
+#v-today .panel{scroll-margin-top:90px}
+@media (max-width:640px){#v-today .td-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#v-today .td-nav button{white-space:nowrap}#v-today .td-nav>span{display:none}}
 </style>
 </body></html>
