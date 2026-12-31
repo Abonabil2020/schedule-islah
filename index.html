@@ -4021,9 +4021,9 @@ function inDayData(date){
     const m = PSP[s.sp] || [s.sp, s.sp], dept = IDEPT[m[0]] || m[0];
     let who = iName(doc(s.d).n), red = false;
     if(s.st?.k === 'sub'){ who = iName(s.st.sub); }
-    else if(s.st?.k === 'abs'){ who = 'معتذر'; red = true; }
+    else if(s.st?.k === 'abs'){ red = 'abs'; }
     const ds = s.ds ? (s.ds.includes(ECG) ? 'فترة ' + ECG : 'عيادة ' + s.ds.replace(/^عيادة\s+/, '')) : (ILABEL[s.sp] || 'عيادة ' + m[1]);
-    add(floorOf(s.r), dept, {who, red, ds, t: iTime(s.s, s.e), n: s.n || '', s: s.s});
+    add(floorOf(s.r), dept, {who, red: red === true, ds, t: red === 'abs' ? (doc(s.d).g === 'f' ? 'معتذرة' : 'معتذر') : iTime(s.s, s.e), tred: red === 'abs', n: s.n || '', s: s.s});
   });
   physRows(w).forEach(p => add(p.fl || 'الدور الأرضي', 'العلاج الطبيعي', {who: p.k || 'جلسات', svc: 1, ds: (p.t.startsWith('جلسات') ? '' : 'عيادة ') + p.t + (p.g === 'f' ? ' (أخصائية)' : ' (أخصائي)'), t: iTime(p.s, p.e), n: '', s: p.s || '99'}));
   if(0) (D.empty || []).filter(x => x.svc && x.w === w).forEach(x => add('الدور الأرضي', 'العلاج الطبيعي', {who: /كشف/.test(x.sp) ? 'كشف' : 'جلسات', svc: 1, ds: 'عيادة العلاج الطبيعي للرجال (أخصائي)', t: iTime(x.s, x.e), n: '', s: x.s}));
@@ -4080,7 +4080,7 @@ async function inDayCanvas(date){
       ctx.font = F(700, r.dfs || 14); ctx.fillStyle = IC.ink; const L = r.L || wrapText(ctx, r.ds, xs[1][1] - 12);
       L.forEach((l, j) => ctx.fillText(l, xs[1][0] + xs[1][1] / 2, mid + 1 - (L.length - 1) * 8.5 + j * 17));
       // time
-      if(r.t){ let tf = 17; ctx.font = F(700, tf); while(tf > 12 && ctx.measureText(r.t).width > xs[2][1] - 16){ tf -= .5; ctx.font = F(700, tf); } ctx.fillStyle = IC.ink; ctx.fillText(r.t, xs[2][0] + xs[2][1] / 2, mid + 1); }
+      if(r.t){ let tf = 17; ctx.font = F(700, tf); while(tf > 12 && ctx.measureText(r.t).width > xs[2][1] - 16){ tf -= .5; ctx.font = F(700, tf); } ctx.fillStyle = r.tred ? IC.red : IC.ink; ctx.fillText(r.t, xs[2][0] + xs[2][1] / 2, mid + 1); }
       // count
       if(r.n){ const bw = 38, bx = xs[3][0] + xs[3][1] / 2 - bw / 2; ctx.fillStyle = IC.pill; rrect(ctx, bx, mid - 12, bw, 24, 5); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = F(700, 16); ctx.fillText(String(r.n), bx + bw / 2, mid + 1); }
       yy += h;
