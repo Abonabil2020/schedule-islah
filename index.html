@@ -3725,12 +3725,13 @@ async function openShare(kind, payload){
     <div class="sh-actions">
       <button type="button" class="btn" id="shNative"${navigator.share ? '' : ' hidden'}>مشاركة</button>
       <a class="btn ghost" id="shWa" href="${wa}" target="_blank" rel="noopener">واتساب</a>
-      <button type="button" class="btn ghost" id="shCopy">نسخ النص</button>
+      <button type="button" class="btn ghost" id="shCopyImg">نسخ الصورة</button>
       <button type="button" class="btn ghost" id="shSave">حفظ الصورة</button>
     </div>
     <p class="note sh-hint">لو زرار الحفظ مااشتغلش: اضغط مطوّل على الصورة في الموبايل، أو كليك يمين ← حفظ الصورة في الكمبيوتر.</p>
     <button type="button" class="btn x" id="ovX">اقفل</button></div>`;
-  $('#shCopy').onclick = () => copyText(text);
+  $('#shCopyImg').onclick = () => copyImg(cv);
+  $('#ovIn .sh-img').onclick = () => zoomImg(url);
   $('#shSave').onclick = () => saveCanvas(cv, name);
   $('#shNative').onclick = async () => {
     try{
@@ -3987,7 +3988,7 @@ function posterText(date){
   return parts.join('\n');
 }
 /* ---------- internal daily sheet (names, clinic description, time, case count; split by floor) ---------- */
-const IC = {ink:'#111111', title:'#252d2d', slate:'#32393f', teal:'#00877f', red:'#d63c36', blue:'#183868', grid:'#bfc3c5', head:'#d0d2d2', pill:'#e24e48', line:'#2c8080'};
+const IC = {ink:'#1f1a14', title:'#3c2a0e', slate:'#1a1a1a', teal:'#e86463', red:'#e86463', blue:'#111111', grid:'#cccccc', head:'#d9d9d9', pill:'#e86463', line:'#e86463'};
 const IDEPT = {'النساء والتوليد':'النسا', 'جراحة المسالك':'المسالك البولية', 'الأنف والأذن والحنجرة':'الأنف والأذن', 'الأشعة العادية والتلفزيونية':'الأشعة التلفزيونية'};
 const ILABEL = {'نساء وتوليد':'عيادة النسا والتوليد', 'سونار':'الأشعة التلفزيونية (سونار ودوبلر)', 'سونار 4D':'سونار 4D (فور دي)'};
 const IORDER = ['الأسنان','الأطفال','الباطنة','العلاج الطبيعي','الجراحة','العظام','الأنف والأذن','التخاطب','الرمد','الجلدية','النسا','المسالك البولية','القلب والإيكو','الروماتيزم والمناعة','الصدر والحساسية','الأشعة التلفزيونية','التحاليل الطبية','الأشعة العادية','المخ والأعصاب','التغذية العلاجية','الطب النفسي','أمراض الدم','الأورام'];
@@ -4036,18 +4037,18 @@ function inDayData(date){
 async function inDayCanvas(date){
   await fontsReady();
   const W = 1080, P = 18, GAP = 16, colW = (W - 2 * P - GAP) / 2;
-  const CW = [130, 176, 118];               // doctor, description, time (from the right); count takes the rest
-  const HH = 34, TH = 26, RH = 38;
+  const CW = [122, 226, 110];               // doctor, description, time (from the right); count takes the rest
+  const HH = 32, TH = 24, RH = 32;
   const m = document.createElement('canvas').getContext('2d');
   const data = inDayData(date);
   { const x = ecgSlot(date); IOTHER[1][2] = x ? iTime(x.s, x.e) : 'غير متاحة'; }
-  const rowH = r => { m.font = F(700, 14); const L = wrapText(m, r.ds, CW[1] - 12); r.L = L.slice(0, 3); r.fs = 16; m.font = F(700, 16); while(r.fs > 13 && m.measureText(r.who).width > CW[0] - 10){ r.fs--; m.font = F(700, r.fs); } const N = wrapText(m, r.who, CW[0] - 10); r.N = N.slice(0, 2); return Math.max(RH, r.L.length * 17 + 8, r.N.length * 19 + 8); };
+  const rowH = r => { r.dfs = 14; m.font = F(700, 14); while(r.dfs > 10 && m.measureText(r.ds).width > CW[1] - 10){ r.dfs -= .5; m.font = F(700, r.dfs); } r.L = [r.ds]; r.fs = 16; m.font = F(700, 16); while(r.fs > 13 && m.measureText(r.who).width > CW[0] - 10){ r.fs--; m.font = F(700, r.fs); } const N = wrapText(m, r.who, CW[0] - 10); r.N = N.slice(0, 2); return Math.max(RH, r.L.length * 17 + 8, r.N.length * 19 + 8); };
   data.forEach(f => f.secs.forEach(s => { s.rows.forEach(r => r.h = rowH(r)); s.h = HH + TH + s.rows.reduce((a, r) => a + r.h, 0) + 12; }));
   // place: shortest column first, keeping the department order
   data.forEach(f => { const ch = [0, 0]; f.place = f.secs.map(s => { const c = ch[0] <= ch[1] ? 0 : 1; const p = {s, c, y: ch[c]}; ch[c] += s.h; return p; }); f.h = Math.max(...ch, 40); });
   m.font = F(700, 14); IOTHER.forEach(o => o.h = RH);
   const TOP = 150, BAN = 58;
-  const otherH = HH + TH + IOTHER.length * RH + 10;
+  const ORH = 40, OBAN = 40, otherH = OBAN + 12 + 30 + IOTHER.length * ORH + 10;
   const H = TOP + data.reduce((a, f) => a + BAN + 16 + f.h + 10, 0) + otherH + 24;
   const [cv, ctx] = newCanvas(W, H);
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
@@ -4062,46 +4063,64 @@ async function inDayCanvas(date){
   const table = (x, yy, w, title, color, cols, rows, light) => {
     // header
     ctx.fillStyle = light ? '#f6d2d4' : color; rrect(ctx, x, yy, w, HH, [8, 8, 0, 0]); ctx.fill();
-    ctx.fillStyle = light ? IC.red : '#fff'; ctx.font = F(700, 23); ctx.textAlign = 'center'; ctx.fillText(title, x + w / 2, yy + 3);
+    const tb0 = ctx.textBaseline; ctx.textBaseline = 'middle'; ctx.fillStyle = light ? IC.red : '#fff'; ctx.font = F(700, 23); ctx.textAlign = 'center'; ctx.fillText(title, x + w / 2, yy + HH / 2 + 1);
     yy += HH;
     ctx.fillStyle = IC.head; ctx.fillRect(x, yy, w, TH);
     const xs = []; let cx = x + w; cols.forEach(cw => { xs.push([cx - cw, cw]); cx -= cw; });
     ctx.fillStyle = '#3b434b'; ctx.font = F(700, 14);
-    ['الطبيب', light ? 'وصف الخدمة' : 'وصف العيادة', 'الوقت', 'عدد الحالات'].forEach((t, i) => ctx.fillText(t, xs[i][0] + xs[i][1] / 2, yy + 4));
+    ['الطبيب', light ? 'وصف الخدمة' : 'وصف العيادة', 'الوقت', light ? 'عدد الحالات' : 'الحالات'].forEach((t, i) => ctx.fillText(t, xs[i][0] + xs[i][1] / 2, yy + TH / 2 + 1));
     const top = yy; yy += TH;
     rows.forEach(r => {
       const h = r.h || RH, mid = yy + h / 2;
       ctx.strokeStyle = IC.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); ctx.stroke();
       // doctor
       ctx.font = F(700, r.fs || 16); ctx.fillStyle = r.red ? IC.red : IC.blue; const N = r.N || [r.who];
-      N.forEach((l, j) => ctx.fillText(l, xs[0][0] + xs[0][1] / 2, mid - N.length * 9.5 + j * 19));
+      N.forEach((l, j) => ctx.fillText(l, xs[0][0] + xs[0][1] / 2, mid + 1 - (N.length - 1) * 9.5 + j * 19));
       // description
-      ctx.font = F(700, 14); ctx.fillStyle = IC.ink; const L = r.L || wrapText(ctx, r.ds, xs[1][1] - 12);
-      L.forEach((l, j) => ctx.fillText(l, xs[1][0] + xs[1][1] / 2, mid - L.length * 8.5 + j * 17));
+      ctx.font = F(700, r.dfs || 14); ctx.fillStyle = IC.ink; const L = r.L || wrapText(ctx, r.ds, xs[1][1] - 12);
+      L.forEach((l, j) => ctx.fillText(l, xs[1][0] + xs[1][1] / 2, mid + 1 - (L.length - 1) * 8.5 + j * 17));
       // time
-      if(r.t){ ctx.font = F(700, 17); ctx.fillStyle = IC.ink; ctx.fillText(r.t, xs[2][0] + xs[2][1] / 2, mid - 11); }
+      if(r.t){ let tf = 17; ctx.font = F(700, tf); while(tf > 12 && ctx.measureText(r.t).width > xs[2][1] - 16){ tf -= .5; ctx.font = F(700, tf); } ctx.fillStyle = IC.ink; ctx.fillText(r.t, xs[2][0] + xs[2][1] / 2, mid + 1); }
       // count
-      if(r.n){ const bw = 38, bx = xs[3][0] + xs[3][1] / 2 - bw / 2; ctx.fillStyle = IC.pill; rrect(ctx, bx, mid - 12, bw, 24, 5); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = F(700, 16); ctx.fillText(String(r.n), bx + bw / 2, mid - 10); }
+      if(r.n){ const bw = 38, bx = xs[3][0] + xs[3][1] / 2 - bw / 2; ctx.fillStyle = IC.pill; rrect(ctx, bx, mid - 12, bw, 24, 5); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = F(700, 16); ctx.fillText(String(r.n), bx + bw / 2, mid + 1); }
       yy += h;
     });
     // outer box and column lines
     ctx.strokeStyle = IC.grid; ctx.lineWidth = 1.2; rrect(ctx, x, top - HH, w, yy - top + HH, [8, 8, 6, 6]); ctx.stroke();
     xs.slice(0, 3).forEach(([cx0]) => { ctx.beginPath(); ctx.moveTo(cx0, top); ctx.lineTo(cx0, yy); ctx.stroke(); });
-    ctx.textAlign = 'right';
+    ctx.textAlign = 'right'; ctx.textBaseline = tb0;
     return yy;
   };
   data.forEach(f => {
     ctx.fillStyle = IC.slate; rrect(ctx, P - 8, y, W - 2 * P + 16, BAN, 12); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = F(700, 36); ctx.textAlign = 'center'; ctx.fillText(f.fl === NOFL ? 'عيادات دور مش متحدد' : 'عيادات ' + f.fl, W / 2, y + 6); ctx.textAlign = 'right';
+    ctx.fillStyle = '#fff'; ctx.font = F(700, 36); ctx.textAlign = 'center'; { const b0 = ctx.textBaseline; ctx.textBaseline = 'middle'; ctx.fillText(f.fl === NOFL ? 'عيادات دور مش متحدد' : 'عيادات ' + f.fl, W / 2, y + BAN / 2 + 2); ctx.textBaseline = b0; } ctx.textAlign = 'right';
     y += BAN + 16;
     f.place.forEach(({s, c, y: sy}) => {
       const x = c === 0 ? W - P - colW : P;
-      table(x, y + sy, colW, s.k, c === 0 ? IC.teal : IC.red, [CW[0], CW[1], CW[2], colW - CW[0] - CW[1] - CW[2]], s.rows);
+      table(x, y + sy, colW, s.k, /أرض/.test(f.fl) ? '#9e9e9e' : (c === 0 ? IC.teal : IC.red), [CW[0], CW[1], CW[2], colW - CW[0] - CW[1] - CW[2]], s.rows);
     });
     y += f.h + 10;
   });
-  const oc = [260, 470, 170]; oc.push(W - 2 * P - oc[0] - oc[1] - oc[2]);
-  table(P, y, W - 2 * P, 'خدمات أخرى', IC.red, oc, IOTHER.map(([who, ds, t]) => ({who, ds, t, n: '', h: RH, L: [ds], N: [who]})), true);
+  { // «خدمات أخرى»: its own black bar like a floor, then a clear two-column table (service · time)
+    const b0 = ctx.textBaseline; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#e4e4e4'; rrect(ctx, P + 60, y, W - 2 * P - 120, OBAN, 10); ctx.fill();
+    ctx.fillStyle = '#3a3a3a'; ctx.font = F(700, 24); ctx.fillText('خدمات أخرى', W / 2, y + OBAN / 2 + 1);
+    y += OBAN + 12;
+    const x = P + 60, w = W - 2 * P - 120, tw = 260, sw = w - tw;
+    ctx.fillStyle = IC.red; rrect(ctx, x, y, w, 30, [8, 8, 0, 0]); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = F(700, 17); ctx.fillText('الخدمة', x + tw + sw / 2, y + 16); ctx.fillText('المواعيد', x + tw / 2, y + 16);
+    const top = y; y += 30;
+    IOTHER.forEach(([, ds, t], i) => {
+      ctx.fillStyle = i % 2 ? '#f4f4f4' : '#fff'; ctx.fillRect(x, y, w, ORH);
+      ctx.strokeStyle = IC.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
+      ctx.fillStyle = IC.ink; ctx.font = F(700, 18); ctx.fillText(ds, x + tw + sw / 2, y + ORH / 2 + 1);
+      ctx.fillStyle = t ? IC.ink : '#8a8a8a'; ctx.font = F(700, t ? 19 : 16); ctx.fillText(t || 'حسب مواعيد الدكاترة', x + tw / 2, y + ORH / 2 + 1);
+      y += ORH;
+    });
+    ctx.strokeStyle = IC.grid; ctx.lineWidth = 1.2; rrect(ctx, x, top, w, y - top, [8, 8, 6, 6]); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + tw, top + 30); ctx.lineTo(x + tw, y); ctx.stroke();
+    ctx.textBaseline = b0; ctx.textAlign = 'right';
+  }
   return cv;
 }
 /* ---------- «تنويه هام» notice (absence / substitute / late / time change), same layout as the complex's posts ---------- */
@@ -4993,4 +5012,35 @@ b.addEventListener('click',()=>{
   }
 })();
 </script>
+<script id="shzoom">
+async function copyImg(cv){
+  try{
+    if(!navigator.clipboard || !window.ClipboardItem) throw 0;
+    await navigator.clipboard.write([new ClipboardItem({'image/png': new Promise(r => cv.toBlob(r, 'image/png'))})]);
+    toast('اتنسخت الصورة، الصقها في الواتساب أو أي مكان');
+  }catch(e){ toast('المتصفح ده مش بيسمح بنسخ الصورة، استخدم «حفظ الصورة»'); }
+}
+function zoomImg(url){
+  let z = document.getElementById('imgZoom');
+  if(!z){
+    z = document.createElement('div'); z.id = 'imgZoom';
+    z.innerHTML = '<button type="button" class="iz-x" aria-label="اقفل">✕</button><div class="iz-sc"><img alt="الصورة بحجم الشاشة"></div><div class="iz-h">اضغط على الصورة عشان تكبّرها أكتر · ✕ للرجوع</div>';
+    document.body.appendChild(z);
+    z.querySelector('.iz-x').onclick = () => z.classList.remove('on');
+    z.querySelector('.iz-sc').onclick = e => { if(e.target.tagName !== 'IMG') z.classList.remove('on'); };
+    z.querySelector('img').onclick = e => { e.stopPropagation(); z.classList.toggle('big'); };
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && z.classList.contains('on')){ e.stopImmediatePropagation(); z.classList.remove('on'); } }, true);
+  }
+  z.classList.remove('big'); z.querySelector('img').src = url; z.classList.add('on'); z.querySelector('.iz-sc').scrollTop = 0;
+}
+</script>
+<style id="shzoomcss">.sh-img{cursor:zoom-in}
+#imgZoom{position:fixed;inset:0;z-index:10000;background:#1b0710ee;display:none;flex-direction:column}
+#imgZoom.on{display:flex}
+#imgZoom .iz-sc{flex:1;overflow:auto;padding:14px;display:flex;justify-content:center;align-items:flex-start}
+#imgZoom img{width:auto;max-width:100%;max-height:calc(100vh - 70px);height:auto;border-radius:8px;background:#fff;box-shadow:0 10px 40px #0008;cursor:zoom-in}
+#imgZoom.big img{max-width:none;max-height:none;width:min(1600px,200vw);cursor:zoom-out}
+#imgZoom .iz-x{position:absolute;top:12px;inset-inline-start:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#5a1530;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px #0006}
+#imgZoom .iz-h{color:#f3dfe7;font-size:12.5px;text-align:center;padding:8px}
+</style>
 </body></html>
