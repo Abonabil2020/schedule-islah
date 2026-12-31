@@ -1820,7 +1820,7 @@ function daySlots(date){
     for(const c of ch){
       if(c.d !== s.d) continue;
       const off = ['abs','sub'].includes(x.st?.k);
-      if(c.t === 'vac'){ if(x.st?.k === 'sub') continue; x.ch = c; x.st = {k:'abs', txt:'إجازة'}; continue; }
+      if(c.t === 'vac'){ if(x.st?.k === 'sub' || x.ch?.t === 'absent') continue; x.ch = c; x.st = {k:'abs', txt:'إجازة'}; continue; }
       if(c.t === 'absent'){ const sn = subName(c); x.ch = c; if(sn && c.s && c.e){ x.s = c.s; x.e = c.e; } x.st = sn ? {k:'sub', txt: pub() && !c.show ? 'يحضر طبيب بديل' : 'بديل: ' + sn, sub: sn} : {k:'abs', txt:'معتذر'}; }
       else if(c.t === 'late' && !off){ x.ch = c; x.st = {k:'late', txt:'متأخر لحد '+fmtT(c.at)}; }
       else if(c.t === 'time' && c.s && c.e && !off){ x.ch = c; x.s = c.s; x.e = c.e; x.st = {k:'time', txt:'ميعاد متغير'}; }
@@ -3781,7 +3781,7 @@ async function chDayCanvas(){
   const W = 1080, P = 36, G = 14, cw = W - 2 * P, CWS = [222, 268, 268, cw - 3 * G - 222 - 536];
   const xs = []; { let e = W - P; CWS.forEach(w => { xs.push(e); e -= w + G; }); }   // right edge of each column
   const m = document.createElement('canvas').getContext('2d');
-  const nm = s => who(doc(s.d)), sb = s => s.st.k === 'sub' ? (pub() && !s.ch?.show ? (doc(s.d).g === 'f' ? 'طبيبة بديلة' : 'طبيب بديل') : s.st.sub) : '';
+  const nm = s => { const d = doc(s.d); return who(d) || (d.g === 'f' ? 'طبيبة' : 'طبيب'); }, sb = s => s.st.k === 'sub' ? (pub() && !s.ch?.show ? (doc(s.d).g === 'f' ? 'طبيبة بديلة' : 'طبيب بديل') : s.st.sub) : '';
   const rng = (a, b) => { const [n1, s1] = pT(a), [n2, s2] = pT(b); return s1 === s2 ? `من ${arD(n1)} إلى ${arD(n2)} ${s2}` : `من ${arD(n1)} ${s1} إلى ${arD(n2)} ${s2}`; };
   const fit = (t, w, s, min) => { m.font = F(700, s); while(s > min && m.measureText(t).width > w){ s -= 1; m.font = F(700, s); } return s; };
   const block = (t, cx, cy, w, s) => {
