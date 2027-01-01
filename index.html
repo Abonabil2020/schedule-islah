@@ -701,6 +701,9 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
 .tp-t b{font-size:17px}.tp-t small{font-size:12.5px;color:#6b7280;line-height:1.5}
 .tp-t:hover{transform:translateY(-2px);border-color:var(--a)}
 .tp-t[aria-pressed=true]{background:#fff;color:#1d2433;border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 55%,transparent)}.tp-t[aria-pressed=true] small{color:#6b5a60}.tp-t[aria-pressed=true] i{background:var(--a);color:#fff}
+.tp-x{display:flex;align-items:center;gap:6px;margin:0 0 10px auto;margin-inline-start:auto;padding:8px 16px;border-radius:999px;border:1.5px solid #f3b9bf;background:#fff;color:#c81e2c;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.tp-x:hover{background:#fff1f2}
+.tp-ctl .tp-x{flex-basis:100%;width:max-content}
 .tp-ctl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:14px;background:#f6f7f9;border-radius:16px;padding:14px}
 .tp-ctl label{display:grid;gap:6px;font-weight:800;font-size:14px;min-width:240px;flex:1}
 .tp-ctl .tp-wide{flex-basis:100%}.tp-ctl textarea{border:1.5px solid #e3e6ec;border-radius:12px;padding:8px 12px;font:inherit;font-size:16px;resize:vertical}.tp-ctl input{min-height:48px;border:1.5px solid #e3e6ec;border-radius:12px;padding:8px 12px;font:inherit;font-size:16px}
@@ -3020,9 +3023,9 @@ async function tplCanvas(p){
   if(D0.groups || D0.cols) bodyH = cards.length ? Math.max(...colsH) : 220;
   const H = Math.max(1350, (sub ? 546 : 480) + bodyH + 220);
   const rl = NEWT && nSize() === 'rl', HN = NEWT ? (rl ? Math.max(1920, H + 200) : Math.max(1080, H - 190)) : H;
-  const [cv, ctx] = newCanvas(W, HN);
-  let y;
-  if(NEWT){ const r = await nPaint(ctx, '', rl ? 'rl' : 'sq', HN, true, T.t); y = r.top + 24;
+  const [cv, ctx] = newCanvas(W, HN), [cvB, ctxB] = newCanvas(W, HN); if(NEWT) ctx.clearRect(0, 0, W, HN);
+  let y, NB;
+  if(NEWT){ const r = NB = await nPaint(ctxB, '', rl ? 'rl' : 'sq', HN, true, T.t); y = r.top + 24;
     if(sub){ ctx.font = F(700, 38); const dw = ctx.measureText(sub).width + 70; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.14)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; ctx.fillStyle = '#fff'; rrect(ctx, (W - dw) / 2, y, dw, 62, 31); ctx.fill(); ctx.restore(); ctx.fillStyle = '#e0313f'; ctx.textAlign = 'center'; ctx.fillText(sub, W / 2, y + 12); ctx.textAlign = 'right'; y += 96; } else y += 20;
     if(rl && HN === 1920) y += Math.max(0, (1920 - 345 - y - (H - 546 - 220)) / 2);
   } else { tBg(ctx, W, H, T); y = await tHead(ctx, W, P, T, logo, sub); }
@@ -3074,7 +3077,7 @@ async function tplCanvas(p){
     });
   }
   if(!NEWT) tFoot(ctx, W, H, P, T);
-  return cv;
+  return NEWT ? nLay(cvB, cv, NB.top, NB.bot) : cv;
 }
 function renderTpls(){
   const box = $('#tplBox'); if(!box) return;
@@ -3086,11 +3089,12 @@ function renderTpls(){
   if(!T){ c.hidden = true; return; }
   c.hidden = false;
   if(c.dataset.k === k) return; c.dataset.k = k;
-  c.innerHTML = (T.need === 'one' ? `<label>اليوم<input type="date" id="tplDate" value="${todayStr()}"></label><label>الطبيب المعتذر<select id="tplOne">${oneOpts(todayStr())}</select></label>` : T.need === 'date' ? `<label>اليوم<input type="date" id="tplDate" value="${todayStr()}"></label>` : T.need === 'doc' ? `<label>الطبيب<input type="search" id="tplDoc" list="tplNames" placeholder="اكتب جزء من الاسم واختاره…" autocomplete="off"></label><datalist id="tplNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist><label class="tp-wide">نبذة عن الطبيب (كل سطر لوحده)<textarea id="tplBio" rows="3" placeholder="مثلاً: دكتوراة في …"></textarea></label><label>العيادة<input id="tplCl" placeholder="عيادة …"></label><label>المواعيد<input id="tplWhen" placeholder="الخميس من 7.30 م إلى 9.30 م من كل أسبوع"></label>` : `<p class="note" style="margin:0">${k === 'vac' ? 'هتطلع بكل الإجازات اللي جاية من التعديلات.' : 'هتطلع بالجدول الحالي كله.'}</p>`)
+  c.innerHTML = '<button type="button" class="tp-x" data-close="tpl" aria-label="اقفل">✕ اقفل</button>' + (T.need === 'one' ? `<label>اليوم<input type="date" id="tplDate" value="${todayStr()}"></label><label>الطبيب المعتذر<select id="tplOne">${oneOpts(todayStr())}</select></label>` : T.need === 'date' ? `<label>اليوم<input type="date" id="tplDate" value="${todayStr()}"></label>` : T.need === 'doc' ? `<label>الطبيب<input type="search" id="tplDoc" list="tplNames" placeholder="اكتب جزء من الاسم واختاره…" autocomplete="off"></label><datalist id="tplNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist><label class="tp-wide">نبذة عن الطبيب (كل سطر لوحده)<textarea id="tplBio" rows="3" placeholder="مثلاً: دكتوراة في …"></textarea></label><label>العيادة<input id="tplCl" placeholder="عيادة …"></label><label>المواعيد<input id="tplWhen" placeholder="الخميس من 7.30 م إلى 9.30 م من كل أسبوع"></label>` : `<p class="note" style="margin:0">${k === 'vac' ? 'هتطلع بكل الإجازات اللي جاية من التعديلات.' : 'هتطلع بالجدول الحالي كله.'}</p>`)
     + `<button type="button" class="btn" id="tplGo">طلّع صورة «${T.t}»</button>`;
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-tpl]'); if(b){ $('#tplBox').dataset.k = b.dataset.tpl; renderTpls(); return; }
+  const b = e.target.closest('[data-tpl]'); if(b){ const bx = $('#tplBox'); bx.dataset.k = bx.dataset.k === b.dataset.tpl ? '' : b.dataset.tpl; renderTpls(); return; }
+  if(e.target.closest('[data-close="tpl"]')){ $('#tplBox').dataset.k = ''; renderTpls(); $('#tplBox').scrollIntoView({behavior:'smooth', block:'start'}); return; }
   if(e.target.closest('#tplGo')){
     const k = $('#tplBox').dataset.k, p = {k, date: $('#tplDate')?.value || todayStr(), doc: $('#tplDoc')?.value || '', bio: $('#tplBio')?.value || '', cl: $('#tplCl')?.value || '', when: $('#tplWhen')?.value || ''};
     if(k === 'day'){ openShare('poster', p.date); return; }
@@ -3121,7 +3125,7 @@ const psTm = (s, e) => s && e ? `من ${arD(fmtT(s))} إلى ${arD(fmtT(e))}` : 
 const psDay = ds => ds === todayStr() ? 'اليوم' : 'يوم ' + tDate(ds);
 const psClean = v => String(v || '').trim();
 function psRow(s, short){
-  const d = doc(s.d), f = d.g === 'f', k = s.st.k, r = {sp: psSp(s), n: tName(d.n), g: d.g, kd: 'x', txt: ''};
+  const d = doc(s.d), f = d.g === 'f', k = s.st.k, r = {sp: psSp(s), n: tName(d.n) || (f ? 'طبيبة' : 'طبيب'), g: d.g, kd: 'x', txt: '', t: psTm(s.s, s.e)};
   if(k === 'abs') r.txt = s.st.txt === 'إجازة' ? 'في إجازة' : short ? (f ? 'معتذرة' : 'معتذر') : `${f ? 'معتذرة' : 'معتذر'} عن الحضور`;
   else if(k === 'sub'){ r.kd = 'ok'; r.txt = short ? `بديل: ${psSubN(s)}` : `${f ? 'معتذرة' : 'معتذر'} · يحضر بدلاً ${f ? 'منها' : 'منه'} ${psSubN(s)}`; }
   else if(k === 'time'){ r.kd = 'tm'; r.txt = short ? psTm(s.s, s.e) : 'الموعد ' + psTm(s.s, s.e); }
@@ -3152,7 +3156,7 @@ function psGrid(){
 }
 function psForm(){
   const box = $('#pstForm'); if(!box) return;
-  if(!PM){ box.hidden = true; return; } box.hidden = false;
+  if(!PM){ box.hidden = true; box.dataset.k = ''; return; } box.hidden = false;
   const k = PM.k, opts = psOpts();
   const fld = (f, lab, t, x) => `<label>${lab}<input data-f="${f}" type="${t || 'text'}" value="${esc(PM[f] || '')}"${x || ''}></label>`;
   const gs = (f, a) => `<label class="ps-g">${a || 'النوع'}<select data-f="${f}"><option value="m"${PM[f] !== 'f' ? ' selected' : ''}>طبيب</option><option value="f"${PM[f] === 'f' ? ' selected' : ''}>طبيبة</option></select></label>`;
@@ -3169,13 +3173,14 @@ function psForm(){
   const sps = [...new Set(allSlots().map(psSp).filter(x => x && x !== NOSP))];
   h += `<datalist id="psDocs">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist><datalist id="psSps">${sps.map(n => `<option value="${esc(n)}">`).join('')}</datalist><datalist id="psCls">${sps.map(n => `<option value="${esc('عيادة ' + n)}">`).join('')}</datalist>`;
   h += `<div class="ps-prev" id="psPrev"><div class="ps-hint">بنجهّز الصورة…</div></div><div class="ps-act"><button type="button" class="btn" id="psGo">مشاركة أو حفظ الصورة</button></div>`;
-  box.innerHTML = h; psDraw();
+  box.innerHTML = '<button type="button" class="tp-x" data-close="pst" aria-label="اقفل">✕ اقفل</button>' + h; psDraw();
 }
 function psSoon(){ clearTimeout(psT); psT = setTimeout(psDraw, 220); }
 async function psDraw(){ const box = $('#psPrev'); if(!box || !PM) return; const n = ++psN; let cv; try{ cv = await pstCanvas(PM); }catch(e){ return; } if(n !== psN) return; cv.className = 'ps-cv'; box.replaceChildren(cv); }
 function psGender(n){ const d = D.doctors.map(x => doc(x.id)).find(x => tName(x.n) === tName(psClean(n))); return d ? d.g : null; }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-pst]'); if(b){ psNew(b.dataset.pst); psGrid(); psForm(); return; }
+  const b = e.target.closest('[data-pst]'); if(b){ if(PM && PM.k === b.dataset.pst) PM = null; else psNew(b.dataset.pst); psGrid(); psForm(); return; }
+  if(e.target.closest('[data-close="pst"]')){ PM = null; psGrid(); psForm(); $('#pstBox').scrollIntoView({behavior:'smooth', block:'start'}); return; }
   if(!PM) return;
   if(e.target.closest('#psAdd')){ PM.rows.push({sp: '', n: '', g: 'm', kd: 'x', txt: ''}); psForm(); return; }
   const dl = e.target.closest('[data-del]'); if(dl){ PM.rows.splice(+dl.dataset.del, 1); psForm(); return; }
@@ -3208,11 +3213,11 @@ function pstText(m){
 async function pstCanvas(m){
   await fontsReady(); const logo = await loadLogo(), bld = await psBg();
   const rows = (m.rows || []).filter(r => psClean(r.n) || psClean(r.txt) || psClean(r.sp));
-  const rl = nSize() === 'rl', H0 = m.k === 'clinic' ? Math.max(1080, 380 + rows.length * 178 + 300) : m.k === 'group' ? Math.max(1080, 450 + rows.length * 104 + 300) : 1080;
+  const rl = nSize() === 'rl', H0 = m.k === 'clinic' ? Math.max(1080, 380 + rows.length * 178 + 300) : m.k === 'group' ? Math.max(1080, 420 + rows.length * 128 + 300) : 1080;
   const W = 1080, H = rl ? Math.max(1920, H0 + 300) : H0 + (H0 > 1080 ? 40 : 0), DY = rl ? (H0 === 1080 ? 470 : 250) : 0;
-  const [cv, ctx] = newCanvas(W, H), RED = '#e0313f', DRED = '#b21b28', GRN = '#1f9d55', ORG = '#e98a15', BLU = '#2f6fd1', INK = '#111827';
+  const [cvB, ctxB] = newCanvas(W, H), [cv, ctx] = newCanvas(W, H), RED = '#e0313f', DRED = '#b21b28', GRN = '#1f9d55', ORG = '#e98a15', BLU = '#2f6fd1', INK = '#111827'; ctx.clearRect(0, 0, W, H);
   const own = {one:'abs', swap:'sub', exc:'time', clinic:'tanweeh'}[m.k];
-  await nPaint(ctx, own || 'tanweeh', rl ? 'rl' : 'sq', H, true, psClean(m.title) || (own ? '' : PST[m.k].h));
+  const NB = await nPaint(ctxB, own || 'tanweeh', rl ? 'rl' : 'sq', H, true, psClean(m.title) || (own ? '' : PST[m.k].h));
   const fit = (txt, w0, max, min, wt) => { let z = max; ctx.font = F(wt || 800, z); while(z > min && ctx.measureText(txt).width > w0){ z -= 2; ctx.font = F(wt || 800, z); } return z; };
   ctx.translate(0, DY); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   const f = m.g === 'f', f2 = m.g2 === 'f', day = psDay(m.date), cl = psClean(m.cl), n = psClean(m.n), n2 = psClean(m.n2);
@@ -3237,7 +3242,7 @@ async function pstCanvas(m){
     else { ctx.fillStyle = INK; fit(l1, tw, 60, 30); ctx.fillText(l1, R, y + h / 2 - 34); }
     ctx.textAlign = 'center';
   };
-  const empty = msg => { ctx.fillStyle = DRED; ctx.font = F(700, 50); ctx.fillText(msg, W / 2, 500); ctx.textAlign = 'right'; return cv; };
+  const empty = msg => { ctx.fillStyle = DRED; ctx.font = F(700, 50); ctx.fillText(msg, W / 2, 500); ctx.textAlign = 'right'; ctx.setTransform(1, 0, 0, 1, 0, 0); return nLay(cvB, cv, NB.top, NB.bot); };
   if(m.k === 'one'){
     if(!n) return empty('اكتب اسم الطبيب');
     let y = 300; ctx.fillStyle = INK; fit(n, W - 140, 104, 60); ctx.fillText(n, W / 2, y);
@@ -3265,30 +3270,40 @@ async function pstCanvas(m){
     if(!rows.length) return empty('زوّد سطر في الفورم');
     y = 376 + Math.max(0, (H - 300 - 376 - rows.length * 178) / 2); rows.forEach(r => { const kc = {x: DRED, ok: GRN, tm: '#b45f0a', in: BLU}[r.kd] || DRED; card(y, 152, r.kd, psClean(r.n) || '…', arD(psClean(r.txt)), kc); y += 178; });
   } else {
-    let y = 262; const dl = tDate(m.date); ctx.fillStyle = DRED; fit(dl, W - 160, 50, 30); ctx.fillText(dl, W / 2, y);
+    // same look as «تعديلات جدول العيادات اليوم»: header pills, then one rounded row per clinic
+    let y = 258; const dl = tDate(m.date); ctx.fillStyle = DRED; fit(dl, W - 160, 52, 30); ctx.fillText(dl, W / 2, y);
     if(!rows.length) return empty('مفيش تعديلات في اليوم ده');
-    y = 350; const x = 70, w = W - 140, c1 = 270, c2 = 330, R = x + w;
-    ctx.save(); ctx.shadowColor = 'rgba(40,30,40,.14)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 8; ctx.fillStyle = '#fff'; rrect(ctx, x, y, w, 84 + rows.length * 104, 30); ctx.fill(); ctx.restore();
-    ctx.save(); rrect(ctx, x, y, w, 84 + rows.length * 104, 30); ctx.clip();
-    const hg = ctx.createLinearGradient(0, y, 0, y + 84); hg.addColorStop(0, '#f2434f'); hg.addColorStop(1, '#cf1f2d'); ctx.fillStyle = hg; ctx.fillRect(x, y, w, 84);
-    ctx.fillStyle = '#fff'; ctx.font = F(800, 36); ctx.fillText('العيادة', R - c1 / 2, y + 22); ctx.fillText('الطبيب', R - c1 - c2 / 2, y + 22); ctx.fillText('التعديل', x + (w - c1 - c2) / 2, y + 22);
-    let yy = y + 84;
-    rows.forEach((r, i) => {
-      ctx.fillStyle = i % 2 ? '#fff6f7' : '#ffffff'; ctx.fillRect(x, yy, w, 104);
-      ctx.fillStyle = '#f1d3d7'; ctx.fillRect(x, yy, w, 2);
-      ctx.fillStyle = INK; fit(psClean(r.sp), c1 - 30, 36, 22, 700); ctx.fillText(psClean(r.sp), R - c1 / 2, yy + 32);
-      fit(psClean(r.n), c2 - 30, 38, 22); ctx.fillText(psClean(r.n), R - c1 - c2 / 2, yy + 31);
-      const tw = w - c1 - c2, tx = arD(psClean(r.txt)), cx = x + (tw - 70) / 2 + 70; ctx.fillStyle = {x: DRED, ok: GRN, tm: '#b45f0a', in: BLU}[r.kd] || DRED;
-      if(fit(tx, tw - 100, 34, 28, 700) > 28 || ctx.measureText(tx).width <= tw - 100) ctx.fillText(tx, cx, yy + 32);
-      else { ctx.font = F(700, 28); const L2 = wrapText(ctx, tx, tw - 100).slice(0, 2); if(L2.length > 1){ ctx.fillText(L2[0], cx, yy + 14); ctx.fillText(L2[1], cx, yy + 54); } else ctx.fillText(L2[0], cx, yy + 32); }
-      mark(r.kd, x + 46, yy + 52, 24);
-      yy += 104;
+    const hasT = rows.some(r => psClean(r.t)), x0 = 48, G = 12, TW = W - 2 * x0;
+    const CW = hasT ? [210, 0, 0, 190] : [240, 0, 0]; { const rest = TW - CW.reduce((a, b) => a + b, 0) - G * (CW.length - 1), n0 = CW.length === 4 ? 2 : 2; CW[1] = Math.round(rest / n0); CW[2] = rest - CW[1]; }
+    const XS = []; { let e = W - x0; CW.forEach(w => { XS.push([e - w, w]); e -= w + G; }); }
+    const HD = ['العيادة', 'معتذر عن الحضور', 'يحضر بدلًا منه', 'موعد العيادة'];
+    y += 80; const HH = 72;
+    XS.forEach(([xx, w], i) => { ctx.save(); ctx.shadowColor = 'rgba(150,20,40,.28)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5; const g = ctx.createLinearGradient(0, y, 0, y + HH); g.addColorStop(0, '#f2434f'); g.addColorStop(1, '#c81e2c'); ctx.fillStyle = g; rrect(ctx, xx, y, w, HH, 22); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#fff'; fit(HD[i], w - 24, 34, 22); ctx.textBaseline = 'middle'; ctx.fillText(HD[i], xx + w / 2, y + HH / 2 + 2); ctx.textBaseline = 'top'; });
+    y += HH + 16; const RH = 112;
+    const cell = (xx, w, yy, txt, col, kd, wt) => {
+      ctx.save(); ctx.shadowColor = 'rgba(20,30,50,.10)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4; ctx.fillStyle = '#fff'; rrect(ctx, xx, yy, w, RH, 22); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = '#f3b9bf'; ctx.lineWidth = 2.5; rrect(ctx, xx, yy, w, RH, 22); ctx.stroke();
+      const ic = kd ? 30 : 0, tw = w - 36 - (ic ? ic * 2 + 24 : 0), cx = xx + (ic ? (w + ic * 2 + 24) / 2 : w / 2);
+      if(ic) mark(kd, xx + 18 + ic, yy + RH / 2, ic);
+      ctx.fillStyle = col; ctx.textBaseline = 'middle';
+      let z = fit(txt, tw, 36, 27, wt || 800);
+      if(ctx.measureText(txt).width <= tw) ctx.fillText(txt, cx, yy + RH / 2 + 2);
+      else { ctx.font = F(wt || 800, 28); const L2 = wrapText(ctx, txt, tw).slice(0, 2); L2.forEach((l, j) => ctx.fillText(l, cx, yy + RH / 2 + 2 + (j - (L2.length - 1) / 2) * 36)); }
+      ctx.textBaseline = 'top';
+    };
+    rows.forEach(r => {
+      const kd = r.kd, txt = arD(psClean(r.txt)), nm = psClean(r.n) || '—';
+      cell(XS[0][0], XS[0][1], y, psClean(r.sp), INK, '', 800);
+      cell(XS[1][0], XS[1][1], y, nm, INK, kd === 'tm' || kd === 'in' ? '' : 'x', 700);
+      const sb = kd === 'ok' ? [txt.replace(/^بديل:\s*/, '') || '…', '#111827', 'ok'] : kd === 'x' ? [/إجازة/.test(txt) ? 'في إجازة' : 'غير متاحة', '#c81e2c', 'x'] : kd === 'tm' ? [txt || 'ميعاد جديد', '#b45f0a', 'tm'] : [txt, BLU, 'in'];
+      cell(XS[2][0], XS[2][1], y, sb[0], sb[1], sb[2], 800);
+      if(hasT) cell(XS[3][0], XS[3][1], y, arD(psClean(r.t)) || '—', INK, '', 700);
+      y += RH + 16;
     });
-    ctx.fillStyle = '#f1d3d7'; ctx.fillRect(R - c1, y + 84, 2, rows.length * 104); ctx.fillRect(R - c1 - c2, y + 84, 2, rows.length * 104);
-    ctx.restore(); ctx.strokeStyle = RED; ctx.lineWidth = 4; rrect(ctx, x, y, w, 84 + rows.length * 104, 30); ctx.stroke();
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = 'right';
-  return cv;
+  return nLay(cvB, cv, NB.top, NB.bot);
 }
 
 
@@ -4514,6 +4529,19 @@ async function nPaint(ctx, key, size, H, own = true, title = ''){
     ctx.restore();
   }
   return {rl, top: rl ? 470 : 228, bot: H - (rl ? 345 : 222)};
+}
+function nLay(cvB, cv, top, bot, join = 24, cap = 130){
+  const W = cv.width, H = cv.height, a = cv.getContext('2d').getImageData(0, 0, W, H).data, on = [];
+  for(let y = 0; y < H; y++){ let f = false; for(let x = 3; x < W * 4; x += 16) if(a[y * W * 4 + x] > 40){ f = true; break; } on.push(f); }
+  const B = []; let st = -1, last = -1;
+  for(let y = 0; y < H; y++) if(on[y]){ if(st < 0) st = y; else if(y - last > join){ B.push([st, last + 1]); st = y; } last = y; }
+  if(st >= 0) B.push([st, last + 1]);
+  const c = cvB.getContext('2d'); if(!B.length) return cvB;
+  const P = 14, tot = B.reduce((t, b) => t + b[1] - b[0], 0), free = bot - top - tot;
+  let g = Math.min(cap, free / (B.length + 1)), y = top + (free - g * (B.length - 1)) / 2;
+  if(free < 0){ g = 0; y = top; }
+  B.forEach(([y0, y1]) => { const s0 = Math.max(0, y0 - P), s1 = Math.min(H, y1 + P); c.drawImage(cv, 0, s0, W, s1 - s0, 0, y - (y0 - s0), W, s1 - s0); y += y1 - y0 + g; });
+  return cvB;
 }
 async function nBase(key, size, own = true){
   const rl = size === 'rl', W = 1080, H = rl ? 1920 : 1080;
