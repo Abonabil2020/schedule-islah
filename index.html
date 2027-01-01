@@ -3002,8 +3002,9 @@ document.addEventListener('input', e => {
 document.addEventListener('input', e => { if(e.target.id === 'tplCl' || e.target.id === 'tplWhen') e.target.dataset.typed = e.target.value ? '1' : ''; });
 
 async function tplCanvas(p){
-  if(p.k === 'one') return oneCanvas(p);
-  if(p.k === 'join') return joinCanvas(p);
+  if(p.k === 'one'){ const s1 = oneList(p.date || todayStr()).find(x => x.id === p.slot); if(s1?.ch) return notice3Canvas(s1.ch, nSize()); return oneCanvas(p); }
+  if(p.k === 'join'){ const id = docIdByName(p.doc); if(id) return notice3Canvas({t:'joined', d:id, from: todayStr()}, nSize()); return joinCanvas(p); }
+  const NEWT = ['abs','vac','swap'].includes(p.k);
   await fontsReady(); const logo = await loadLogo();
   const T = TPLS[p.k], D0 = tplData(p), W = 1080, P = 70, cw = W - 2 * P;
   const sub = p.k === 'join' || p.k === 'week' ? '' : p.k === 'vac' ? 'الفترة القادمة' : tDate(p.date || todayStr());
@@ -3018,8 +3019,13 @@ async function tplCanvas(p){
   const colsH = [0, 0]; cards.forEach(c => { const i = colsH[0] <= colsH[1] ? 0 : 1; c.col = i; c.y = colsH[i]; colsH[i] += c.h + 22; });
   if(D0.groups || D0.cols) bodyH = cards.length ? Math.max(...colsH) : 220;
   const H = Math.max(1350, (sub ? 546 : 480) + bodyH + 220);
-  const [cv, ctx] = newCanvas(W, H); tBg(ctx, W, H, T);
-  let y = await tHead(ctx, W, P, T, logo, sub);
+  const rl = NEWT && nSize() === 'rl', HN = NEWT ? (rl ? Math.max(1920, H + 200) : Math.max(1080, H - 190)) : H;
+  const [cv, ctx] = newCanvas(W, HN);
+  let y;
+  if(NEWT){ const r = await nPaint(ctx, '', rl ? 'rl' : 'sq', HN, true, T.t); y = r.top + 24;
+    if(sub){ ctx.font = F(700, 38); const dw = ctx.measureText(sub).width + 70; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.14)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; ctx.fillStyle = '#fff'; rrect(ctx, (W - dw) / 2, y, dw, 62, 31); ctx.fill(); ctx.restore(); ctx.fillStyle = '#e0313f'; ctx.textAlign = 'center'; ctx.fillText(sub, W / 2, y + 12); ctx.textAlign = 'right'; y += 96; } else y += 20;
+    if(rl && HN === 1920) y += Math.max(0, (1920 - 345 - y - (H - 546 - 220)) / 2);
+  } else { tBg(ctx, W, H, T); y = await tHead(ctx, W, P, T, logo, sub); }
   const empty = msg => { ctx.fillStyle = '#fff'; rrect(ctx, P, y, cw, 180, 30); ctx.fill(); ctx.fillStyle = T.d; ctx.font = F(700, 44); ctx.textAlign = 'center'; ctx.fillText(msg, W / 2, y + 64); ctx.textAlign = 'right'; };
   if(p.k === 'join'){
     if(!D0.doc){ empty('اختار الطبيب'); return cv; }
@@ -3067,7 +3073,7 @@ async function tplCanvas(p){
       });
     });
   }
-  tFoot(ctx, W, H, P, T);
+  if(!NEWT) tFoot(ctx, W, H, P, T);
   return cv;
 }
 function renderTpls(){
@@ -3202,20 +3208,13 @@ function pstText(m){
 async function pstCanvas(m){
   await fontsReady(); const logo = await loadLogo(), bld = await psBg();
   const rows = (m.rows || []).filter(r => psClean(r.n) || psClean(r.txt) || psClean(r.sp));
-  const W = 1080, H = m.k === 'clinic' ? Math.max(1080, 380 + rows.length * 178 + 300) : m.k === 'group' ? Math.max(1080, 450 + rows.length * 104 + 300) : 1080;
+  const rl = nSize() === 'rl', H0 = m.k === 'clinic' ? Math.max(1080, 380 + rows.length * 178 + 300) : m.k === 'group' ? Math.max(1080, 450 + rows.length * 104 + 300) : 1080;
+  const W = 1080, H = rl ? Math.max(1920, H0 + 300) : H0 + (H0 > 1080 ? 40 : 0), DY = rl ? (H0 === 1080 ? 470 : 250) : 0;
   const [cv, ctx] = newCanvas(W, H), RED = '#e0313f', DRED = '#b21b28', GRN = '#1f9d55', ORG = '#e98a15', BLU = '#2f6fd1', INK = '#111827';
-  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#f3f9fd'); bg.addColorStop(1, '#dcebf6'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  if(bld){ const r = Math.max(W / bld.width, H / bld.height), w = bld.width * r, h = bld.height * r; ctx.save(); ctx.globalAlpha = .5; ctx.filter = 'grayscale(.3)'; ctx.drawImage(bld, (W - w) / 2, (H - h) * .35, w, h); ctx.restore(); }
-  const wash = ctx.createRadialGradient(W / 2, H * .52, 120, W / 2, H * .52, Math.max(640, H * .62)); wash.addColorStop(0, 'rgba(255,255,255,.8)'); wash.addColorStop(.7, 'rgba(255,255,255,.55)'); wash.addColorStop(1, 'rgba(255,255,255,.25)'); ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
-  const band = (y0, y1, dir) => { ctx.beginPath(); if(dir > 0){ ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, y1); ctx.quadraticCurveTo(W / 2, y0, 0, y1); } else { ctx.moveTo(0, H); ctx.lineTo(W, H); ctx.lineTo(W, y1); ctx.quadraticCurveTo(W / 2, y0, 0, y1); } ctx.closePath(); };
+  const own = {one:'abs', swap:'sub', exc:'time', clinic:'tanweeh'}[m.k];
+  await nPaint(ctx, own || 'tanweeh', rl ? 'rl' : 'sq', H, true, psClean(m.title) || (own ? '' : PST[m.k].h));
   const fit = (txt, w0, max, min, wt) => { let z = max; ctx.font = F(wt || 800, z); while(z > min && ctx.measureText(txt).width > w0){ z -= 2; ctx.font = F(wt || 800, z); } return z; };
-  ctx.save(); ctx.shadowColor = 'rgba(178,27,40,.35)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 8; band(250, 170, 1); const rg = ctx.createLinearGradient(0, 0, 0, 230); rg.addColorStop(0, '#f2434f'); rg.addColorStop(1, '#d4202f'); ctx.fillStyle = rg; ctx.fill(); ctx.restore();
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, 186); ctx.quadraticCurveTo(W / 2, 268, W, 186); ctx.stroke();
-  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; fit(psClean(m.title) || PST[m.k].h, W - 120, 96, 54); ctx.fillText(psClean(m.title) || PST[m.k].h, W / 2, 44);
-  const B = H - 260;
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.12)'; ctx.shadowBlur = 24; band(B, B + 80, -1); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
-  ctx.strokeStyle = RED; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, B + 72); ctx.quadraticCurveTo(W / 2, B - 12, W, B + 72); ctx.stroke();
-  if(logo){ const h = 118, w = h * logo.width / logo.height; ctx.drawImage(logo, (W - w) / 2, H - 162, w, h); }
+  ctx.translate(0, DY); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   const f = m.g === 'f', f2 = m.g2 === 'f', day = psDay(m.date), cl = psClean(m.cl), n = psClean(m.n), n2 = psClean(m.n2);
   const mark = (kd, cx, cy, r) => {
     const c = kd === 'x' ? '#c81e2c' : kd === 'ok' ? GRN : kd === 'tm' ? ORG : BLU;
@@ -3288,7 +3287,7 @@ async function pstCanvas(m){
     ctx.fillStyle = '#f1d3d7'; ctx.fillRect(R - c1, y + 84, 2, rows.length * 104); ctx.fillRect(R - c1 - c2, y + 84, 2, rows.length * 104);
     ctx.restore(); ctx.strokeStyle = RED; ctx.lineWidth = 4; rrect(ctx, x, y, w, 84 + rows.length * 104, 30); ctx.stroke();
   }
-  ctx.textAlign = 'right';
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = 'right';
   return cv;
 }
 
@@ -3909,7 +3908,7 @@ async function openShare(kind, payload){
   const wa = 'https://wa.me/?text=' + encodeURIComponent(text);
   $('#ovIn').innerHTML = `<div class="share-sheet">
     <div class="sh-head"><h3>${kind === 'pst' ? esc(psClean(payload.title) || PST[payload.k].t) : kind === 'tpl' ? esc(TPLS[payload.k].t) : kind === 'vac' ? 'أطباء في إجازة الفترة القادمة' : kind === 'sheet' ? 'جدول اليوم بشكل الشيت' : kind === 'poster' ? 'جدول اليوم للجمهور' : kind === 'day' ? 'مشاركة جدول اليوم' : kind === 'chday' ? 'تعديلات جدول اليوم' : kind === 'news' ? 'نشر الخبر' : kind === 'alert' ? 'ابعت التنبيه للجروبات' : 'مشاركة الإعلان'}</h3><span class="note">${kind === 'poster' ? 'بنفس شكل الجدول اللي بينزل للناس' : kind === 'news' ? 'للفيس بوك والواتساب' : kind === 'alert' ? 'لجروبات فريق العمل' : pub() ? 'نسخة الجمهور · من غير أسماء' : 'النسخة الداخلية · بالأسماء'}</span></div>
-    ${(kind === 'notice' && ['absent','late','time','joined'].includes(payload?.t)) || (kind === 'news' && payload?.hd) ? `<div class="sh-size" role="group" aria-label="مقاس الصورة"><button type="button" data-nsize="sq" aria-pressed="${nSize() === 'sq'}">مربع</button><button type="button" data-nsize="rl" aria-pressed="${nSize() === 'rl'}">ريلز</button></div>` : ''}
+    ${(kind === 'notice' && ['absent','late','time','joined'].includes(payload?.t)) || (kind === 'news' && payload?.hd) || kind === 'pst' || (kind === 'tpl' && !['day','week'].includes(payload?.k)) ? `<div class="sh-size" role="group" aria-label="مقاس الصورة"><button type="button" data-nsize="sq" aria-pressed="${nSize() === 'sq'}">مربع</button><button type="button" data-nsize="rl" aria-pressed="${nSize() === 'rl'}">ريلز</button></div>` : ''}
     <img class="sh-img" alt="صورة جاهزة للمشاركة" src="${url}">
     <div class="sh-actions">
       <button type="button" class="btn" id="shNative"${navigator.share ? '' : ' hidden'}>مشاركة</button>
@@ -4496,21 +4495,31 @@ const NTG = ['elan','tanweeh','visitor','now','temp','ask'];      // general hea
 const NTR = {abs:['اعتذار','عن الحضور'], late:['تأخير','موعد العيادة'], add:['إضافة','موعد جديدة'], join:['انضم إلينا','حديثًا'], now:['الآن في','مجمع الإصلاح'], elan:['إعلان هام'], temp:['تغيير مؤقت']};
 const NRL = ['abs','sub','time','tanweeh','ask','visitor'];       // reels that come ready from the design
 const nSize = () => lsGet('islah-nsize', 'sq') === 'rl' ? 'rl' : 'sq';
-async function nBase(key, size, own = true){
+async function nPaint(ctx, key, size, H, own = true, title = ''){
   await fontsReady();
-  const rl = size === 'rl', W = 1080, H = rl ? 1920 : 1080;
-  const ready = own && (!rl || NRL.includes(key));
+  const rl = size === 'rl', W = 1080, BH = rl ? 1920 : 1080;
+  const ready = own && !title && key && (!rl || NRL.includes(key));
   const im = await jImg(`img/tpl/${rl ? 'rl' : 'sq'}-${ready ? key : 'blank'}.webp?v=1`);
-  const [cv, ctx] = newCanvas(W, H);
-  if(im) ctx.drawImage(im, 0, 0, W, H); else { ctx.fillStyle = '#f1f1f1'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#ff5958'; ctx.fillRect(0, 0, W, rl ? 380 : 150); }
+  if(im){
+    if(H <= BH) ctx.drawImage(im, 0, 0, W, BH);
+    else { const hh = BH / 2; ctx.fillStyle = '#eeeeee'; ctx.fillRect(0, 0, W, H); ctx.drawImage(im, 0, 0, im.width, im.height / 2, 0, 0, W, hh); ctx.drawImage(im, 0, im.height / 2, im.width, im.height / 2, 0, H - hh, W, hh);
+      const g = ctx.createLinearGradient(0, hh - 60, 0, hh + 40); g.addColorStop(0, 'rgba(238,238,238,0)'); g.addColorStop(1, '#eeeeee'); ctx.fillStyle = g; ctx.fillRect(0, hh - 60, W, 100);
+      const g2 = ctx.createLinearGradient(0, H - hh - 40, 0, H - hh + 60); g2.addColorStop(0, '#eeeeee'); g2.addColorStop(1, 'rgba(238,238,238,0)'); ctx.fillStyle = g2; ctx.fillRect(0, H - hh - 40, W, 100); }
+  } else { ctx.fillStyle = '#f1f1f1'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#ff5958'; ctx.fillRect(0, 0, W, rl ? 380 : 150); }
   if(!ready){
-    const L = NTR[key] || [NTT[key] || ''];
+    const L = title ? (rl ? jWrap((ctx.font = F(800, 150), ctx), title, W - 120).slice(0, 2) : [title]) : (NTR[key] || [NTT[key] || '']);
     ctx.save(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if(rl){ const fs = L.length > 1 ? 150 : 170; L.forEach((t, i) => { ctx.font = F(800, nFit(ctx, t, W - 120, fs, 90)); nText(ctx, t, W / 2, L.length > 1 ? 150 + i * 160 : 215); }); }
-    else { const t = L.join(' '); ctx.font = F(800, nFit(ctx, t, W - 120, 110, 70)); nText(ctx, t, W / 2, 85); }
+    else { const t = L.join(' '); ctx.font = F(800, nFit(ctx, t, W - 120, 110, 60)); nText(ctx, t, W / 2, 85); }
     ctx.restore();
   }
-  return {cv, ctx, W, H, rl, top: rl ? 470 : 228, bot: rl ? 1575 : 858};
+  return {rl, top: rl ? 470 : 228, bot: H - (rl ? 345 : 222)};
+}
+async function nBase(key, size, own = true){
+  const rl = size === 'rl', W = 1080, H = rl ? 1920 : 1080;
+  const [cv, ctx] = newCanvas(W, H);
+  const r = await nPaint(ctx, key, size, H, own);
+  return {cv, ctx, W, H, ...r};
 }
 async function notice3Canvas(c, size){
   const d0 = doc(c.d), f = d0.g === 'f', d = {...d0, n: d0.n || (f ? 'طبيبة' : 'طبيب')};
