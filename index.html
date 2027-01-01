@@ -3006,7 +3006,7 @@ document.addEventListener('input', e => { if(e.target.id === 'tplCl' || e.target
 
 async function tplCanvas(p){
   if(p.k === 'one'){ const s1 = oneList(p.date || todayStr()).find(x => x.id === p.slot); if(s1?.ch) return notice3Canvas(s1.ch, nSize()); return oneCanvas(p); }
-  if(p.k === 'join'){ const id = docIdByName(p.doc); if(id) return notice3Canvas({t:'joined', d:id, from: todayStr()}, nSize()); return joinCanvas(p); }
+  if(p.k === 'join') return joinCanvas(p);
   const NEWT = ['abs','vac','swap'].includes(p.k);
   await fontsReady(); const logo = await loadLogo();
   const T = TPLS[p.k], D0 = tplData(p), W = 1080, P = 70, cw = W - 2 * P;
@@ -3923,7 +3923,7 @@ async function openShare(kind, payload){
   const wa = 'https://wa.me/?text=' + encodeURIComponent(text);
   $('#ovIn').innerHTML = `<div class="share-sheet">
     <div class="sh-head"><h3>${kind === 'pst' ? esc(psClean(payload.title) || PST[payload.k].t) : kind === 'tpl' ? esc(TPLS[payload.k].t) : kind === 'vac' ? 'أطباء في إجازة الفترة القادمة' : kind === 'sheet' ? 'جدول اليوم بشكل الشيت' : kind === 'poster' ? 'جدول اليوم للجمهور' : kind === 'day' ? 'مشاركة جدول اليوم' : kind === 'chday' ? 'تعديلات جدول اليوم' : kind === 'news' ? 'نشر الخبر' : kind === 'alert' ? 'ابعت التنبيه للجروبات' : 'مشاركة الإعلان'}</h3><span class="note">${kind === 'poster' ? 'بنفس شكل الجدول اللي بينزل للناس' : kind === 'news' ? 'للفيس بوك والواتساب' : kind === 'alert' ? 'لجروبات فريق العمل' : pub() ? 'نسخة الجمهور · من غير أسماء' : 'النسخة الداخلية · بالأسماء'}</span></div>
-    ${(kind === 'notice' && ['absent','late','time','joined'].includes(payload?.t)) || (kind === 'news' && payload?.hd) || kind === 'pst' || (kind === 'tpl' && !['day','week'].includes(payload?.k)) ? `<div class="sh-size" role="group" aria-label="مقاس الصورة"><button type="button" data-nsize="sq" aria-pressed="${nSize() === 'sq'}">مربع</button><button type="button" data-nsize="rl" aria-pressed="${nSize() === 'rl'}">ريلز</button></div>` : ''}
+    ${(kind === 'notice' && ['absent','late','time','joined'].includes(payload?.t)) || (kind === 'news' && payload?.hd) || kind === 'pst' || (kind === 'tpl' && !['day','week','join'].includes(payload?.k)) ? `<div class="sh-size" role="group" aria-label="مقاس الصورة"><button type="button" data-nsize="sq" aria-pressed="${nSize() === 'sq'}">مربع</button><button type="button" data-nsize="rl" aria-pressed="${nSize() === 'rl'}">ريلز</button></div>` : ''}
     <img class="sh-img" alt="صورة جاهزة للمشاركة" src="${url}">
     <div class="sh-actions">
       <button type="button" class="btn" id="shNative"${navigator.share ? '' : ' hidden'}>مشاركة</button>
