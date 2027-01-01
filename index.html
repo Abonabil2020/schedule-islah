@@ -2598,6 +2598,7 @@ async function backupIn(file){
   $('#bkNote').textContent = 'بنستورد…';
   try{
     for(const c of BK_COLS) for(const x of (Array.isArray(d[c]) ? d[c] : [])){ if(!x || !x.id) continue; const {id, ...body} = x; await put(c, String(id), body); }
+    if(d.countsBase && Object.keys(d.countsBase).length) await put('counts', 'base', {map: {...baseCounts(), ...d.countsBase}});
     if(d.ov) await saveOv({...S.ov, ...d.ov});
     if(d.spRen) await saveSpRen({...S.spRen, ...d.spRen});
     if(d.specSaved) await saveSpecSaved({...S.specSaved, ...d.specSaved});
@@ -2695,7 +2696,7 @@ function renderTV(){
   // fixed services of the day, as a strip under the floors
   const w = d0.getDay(), sv = [];
   try{ physRows(w).forEach(p => sv.push({t: (p.t.startsWith('جلسات') ? '' : 'عيادة ') + p.t, s: p.s, e: p.e})); }catch(err){}
-  IFIX.filter(r => r[1] !== 'العلاج الطبيعي').forEach(r => sv.push({t: r[3], s: r[4], e: r[5]}));
+  IFIX.filter(r => r[1] !== 'العلاج الطبيعي').forEach(r => { const [s, e] = fixT(w, r[1], r[4], r[5]); sv.push({t: r[3], s, e}); });
   { const x = ecgSlot(ds); sv.push(x ? {t: ECG, s: x.s, e: x.e} : {t: ECG, na: 'غير متاحة اليوم'}); }
   sv.push({t: 'استقبال الأطفال والحضانات والتمريض المنزلي', tm: '٢٤ ساعة'});
   $('#tvSvc').innerHTML = '<b>خدمات المجمع</b>' + sv.map(v => { const on = v.tm || (v.s && nm >= tvMin(v.s) && nm < tvMin(v.e));
@@ -3981,7 +3982,7 @@ function posterData(date){
     add(m[0], {t: s.ds || m[1], tag: g === 'f' ? 'طبيبة' : 'طبيب', s: s.s, e: s.e});
   });
   physRows(w).filter(p => p.s && p.e).forEach(p => add('العلاج الطبيعي', {t: p.t + ' - ' + (p.k || 'جلسات'), tag: p.g === 'f' ? 'أخصائية' : 'أخصائي', s: p.s, e: p.e}));
-  PFIX.filter(f => f.dept !== 'العلاج الطبيعي').forEach(f => add(f.dept, {...f}));
+  PFIX.filter(f => f.dept !== 'العلاج الطبيعي').forEach(f => { const [s, e] = fixT(w, f.dept, f.s, f.e); add(f.dept, {...f, s, e}); });
   Object.values(sec).forEach(rows => rows.sort((a, b) => (a.h24 ? 1 : 0) - (b.h24 ? 1 : 0) || a.s.localeCompare(b.s)));
   const known = PDEPT.map(x => x[0]);
   const out = PDEPT.filter(([k]) => sec[k]).map(([k, c]) => ({k, c, rows: sec[k]}));
@@ -4192,6 +4193,8 @@ const IFIX = [
   ['الدور الأرضي','التحاليل الطبية','','معمل التحاليل الطبية','09:00','23:00'],
   ['الدور الأرضي','الأشعة العادية','','الأشعة العادية (السينية Xray)','09:00','23:00']
 ];
+const FIXW = {5:['16:00','22:00']};
+const fixT = (w, dept, s, e) => (FIXW[w] && /التحاليل|الأشعة العادية/.test(dept) && s) ? FIXW[w] : [s, e];
 const IOTHER = [['','الأشعة التلفزيونية (سونار ودوبلر)',''], ['','رسم القلب بالمجهود',''], ['','استقبال الأطفال الحضانات والتمريض المنزلي','24 ساعة']];
 const iTime = (s, e) => { if(!s) return ''; const a = pT(s), b = pT(e); return a[1] === b[1] ? `${a[0]} - ${b[0]} ${b[1]}` : `${a[0]} ${a[1]} - ${b[0]} ${b[1]}`; };
 const iName = n => String(n || '').replace(/^د\.\s*/, 'د ');
@@ -4211,7 +4214,7 @@ function inDayData(date){
   });
   physRows(w).forEach(p => add(p.fl || 'الدور الأرضي', 'العلاج الطبيعي', {who: p.k || 'جلسات', svc: 1, ds: (p.t.startsWith('جلسات') ? '' : 'عيادة ') + p.t + (p.g === 'f' ? ' (أخصائية)' : ' (أخصائي)'), t: iTime(p.s, p.e), n: '', s: p.s || '99'}));
   if(0) (D.empty || []).filter(x => x.svc && x.w === w).forEach(x => add('الدور الأرضي', 'العلاج الطبيعي', {who: /كشف/.test(x.sp) ? 'كشف' : 'جلسات', svc: 1, ds: 'عيادة العلاج الطبيعي للرجال (أخصائي)', t: iTime(x.s, x.e), n: '', s: x.s}));
-  IFIX.filter(f => f[1] !== 'العلاج الطبيعي').forEach(([fl, dept, who, ds, s, e]) => add(fl, dept, {who, svc: 1, ds, t: iTime(s, e), n: '', s: s || '99'}));
+  IFIX.filter(f => f[1] !== 'العلاج الطبيعي').map(f => { const [s, e] = fixT(w, f[1], f[4], f[5]); return [f[0], f[1], f[2], f[3], s, e]; }).forEach(([fl, dept, who, ds, s, e]) => add(fl, dept, {who, svc: 1, ds, t: iTime(s, e), n: '', s: s || '99'}));
   const order = f => f === NOFL ? 99 : (FLOORS.map(flName).indexOf(f) + 1 || 50);
   return Object.keys(floors).sort((a, b) => order(b) - order(a)).map(fl => ({fl, secs: Object.keys(floors[fl])
     .sort((a, b) => { const ix = k => k === 'العلاج الطبيعي' && fl !== 'الدور الأرضي' ? 80 : (IORDER.indexOf(k) + 1 || 90); return ix(a) - ix(b) || byAr(a, b); })
@@ -4498,7 +4501,7 @@ function sheetData(date){
     add(dept, {ds, g: g === 'f' ? '(طبيبة)' : '(طبيب)', who, red, n: s.n || '', fl, t: iTime(s.s, s.e), s: s.s, late: s.st?.k === 'late' ? s.st.txt : ''});
   });
   physRows(wdOf(date)).forEach(p => add('العلاج الطبيعي', {ds: (p.t.startsWith('جلسات') ? '' : 'عيادة ') + p.t, g: p.g === 'f' ? '(أخصائية)' : '(أخصائي)', who: p.k || 'جلسات', svc: 1, n: '', fl: flName(p.fl || '').replace(/^الدور\s+/, ''), t: iTime(p.s, p.e), s: p.s || '99'}));
-  IFIX.filter(f => f[1] !== 'العلاج الطبيعي').forEach(([fl, dept, who, ds, s, e]) => add(dept, {ds: ds.replace(/\s*\((أخصائي|أخصائية)\)/, ''), g: /أخصائية/.test(ds) ? '(أخصائية)' : /أخصائي/.test(ds) ? '(أخصائي)' : '', who, svc: 1, n: '', fl: flName(fl).replace(/^الدور\s+/, ''), t: iTime(s, e), s: s || '99'}));
+  IFIX.filter(f => f[1] !== 'العلاج الطبيعي').map(f => { const [s, e] = fixT(wdOf(date), f[1], f[4], f[5]); return [f[0], f[1], f[2], f[3], s, e]; }).forEach(([fl, dept, who, ds, s, e]) => add(dept, {ds: ds.replace(/\s*\((أخصائي|أخصائية)\)/, ''), g: /أخصائية/.test(ds) ? '(أخصائية)' : /أخصائي/.test(ds) ? '(أخصائي)' : '', who, svc: 1, n: '', fl: flName(fl).replace(/^الدور\s+/, ''), t: iTime(s, e), s: s || '99'}));
   const ix = k => (SORD.indexOf(k) + 1) || 90;
   const out = Object.keys(secs).sort((a, b) => ix(a) - ix(b) || byAr(a, b)).map(k => ({k, rows: secs[k].sort((a, b) => a.s.localeCompare(b.s))}));
   out.push({k: 'الإستقبال والحضانات والتمريض المنزلي', rows: [{ds: 'استقبال الأطفال والحضانات والتمريض المنزلي', g: '', who: '', n: '', fl: '', t: '24 ساعة', s: '00', svc: 1}]});
