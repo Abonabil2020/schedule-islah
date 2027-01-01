@@ -1361,6 +1361,7 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
 </style>
 <style id="tdtime">
 .td-bh h3 .td-bs{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-top:2px}
+#tdFlB{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px}#tdFlB[hidden]{display:none}#tdFlB button{display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:14.5px;color:var(--ink,#1d2433);cursor:pointer}#tdFlB button b{font-size:12px;background:var(--tint,#f7e6ed);color:var(--brand,#8e2448);border-radius:999px;padding:1px 8px}#tdFlB button[aria-pressed=true]{background:var(--brand,#8e2448);border-color:var(--brand,#8e2448);color:#fff}#tdFlB button[aria-pressed=true] b{background:rgba(255,255,255,.22);color:#fff}
 #tdList .td-hr{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:8px 2px 4px;background:inherit;background:#fff}
 #tdList .td-hr span{font-size:12.5px;font-weight:800;color:var(--brand,#8e2448);background:var(--tint,#f7e6ed);padding:3px 12px;border-radius:999px;white-space:nowrap}
 #tdList .td-hr::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -1461,7 +1462,7 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
         <div class="panel td-box td-ch"><div class="td-bh"><h3>اعتذارات وتعديلات اليوم</h3><a href="#changes" class="note">كل التعديلات ←</a></div><div id="tdCh"></div></div>
         <div class="panel td-box"><div class="td-bh"><h3>تنبيهات الإدارة</h3><a href="#board" class="note">لوحة التنبيهات ←</a></div><div id="tdAl"></div></div>
       </div>
-      <div class="panel td-box"><div class="td-bh"><h3>تسلسل زمني لأوقات العيادات<small class="td-bs">من أول عيادة لآخر عيادة النهارده</small></h3><a href="#day" class="note">الجدول بالتفصيل ←</a></div><div id="tdList" class="td-scroll"></div></div>
+      <div class="panel td-box"><div class="td-bh"><h3>تسلسل زمني لأوقات العيادات<small class="td-bs">من أول عيادة لآخر عيادة النهارده</small></h3><a href="#day" class="note">الجدول بالتفصيل ←</a></div><div id="tdFlB" class="td-flb" role="group" aria-label="الدور"></div><div id="tdList" class="td-scroll"></div></div>
     </div>
     <div class="panel td-box" id="tdCnL" hidden><div class="td-bh"><h3>الحالات المعلنة</h3><span class="note" id="tdCnT"></span></div><div id="tdCnR" class="td-cnr"></div></div>
     <div class="panel td-box td-rooms"><div class="td-bh td-rmh"><h3>العيادات والحجرات</h3><span class="note rm-key"><i class="k-live"></i>تعمل الآن <i class="k-prep"></i>الحجز بدأ (قبل الميعاد بنص ساعة)</span></div><div id="rmList"></div></div><div id="tdFloors" hidden></div>
@@ -4932,7 +4933,11 @@ function renderToday(){
     .concat(left.map(c => tx('left', doc(c.d).sp || '', chip('off', IX, esc(doc(c.d).n), c.d) + '<span class="tc-msg">آخر يوم في المجمع</span>', '', '', '')));
   $('#tdCh').innerHTML = chRows.length ? '<div class="tc-list">' + chRows.join('') + '</div>' : '<p class="td-empty">مفيش اعتذارات ولا تعديلات اليوم. كل العيادات حسب الجدول.</p>';
   $('#tdChImg').hidden = !chs.length;
-  let hrPrev = ''; $('#tdList').innerHTML = list.length ? list.map(s => { const hk = s.s.slice(0, 2), hr = hk !== hrPrev ? `<div class="td-hr"><span>الساعة ${esc(fmtT(hk + ':00'))}</span></div>` : ''; hrPrev = hk; const d = doc(s.d), st = s.st ? `<span class="badge b-${s.st.k}">${esc(s.st.txt)}</span>` : '';
+  { const fls = [...new Set(list.map(x => floorOf(x.r) || ''))].filter(Boolean).sort((a, b) => floorIdx(a) - floorIdx(b)); let cur = lsGet('islah-tdfl') || ''; if(cur && !fls.includes(cur)) cur = '';
+    const fb = $('#tdFlB'); fb.hidden = fls.length < 2;
+    fb.innerHTML = ['', ...fls].map(f => `<button type="button" data-tdfl="${esc(f)}" aria-pressed="${f === cur}">${f ? esc(f.replace('الدور ', '')) : 'الكل'}<b>${list.filter(x => !f || floorOf(x.r) === f).length}</b></button>`).join('');
+    S._tdl = cur ? list.filter(x => floorOf(x.r) === cur) : list; }
+  let hrPrev = ''; const tl = S._tdl; $('#tdList').innerHTML = tl.length ? tl.map(s => { const hk = s.s.slice(0, 2), hr = hk !== hrPrev ? `<div class="td-hr"><span>الساعة ${esc(fmtT(hk + ':00'))}</span></div>` : ''; hrPrev = hk; const d = doc(s.d), st = s.st ? `<span class="badge b-${s.st.k}">${esc(s.st.txt)}</span>` : '';
     const cls = s.st?.k === 'abs' ? 'cancelled' : s.e <= hm ? 'td-done' : s.s <= hm ? 'td-live' : '';
     return hr + `<div class="td-s ${cls}"><span class="tdt">${esc(range(s.s, s.e))}</span><div><strong class="dlink" data-doc="${esc(s.d)}">${esc(d.n)}</strong><small>${esc(s.sp)}${s.ds ? ' (' + esc(s.ds) + ')' : ''}</small></div>${st}</div>`; }).join('') : '<p class="td-empty">مفيش مواعيد اليوم.</p>';
   const fl = s => floorOf(s.r) || NOFL, floors = [...new Set(list.map(fl))].sort((a, b) => floorIdx(a) - floorIdx(b));
@@ -5041,6 +5046,7 @@ $('#bkIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; i
 $('#rmDate').onchange = e => { S.rmDate = e.target.value || todayStr(); render(); };
 $('#authBtn').onclick = async () => { if(S.me && S.fb){ if(confirm('تخرج من حسابك؟')){ await firebase.auth().signOut(); location.hash = 'start'; } } else if(S.fb){ location.hash = 'start'; showLand(); } else loginDialog(); };
 $('#admTiles').onclick = e => { const t = e.target.closest('[data-sec]'); if(!t) return; S.admSec = t.dataset.sec; render(); window.scrollTo(0, 0); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-tdfl]'); if(!b) return; lsSet('islah-tdfl', b.dataset.tdfl); render(); });
 $('#admBack').onclick = () => { S.admSec = ''; render(); window.scrollTo(0, 0); };
 $('.admin-jump').onclick = e => { const a = e.target.closest('[data-jump]'); if(a){ e.preventDefault(); const target = document.getElementById(a.dataset.jump); if(target){ if(target.closest('details')) target.closest('details').open = true; target.scrollIntoView({block:'start', behavior:'smooth'}); } } };
 const dayShareList = () => daySlots(S.date).filter(s => (!S.daySpec || s.sp === S.daySpec) && !(pub() && s.sp === NOSP));
