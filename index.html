@@ -3233,15 +3233,24 @@ async function pstCanvas(m){
     ctx.restore();
   };
   const box = (x, y, w, h, r, stroke) => { ctx.save(); ctx.shadowColor = 'rgba(178,27,40,.18)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 6; ctx.fillStyle = '#fff'; rrect(ctx, x, y, w, h, r); ctx.fill(); ctx.restore(); ctx.strokeStyle = stroke || RED; ctx.lineWidth = 5; rrect(ctx, x, y, w, h, r); ctx.stroke(); };
-  const pill = (txt, y, z, w0) => { ctx.font = F(800, z); const pw = Math.min(w0 || W - 200, ctx.measureText(txt).width + 110), ph = z + 50; ctx.save(); ctx.shadowColor = 'rgba(178,27,40,.35)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8; const pg = ctx.createLinearGradient(0, y, 0, y + ph); pg.addColorStop(0, '#f2434f'); pg.addColorStop(1, '#cf1f2d'); ctx.fillStyle = pg; rrect(ctx, (W - pw) / 2, y, pw, ph, ph / 2); ctx.fill(); ctx.restore(); ctx.fillStyle = '#fff'; ctx.fillText(txt, W / 2, y + 23, pw - 60); return ph; };
+  const pill = (txt, y, z, w0) => { ctx.font = F(800, z); const pw = Math.min(w0 || W - 200, ctx.measureText(txt).width + 110), ph = z + 50; ctx.save(); ctx.shadowColor = 'rgba(178,27,40,.35)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8; const pg = ctx.createLinearGradient(0, y, 0, y + ph); pg.addColorStop(0, '#f2434f'); pg.addColorStop(1, '#cf1f2d'); ctx.fillStyle = pg; rrect(ctx, (W - pw) / 2, y, pw, ph, ph / 2); ctx.fill(); ctx.restore(); ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(txt, W / 2, y + ph / 2 + 3, pw - 60); ctx.textBaseline = 'top'; return ph; };
+  // strong card: solid coloured side with the sign, text in the middle of the white part (both ways)
+  const KC = {x: ['#e5364a', '#b51a2b'], ok: ['#2bb36a', '#17874a'], tm: ['#f39a2e', '#c8700c'], in: ['#4a8be8', '#2560bd']};
   const card = (y, h, kd, l1, l2, c2) => {
-    const x = 130, w = W - 260; box(x, y, w, h, 40);
-    mark(kd, x + 86, y + h / 2, 52); ctx.fillStyle = RED; ctx.fillRect(x + 168, y + 26, 5, h - 52);
-    ctx.textAlign = 'center'; const tw = w - 250, R = x + 173 + (w - 173) / 2;
-    if(l2){ ctx.fillStyle = INK; fit(l1, tw, 66, 34); ctx.fillText(l1, R, y + h / 2 - 70); ctx.fillStyle = c2 || DRED; fit(l2, tw, 48, 26, 800); ctx.fillText(l2, R, y + h / 2 + 8); }
-    else { ctx.fillStyle = INK; fit(l1, tw, 66, 30); ctx.fillText(l1, R, y + h / 2 - 36); }
-    ctx.textAlign = 'center';
+    const x = 110, w = W - 220, sw = 190, [c1, c0] = KC[kd] || KC.x;
+    ctx.save(); ctx.shadowColor = 'rgba(40,20,30,.22)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10; ctx.fillStyle = '#fff'; rrect(ctx, x, y, w, h, 36); ctx.fill(); ctx.restore();
+    ctx.save(); rrect(ctx, x, y, w, h, 36); ctx.clip(); const sg = ctx.createLinearGradient(0, y, 0, y + h); sg.addColorStop(0, c1); sg.addColorStop(1, c0); ctx.fillStyle = sg; ctx.fillRect(x, y, sw, h); ctx.restore();
+    ctx.strokeStyle = c0; ctx.lineWidth = 6; rrect(ctx, x, y, w, h, 36); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + sw / 2, y + h / 2, 56, 0, 7); ctx.fill(); mark(kd, x + sw / 2, y + h / 2, 46);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const tw = w - sw - 70, R = x + sw + (w - sw) / 2, M = y + h / 2 + 3;
+    if(l2){ ctx.fillStyle = INK; fit(l1, tw, 70, 34); ctx.fillText(l1, R, M - 32); ctx.fillStyle = c2 || c0; fit(l2, tw, 50, 26, 800); ctx.fillText(l2, R, M + 36); }
+    else { ctx.fillStyle = INK; fit(l1, tw, 70, 30); ctx.fillText(l1, R, M); }
+    ctx.textBaseline = 'top'; ctx.textAlign = 'center';
   };
+  // clinic name on a solid band, text centred in it
+  const ban = (t, y) => { ctx.font = F(800, 70); let z = fit(t, W - 300, 70, 40); const bw = Math.min(W - 160, ctx.measureText(t).width + 140), bh = z + 40;
+    ctx.save(); ctx.shadowColor = 'rgba(29,36,51,.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; ctx.fillStyle = '#1d2433'; rrect(ctx, (W - bw) / 2, y - 40, bw, bh, bh / 2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(t, W / 2, y - 40 + bh / 2 + 3); ctx.textBaseline = 'top'; };
   const empty = msg => { ctx.fillStyle = DRED; ctx.font = F(700, 50); ctx.fillText(msg, W / 2, 500); ctx.textAlign = 'right'; ctx.setTransform(1, 0, 0, 1, 0, 0); return nLay(cvB, cv, NB.top, NB.bot); };
   if(m.k === 'one'){
     if(!n) return empty('اكتب اسم الطبيب');
@@ -3250,13 +3259,13 @@ async function pstCanvas(m){
     y += 108; if(cl){ const z = fit(cl, W - 300, 58, 32); y += pill(cl, y, z) + 52; ctx.fillStyle = DRED; const u = `غير متاحة ${day}`; fit(u, W - 160, 100, 50); ctx.fillText(u, W / 2, y); }
   } else if(m.k === 'swap'){
     if(!n) return empty('اكتب اسم الطبيب المعتذر');
-    let y = 268; if(cl){ ctx.fillStyle = INK; fit(cl, W - 160, 84, 48); ctx.fillText(cl, W / 2, y); }
-    y = 376; card(y, 168, 'x', n, `${f ? 'معتذرة' : 'معتذر'} عن الحضور ${day}`);
-    y += 168 + 22; const ph = pill(`${f2 ? 'وتحضر' : 'ويحضر'} بدلاً ${f ? 'منها' : 'منه'}`, y, 44, 620);
-    y += ph + 22; card(y, 168, 'ok', n2 || '…', m.s && m.e ? psTm(m.s, m.e) : 'في نفس الميعاد', INK);
+    let y = 268; if(cl) ban(cl, y);
+    y = 376; card(y, 190, 'x', n, `${f ? 'معتذرة' : 'معتذر'} عن الحضور ${day}`);
+    y += 190 + 22; const ph = pill(`${f2 ? 'وتحضر' : 'ويحضر'} بدلاً ${f ? 'منها' : 'منه'}`, y, 48, 700);
+    y += ph + 22; card(y, 190, 'ok', n2 || '…', m.s && m.e ? psTm(m.s, m.e) : 'في نفس الميعاد', INK);
   } else if(m.k === 'exc'){
     if(!n) return empty('اكتب اسم الطبيب');
-    let y = 262; if(cl){ ctx.fillStyle = INK; fit(cl, W - 160, 84, 48); ctx.fillText(cl, W / 2, y); }
+    let y = 262; if(cl) ban(cl, y);
     y = 360; ctx.fillStyle = INK; fit(n, W - 160, 84, 48); ctx.fillText(n, W / 2, y);
     y = 466; const sx = `سيكون موعد العيادة ${day} استثناءً`; ctx.fillStyle = '#1f2937'; fit(sx, W - 160, 46, 28); ctx.fillText(sx, W / 2, y);
     const old = m.os && m.oe;
@@ -3266,7 +3275,7 @@ async function pstCanvas(m){
     ctx.fillStyle = INK; const nt = psTm(m.s, m.e) || '…'; fit(nt, bw - 240, 76, 36); ctx.fillText(nt, bx + 185 + (bw - 185) / 2, y + 46);
     if(old){ y += bh + 24; const ow = bw - 80; box(bx + 40, y, ow, 96, 40); ctx.fillStyle = INK; const ot = 'بدلاً ' + psTm(m.os, m.oe); fit(ot, ow - 80, 50, 28); ctx.fillText(ot, W / 2, y + 22); }
   } else if(m.k === 'clinic'){
-    let y = 262; if(cl){ ctx.fillStyle = INK; fit(cl, W - 160, 84, 48); ctx.fillText(cl, W / 2, y); }
+    let y = 262; if(cl) ban(cl, y);
     if(!rows.length) return empty('زوّد سطر في الفورم');
     y = 376 + Math.max(0, (H - 300 - 376 - rows.length * 178) / 2); rows.forEach(r => { const kc = {x: DRED, ok: GRN, tm: '#b45f0a', in: BLU}[r.kd] || DRED; card(y, 152, r.kd, psClean(r.n) || '…', arD(psClean(r.txt)), kc); y += 178; });
   } else {
@@ -4548,7 +4557,7 @@ function nLay(cvB, cv, top, bot, join = 24, cap = 130){
   const free = av - tot * k;
   let g = Math.min(cap, free / (n + 1)), y = top + (free - g * (n - 1)) / 2;
   if(free < 0){ g = 0; y = top; }
-  B.forEach(([y0, y1]) => { const s0 = Math.max(0, y0 - P), s1 = Math.min(H, y1 + P), dh = (s1 - s0) * k;
+  B.forEach(([y0, y1], i) => { const s0 = Math.max(i ? Math.ceil((B[i - 1][1] + y0) / 2) : 0, y0 - P), s1 = Math.min(i < n - 1 ? Math.floor((y1 + B[i + 1][0]) / 2) : H, y1 + P), dh = (s1 - s0) * k;
     c.drawImage(cv, 0, s0, W, s1 - s0, W / 2 - W * k / 2, y - (y0 - s0) * k, W * k, dh); y += (y1 - y0) * k + g; });
   return cvB;
 }
