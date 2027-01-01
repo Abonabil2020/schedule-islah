@@ -307,6 +307,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .share-sheet{background:#fff;border-radius:20px;padding:18px;display:grid;gap:14px;box-shadow:var(--shadow-lg)}
 .sh-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.sh-head h3{font-size:19px;color:var(--brand2)}
 .sh-img{width:100%;height:auto;max-height:60vh;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#f6f7f9;display:block}
+.sh-size{display:flex;gap:6px;justify-content:center;margin:0 0 10px}.sh-size button{font:inherit;font-weight:700;font-size:14px;padding:7px 18px;border-radius:999px;border:1.5px solid #e6c9cc;background:#fff;color:#7a3a40;cursor:pointer}.sh-size button[aria-pressed="true"]{background:#ff5958;border-color:#ff5958;color:#fff}
 .sh-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
 .sh-actions .btn{text-decoration:none}
 .sh-load{padding:70px 0;text-align:center;color:var(--mute)}
@@ -1581,6 +1582,7 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
     <div class="post-grid" id="wrBox" hidden>
       <form class="panel f" id="pfForm">
         <label>النوع<select id="pfK"></select></label>
+        <label>عنوان الصورة<select id="pfH"></select></label>
         <label>التاريخ (اختياري)<input type="date" id="pfD"></label>
         <label class="full">العنوان<input type="text" id="pfT" required maxlength="140" placeholder="مثلاً: انضمام د. فلان لعيادة الأسنان"></label>
         <label class="full">النص<textarea id="pfB" rows="7" maxlength="2500" placeholder="تفاصيل الخبر"></textarea></label>
@@ -2544,16 +2546,18 @@ function updateBadges(){
 
 /* news */
 let pfImgEl = null, pfEdit = '', pfTimer = 0;
-const newsPayload = () => { const k = $('#pfK').value || 'news'; return {k, t:(NEWS[k] || NEWS.news).t, c:(NEWS[k] || NEWS.news).c, title:$('#pfT').value.trim(), body:$('#pfB').value.trim(), date:$('#pfD').value, img:pfImgEl}; };
+const newsPayload = () => { const k = $('#pfK').value || 'news'; return {hd:$('#pfH').value || 'elan', k, t:(NEWS[k] || NEWS.news).t, c:(NEWS[k] || NEWS.news).c, title:$('#pfT').value.trim(), body:$('#pfB').value.trim(), date:$('#pfD').value, img:pfImgEl}; };
 const newsShareText = p => `*${p.title}*${p.body ? '\n\n' + p.body : ''}${p.date ? '\n\n📅 ' + fmtDate(p.date) : ''}\n\nمجمع الإصلاح الطبي`;
 function pfPreview(){ clearTimeout(pfTimer); pfTimer = setTimeout(async () => { try{ const cv = await newsCanvas(newsPayload()); $('#pfPrev').src = cv.toDataURL('image/png'); }catch(e){} }, 300); }
 function renderPost(){
   renderTpls();
+  if(!$('#pfH').options.length) $('#pfH').innerHTML = NTG.map(k => `<option value="${k}">${esc(NTT[k])}</option>`).join('');
   if(!$('#pfK').options.length){ $('#pfK').innerHTML = Object.entries(NEWS).map(([k,v]) => `<option value="${k}">${esc(v.t)}</option>`).join(''); pfPreview(); }
   const list = [...S.news].sort((a,b) => (b.at||0) - (a.at||0));
   $('#pfList').innerHTML = list.length ? list.map(n => `<div class="row"><div class="t" style="font-size:14px;color:${(NEWS[n.k] || NEWS.news).c}">${esc((NEWS[n.k] || NEWS.news).t)}</div><div><h3>${esc(n.title)}</h3><p>${esc(fmtWhen(n.at))}${n.body ? ' · ' + esc(n.body.slice(0, 80)) : ''}</p></div><div class="ed-acts"><button type="button" class="btn ghost sm" data-pfuse="${esc(n.id)}">افتح</button><button type="button" class="btn ghost sm danger" data-pfdel="${esc(n.id)}">مسح</button></div></div>`).join('') : '<div class="empty">لسه مفيش أخبار اتجهزت.</div>';
 }
 async function newsCanvas(p){
+  if(p.hd && NTT[p.hd]) return newsTpl(p, p.size || nSize());
   await fontsReady(); const logo = await loadLogo();
   const W = 1080, P = 80, cw = W - 2 * P;
   const m = document.createElement('canvas').getContext('2d');
@@ -3905,6 +3909,7 @@ async function openShare(kind, payload){
   const wa = 'https://wa.me/?text=' + encodeURIComponent(text);
   $('#ovIn').innerHTML = `<div class="share-sheet">
     <div class="sh-head"><h3>${kind === 'pst' ? esc(psClean(payload.title) || PST[payload.k].t) : kind === 'tpl' ? esc(TPLS[payload.k].t) : kind === 'vac' ? 'أطباء في إجازة الفترة القادمة' : kind === 'sheet' ? 'جدول اليوم بشكل الشيت' : kind === 'poster' ? 'جدول اليوم للجمهور' : kind === 'day' ? 'مشاركة جدول اليوم' : kind === 'chday' ? 'تعديلات جدول اليوم' : kind === 'news' ? 'نشر الخبر' : kind === 'alert' ? 'ابعت التنبيه للجروبات' : 'مشاركة الإعلان'}</h3><span class="note">${kind === 'poster' ? 'بنفس شكل الجدول اللي بينزل للناس' : kind === 'news' ? 'للفيس بوك والواتساب' : kind === 'alert' ? 'لجروبات فريق العمل' : pub() ? 'نسخة الجمهور · من غير أسماء' : 'النسخة الداخلية · بالأسماء'}</span></div>
+    ${(kind === 'notice' && ['absent','late','time','joined'].includes(payload?.t)) || (kind === 'news' && payload?.hd) ? `<div class="sh-size" role="group" aria-label="مقاس الصورة"><button type="button" data-nsize="sq" aria-pressed="${nSize() === 'sq'}">مربع</button><button type="button" data-nsize="rl" aria-pressed="${nSize() === 'rl'}">ريلز</button></div>` : ''}
     <img class="sh-img" alt="صورة جاهزة للمشاركة" src="${url}">
     <div class="sh-actions">
       <button type="button" class="btn" id="shNative"${navigator.share ? '' : ' hidden'}>مشاركة</button>
@@ -3914,6 +3919,7 @@ async function openShare(kind, payload){
     </div>
     <p class="note sh-hint">لو زرار الحفظ مااشتغلش: اضغط مطوّل على الصورة في الموبايل، أو كليك يمين ← حفظ الصورة في الكمبيوتر.</p>
     <button type="button" class="btn x" id="ovX">اقفل</button></div>`;
+  $('#ovIn').querySelectorAll('[data-nsize]').forEach(b => b.onclick = () => { lsSet('islah-nsize', b.dataset.nsize); openShare(kind, payload); });
   $('#shCopyImg').onclick = () => copyImg(cv);
   $('#ovIn .sh-img').onclick = () => zoomImg(url);
   $('#shSave').onclick = () => saveCanvas(cv, name);
@@ -4390,12 +4396,12 @@ function jCard(ctx, x, y, w, h, icon, rows, fs){
   const lh = fs * 1.3, top = y + h / 2 - (rows.length - 1) * lh / 2;
   rows.forEach((t, i) => nText(ctx, t, tx + tw / 2, top + i * lh));
 }
-function joinBody(ctx, c, d, f, photo, W){
+function joinBody(ctx, c, d, f, photo, W, NY = 286, T0 = 372, B0 = 936){
   ctx.fillStyle = '#141414'; const ns = nFit(ctx, d.n, W - 160, 104, 56);
-  ctx.save(); if(photo){ ctx.shadowColor = 'rgba(255,255,255,.95)'; ctx.shadowBlur = 20; } ctx.font = F(700, ns); nText(ctx, d.n, W / 2, 286); ctx.restore();
+  ctx.save(); if(photo){ ctx.shadowColor = 'rgba(255,255,255,.95)'; ctx.shadowBlur = 20; } ctx.font = F(700, ns); nText(ctx, d.n, W / 2, NY); ctx.restore();
   const {lines, when} = joinLines(c, d), X = 90, CW = W - 2 * X, G = 22;
   const items = lines.map((t, i) => ({t, icon: i === 0 && lines.length > 1 ? 'medal' : ''})).concat(when.map(t => ({t, icon: 'cal'})));
-  const top = 372, bot = 936;
+  const top = T0, bot = B0;
   let fs = 46, laid;
   for(; fs >= 28; fs -= 2){
     ctx.font = F(700, fs);
@@ -4483,6 +4489,102 @@ async function notice2Canvas(c){
   ctx.save(); ctx.textAlign = 'left'; ctx.direction = 'ltr'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#3c2a0e'; ctx.font = F(700, 30);
   ctx.fillText(PINFO.phones[0], 64, fc - 4); ctx.fillText(PINFO.phones[1], 64, fc + 34); ctx.restore();
   ctx.textAlign = 'right';
+  return cv;
+}
+const NTT = {abs:'اعتذار عن الحضور', sub:'يحضر اليوم', late:'تأخير موعد العيادة', time:'تعديل مواعيد', add:'إضافة موعد جديدة', join:'انضم إلينا حديثًا', tanweeh:'تنويه هام', ask:'اسأل طبيبك', visitor:'هام للزائر الكريم', now:'الآن في مجمع الإصلاح', elan:'إعلان هام', temp:'تغيير مؤقت'};
+const NTG = ['elan','tanweeh','visitor','now','temp','ask'];      // general headers offered in «نشر خبر»
+const NTR = {abs:['اعتذار','عن الحضور'], late:['تأخير','موعد العيادة'], add:['إضافة','موعد جديدة'], join:['انضم إلينا','حديثًا'], now:['الآن في','مجمع الإصلاح'], elan:['إعلان هام'], temp:['تغيير مؤقت']};
+const NRL = ['abs','sub','time','tanweeh','ask','visitor'];       // reels that come ready from the design
+const nSize = () => lsGet('islah-nsize', 'sq') === 'rl' ? 'rl' : 'sq';
+async function nBase(key, size, own = true){
+  await fontsReady();
+  const rl = size === 'rl', W = 1080, H = rl ? 1920 : 1080;
+  const ready = own && (!rl || NRL.includes(key));
+  const im = await jImg(`img/tpl/${rl ? 'rl' : 'sq'}-${ready ? key : 'blank'}.webp?v=1`);
+  const [cv, ctx] = newCanvas(W, H);
+  if(im) ctx.drawImage(im, 0, 0, W, H); else { ctx.fillStyle = '#f1f1f1'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#ff5958'; ctx.fillRect(0, 0, W, rl ? 380 : 150); }
+  if(!ready){
+    const L = NTR[key] || [NTT[key] || ''];
+    ctx.save(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if(rl){ const fs = L.length > 1 ? 150 : 170; L.forEach((t, i) => { ctx.font = F(800, nFit(ctx, t, W - 120, fs, 90)); nText(ctx, t, W / 2, L.length > 1 ? 150 + i * 160 : 215); }); }
+    else { const t = L.join(' '); ctx.font = F(800, nFit(ctx, t, W - 120, 110, 70)); nText(ctx, t, W / 2, 85); }
+    ctx.restore();
+  }
+  return {cv, ctx, W, H, rl, top: rl ? 470 : 228, bot: rl ? 1575 : 858};
+}
+async function notice3Canvas(c, size){
+  const d0 = doc(c.d), f = d0.g === 'f', d = {...d0, n: d0.n || (f ? 'طبيبة' : 'طبيب')};
+  const sl = daySlots(c.from).find(s => s.d === c.d) || allSlots(true).find(s => s.d === c.d) || {};
+  const m = PSP[sl.sp || d.sp] || [sl.sp || d.sp, ''];
+  const sub = c.sub ? doc(c.sub) : null, subN = sub ? sub.n : (c.subNm || '');
+  const multi = c.t === 'absent' && c.to && c.to > c.from;
+  const key = c.t === 'joined' ? 'join' : c.t === 'late' ? 'late' : c.t === 'time' ? 'time' : subN ? 'sub' : 'abs';
+  const B = await nBase(key, size, !(multi && key === 'abs' && size === 'rl'));
+  const {cv, ctx, W, rl, top, bot} = B;
+  ctx.textAlign = 'center';
+  if(c.t === 'joined'){ joinBody(ctx, c, d, f, true, W, top + (rl ? 90 : 62), top + (rl ? 200 : 140), bot); ctx.textAlign = 'right'; return cv; }
+  const clinic = 'عيادة ' + (m[0] || '').replace(/^عيادة\s+/, '');
+  const isToday = c.from === todayStr(), dayW = isToday ? 'اليوم' : 'يوم ' + PDAY[wdOf(c.from)];
+  const dd = parseD(c.from), dateTxt = `${PDAY[dd.getDay()]} ${arD(dd.getDate())} ${PMONTH[dd.getMonth()]}`;
+  const timeL = sl.s ? `من ${arT(sl.s)} إلى ${arT(sl.e)}` : '';
+  const ty = top + (rl ? 70 : 44), cy = ty + (rl ? 96 : 66);
+  ctx.fillStyle = '#141414'; const cf = nFit(ctx, clinic, W - 160, rl ? 92 : 74, 44);
+  ctx.save(); ctx.shadowColor = 'rgba(255,255,255,.95)'; ctx.shadowBlur = 18; ctx.font = F(700, cf); nText(ctx, clinic, W / 2, ty); ctx.restore();
+  ctx.font = F(700, rl ? 36 : 30); const dw = ctx.measureText(dateTxt).width + 64, dh = rl ? 60 : 52;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.14)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; ctx.fillStyle = '#fff'; rrect(ctx, (W - dw) / 2, cy - dh / 2, dw, dh, dh / 2); ctx.fill(); ctx.restore();
+  ctx.fillStyle = '#e0313f'; nText(ctx, dateTxt, W / 2, cy);
+  const X = rl ? 80 : 90, CW = W - 2 * X, PH = rl ? 84 : 68, G = rl ? 30 : 18, blocks = [];
+  if(c.t === 'absent'){
+    const until = multi ? 'لحد ' + arD(parseD(c.to).getDate()) + ' ' + PMONTH[parseD(c.to).getMonth()] : dayW;
+    blocks.push(['card', 'x', d.n, `${f ? 'معتذرة' : 'معتذر'} عن الحضور ${until}`, '#c8102e']);
+    if(subN){ const sf = sub ? sub.g === 'f' : false; blocks.push(['pill', `${sf ? 'وتحضر' : 'ويحضر'} بدلًا ${f ? 'منها' : 'منه'}`], ['card', 'ok', subN, timeL || 'في نفس الميعاد', '#141414']); }
+    else blocks.push(['pill', 'نعتذر عن أي إزعاج']);
+  } else if(c.t === 'late'){
+    blocks.push(['card', 'late', d.n, `${f ? 'متأخرة' : 'متأخر'} ${dayW} لحد ${arT(c.at)}`, '#b86e00'], ['pill', 'نعتذر عن أي تأخير']);
+  } else {
+    blocks.push(['card', 'time', d.n, `الميعاد اتغيّر ${dayW}`, '#6d3fc0'], ['pill', 'الميعاد الجديد'], ['card', 'ok', c.s && c.e ? `من ${arT(c.s)} إلى ${arT(c.e)}` : timeL, d.n, '#555']);
+  }
+  const nCards = blocks.filter(b => b[0] === 'card').length, CH = rl ? (nCards > 1 ? 240 : 270) : (nCards > 1 ? 150 : 180);
+  const t0 = cy + dh / 2 + 14, total = blocks.reduce((a, b) => a + (b[0] === 'card' ? CH : PH), 0) + G * (blocks.length - 1);
+  let y = t0 + Math.max(0, (bot - t0 - total) / 2);
+  blocks.forEach(b => {
+    if(b[0] === 'card'){ nCard(ctx, X, y, CW, CH, b[1], b[2], b[3], b[4]); y += CH + G; return; }
+    ctx.font = F(700, rl ? 48 : 40); const pw = Math.max(rl ? 520 : 420, ctx.measureText(b[1]).width + 110);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4; ctx.fillStyle = '#ff5958'; rrect(ctx, (W - pw) / 2, y, pw, PH, PH / 2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = '#fff'; nText(ctx, b[1], W / 2, y + PH / 2); y += PH + G;
+  });
+  ctx.textAlign = 'right';
+  return cv;
+}
+// «نشر خبر» on the complex's template: chosen header, then title, date, picture and text in the middle
+async function newsTpl(p, size){
+  const B = await nBase(p.hd, size), {cv, ctx, W, rl, top, bot} = B;
+  const X = rl ? 70 : 80, CW = W - 2 * X, m = document.createElement('canvas').getContext('2d');
+  const img = p.img && p.img.width ? p.img : null;
+  let tf = rl ? 76 : 62, bf = rl ? 44 : 36, TL, BL, ih, tot;
+  for(let k = 0; k < 14; k++){
+    m.font = F(800, tf); TL = p.title ? wrapText(m, p.title, CW) : [];
+    m.font = F(700, bf); BL = String(p.body || '').split('\n').flatMap(par => par.trim() ? wrapText(m, par.trim(), CW - 80) : ['']); while(BL.length && !BL[BL.length - 1]) BL.pop();
+    const avail = bot - top - 40;
+    const textH = TL.length * tf * 1.3 + (p.date ? (rl ? 90 : 70) : 0) + (BL.length ? BL.length * bf * 1.5 + 60 + 24 : 0);
+    ih = img ? Math.max(0, Math.min(CW * img.height / img.width, avail - textH - 24, rl ? 620 : 300)) : 0;
+    tot = textH + (ih > 80 ? ih + 24 : 0);
+    if(tot <= avail) break; tf -= 4; bf -= 2;
+  }
+  if(ih <= 80) ih = 0;
+  let y = top + 20 + Math.max(0, (bot - top - 40 - tot) / 2);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#141414'; ctx.font = F(800, tf);
+  ctx.save(); ctx.shadowColor = 'rgba(255,255,255,.95)'; ctx.shadowBlur = 18; TL.forEach(l => { ctx.fillText(l, W / 2, y + tf * .65); y += tf * 1.3; }); ctx.restore();
+  if(p.date){ const t = fmtDate(p.date); ctx.font = F(700, rl ? 36 : 30); const dw = ctx.measureText(t).width + 64, dh = rl ? 60 : 50; y += 10;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.14)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; ctx.fillStyle = '#fff'; rrect(ctx, (W - dw) / 2, y, dw, dh, dh / 2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = '#e0313f'; ctx.fillText(t, W / 2, y + dh / 2); y += dh + (rl ? 20 : 10); }
+  if(ih){ y += 12; const iw = Math.min(CW, ih * img.width / img.height); ctx.save(); rrect(ctx, (W - iw) / 2, y, iw, ih, 24); ctx.clip(); ctx.drawImage(img, (W - iw) / 2, y, iw, ih); ctx.restore(); y += ih + 12; }
+  if(BL.length){ y += 24; const bh = BL.length * bf * 1.5 + 60;
+    ctx.save(); ctx.shadowColor = 'rgba(20,40,60,.18)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6; ctx.fillStyle = '#fff'; rrect(ctx, X, y, CW, bh, 28); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = '#ff5958'; ctx.lineWidth = 4; rrect(ctx, X, y, CW, bh, 28); ctx.stroke();
+    ctx.fillStyle = '#222'; ctx.font = F(700, bf); let yy = y + 30 + bf * .75; BL.forEach(l => { ctx.fillText(l, W / 2, yy); yy += bf * 1.5; }); }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'top';
   return cv;
 }
 /* ---------- internal day sheet, spreadsheet look (two halves, department bands) ---------- */
@@ -4644,7 +4746,7 @@ async function vacCanvas(){
   tab(H - 92, 92, 460, 'مجمع الإصلاح الطبي', 40, false);
   return cv;
 }
-const makeCanvas = (kind, p) => kind === 'pst' ? pstCanvas(p) : kind === 'tpl' ? tplCanvas(p) : kind === 'vac' ? vacCanvas() : kind === 'sheet' ? sheetCanvas(S.date) : kind === 'poster' ? posterCanvas(p) : kind === 'day' ? (pub() ? posterCanvas(S.date) : inDayCanvas(S.date)) : kind === 'chday' ? chDayCanvas() : kind === 'news' ? newsCanvas(p) : kind === 'alert' ? newsCanvas(alertNews(p)) : (['absent','late','time','joined'].includes(p.t) ? notice2Canvas(p) : noticeCanvas(p));
+const makeCanvas = (kind, p) => kind === 'pst' ? pstCanvas(p) : kind === 'tpl' ? tplCanvas(p) : kind === 'vac' ? vacCanvas() : kind === 'sheet' ? sheetCanvas(S.date) : kind === 'poster' ? posterCanvas(p) : kind === 'day' ? (pub() ? posterCanvas(S.date) : inDayCanvas(S.date)) : kind === 'chday' ? chDayCanvas() : kind === 'news' ? newsCanvas(p) : kind === 'alert' ? newsCanvas(alertNews(p)) : (['absent','late','time','joined'].includes(p.t) ? notice3Canvas(p, nSize()) : noticeCanvas(p));
 const imgName = (kind, p) => kind === 'pst' ? `islah-poster-${p.k}-${p.date}.png` : kind === 'tpl' ? `islah-${p.k}-${p.date || todayStr()}.png` : kind === 'vac' ? `islah-vacations-${todayStr()}.png` : kind === 'sheet' ? `islah-sheet-${S.date}.png` : kind === 'poster' ? `islah-schedule-${p}.png` : kind === 'news' ? `islah-news-${todayStr()}.png` : kind === 'alert' ? `islah-alert-${todayStr()}.png` : kind === 'day' ? `islah-clinics-${S.date}.png` : kind === 'chday' ? `islah-changes-${S.date}.png` : `islah-notice-${p.t}-${p.from}.png`;
 async function saveCanvas(cv, filename){
   const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
@@ -4861,17 +4963,17 @@ $('#tmMsgs').onclick = async e => { const b = e.target.closest('[data-mdel]'); i
 $('#tmNotif').onclick = async () => { try{ await Notification.requestPermission(); }catch(e){} render(); };
 $('#tmSound').onclick = () => { lsSet('islah-sound', !lsGet('islah-sound', true)); if(lsGet('islah-sound', true)) beep(); render(); };
 document.addEventListener('visibilitychange', () => { if(!document.hidden) render(); });
-['#pfK','#pfT','#pfB','#pfD'].forEach(s => { $(s).addEventListener('input', pfPreview); $(s).addEventListener('change', pfPreview); });
+['#pfK','#pfH','#pfT','#pfB','#pfD'].forEach(s => { $(s).addEventListener('input', pfPreview); $(s).addEventListener('change', pfPreview); });
 $('#pfImg').onchange = e => { const f = e.target.files[0]; if(!f){ pfImgEl = null; pfPreview(); return; } const im = new Image(); im.onload = () => { pfImgEl = im; pfPreview(); }; im.onerror = () => toast('الصورة دي مش راضية تفتح'); im.src = URL.createObjectURL(f); };
 $('#pfClear').onclick = () => { $('#pfForm').reset(); pfImgEl = null; pfEdit = ''; pfPreview(); };
 $('#pfForm').onsubmit = async e => {
   e.preventDefault(); const p = newsPayload(); if(!p.title) return;
   const id = pfEdit || uid(); pfEdit = id;
-  try{ await put('news', id, {k:p.k, title:p.title, body:p.body, date:p.date, at:Date.now(), by:meId()}); }catch(err){ fail(err); }
+  try{ await put('news', id, {k:p.k, hd:p.hd, title:p.title, body:p.body, date:p.date, at:Date.now(), by:meId()}); }catch(err){ fail(err); }
   openShare('news', p);
 };
 $('#pfList').onclick = async e => {
-  const u = e.target.closest('[data-pfuse]'); if(u){ const n = S.news.find(x => x.id === u.dataset.pfuse); if(!n) return; $('#pfK').value = n.k || 'news'; $('#pfT').value = n.title || ''; $('#pfB').value = n.body || ''; $('#pfD').value = n.date || ''; $('#pfImg').value = ''; pfImgEl = null; pfEdit = n.id; pfPreview(); if($('#wrBox').hidden) $('#wrBtn').click(); $('#pfForm').scrollIntoView({behavior:'smooth'}); return; }
+  const u = e.target.closest('[data-pfuse]'); if(u){ const n = S.news.find(x => x.id === u.dataset.pfuse); if(!n) return; $('#pfK').value = n.k || 'news'; $('#pfH').value = n.hd || 'elan'; $('#pfT').value = n.title || ''; $('#pfB').value = n.body || ''; $('#pfD').value = n.date || ''; $('#pfImg').value = ''; pfImgEl = null; pfEdit = n.id; pfPreview(); if($('#wrBox').hidden) $('#wrBtn').click(); $('#pfForm').scrollIntoView({behavior:'smooth'}); return; }
   const d = e.target.closest('[data-pfdel]'); if(d && confirm('تمسح الخبر ده من الأرشيف؟')){ try{ await del('news', d.dataset.pfdel); if(pfEdit === d.dataset.pfdel) pfEdit = ''; }catch(err){ fail(err); } }
 };
 $('#bkOut').onclick = backupOut;
