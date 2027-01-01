@@ -701,6 +701,8 @@ select,input[type=text],input[type=search],input[type=date],input[type=time],inp
 .tp-t b{font-size:17px}.tp-t small{font-size:12.5px;color:#6b7280;line-height:1.5}
 .tp-t:hover{transform:translateY(-2px);border-color:var(--a)}
 .tp-t[aria-pressed=true]{background:#fff;color:#1d2433;border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 55%,transparent)}.tp-t[aria-pressed=true] small{color:#6b5a60}.tp-t[aria-pressed=true] i{background:var(--a);color:#fff}
+.draft .st.con{background:#e6f6ec;color:#17874a;border-color:#9bd9b3}
+.dr-edbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff6e5;border:1.5px solid #f3c677;border-radius:14px;padding:10px 14px;font-weight:700}
 .tp-x{display:flex;align-items:center;gap:6px;margin:0 0 10px auto;margin-inline-start:auto;padding:8px 16px;border-radius:999px;border:1.5px solid #f3b9bf;background:#fff;color:#c81e2c;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .tp-x:hover{background:#fff1f2}
 .tp-ctl .tp-x{flex-basis:100%;width:max-content}
@@ -1604,7 +1606,7 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
     <div class="admin-jump" hidden></div><section class="adm-stats" id="admStats">
       <div class="as-nums"><div class="as-n"><b id="asSp">0</b><span>تخصص</span></div><div class="as-n"><b id="asDr">0</b><span>دكتور</span></div><div class="as-n" hidden><b id="asSl">0</b><span>ميعاد في الأسبوع</span></div><div class="as-n" hidden><b id="asRm">0</b><span>حجرة</span></div></div>
       <div class="as-find"><input type="search" id="asQ" placeholder="ابحث عن تخصص أو دكتور…" autocomplete="off"><div id="asRes" class="as-res" hidden></div></div>
-    </section><div class="adm-tiles" id="admTiles"><button type="button" class="adm-tile" data-sec="edPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg><b>تعديل الجدول</b><small>مواعيد الدكاترة</small></button><button type="button" class="adm-tile" data-sec="chPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><b>تسجيل تعديل</b><small>اعتذار، إجازة، تأخير</small></button><button type="button" class="adm-tile" data-sec="logPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><b>سجل التحديثات</b><small>كل تعديل بمين وإمتى</small></button><button type="button" class="adm-tile" data-sec="accPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg><b>الحسابات</b><small>الموظفين والصلاحيات</small></button><button type="button" class="adm-tile" data-sec="drPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21a7 7 0 0 1 14 0M12 14v4M10 16h4"/></svg><b>دكتور جديد</b><small>إضافة وتحت التفاوض</small></button><button type="button" class="adm-tile" data-sec="flPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg><b>الأدوار</b><small>مين في أنهي أوضة</small></button><button type="button" class="adm-tile" data-sec="infoPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><b>التخصصات</b><small>الأسماء والتخصص الدقيق والخدمات</small></button><button type="button" class="adm-tile" data-sec="phPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/></svg><b>العلاج الطبيعي</b><small>مواعيد الجلسات</small></button><button type="button" class="adm-tile" data-sec="bkPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><b>نسخة البيانات</b><small>حفظ واسترجاع</small></button></div><button type="button" class="btn ghost sm adm-back" id="admBack" hidden>→ كل الأقسام</button>
+    </section><div class="adm-tiles" id="admTiles"><button type="button" class="adm-tile" data-sec="edPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg><b>تعديل الجدول</b><small>مواعيد الدكاترة</small></button><button type="button" class="adm-tile" data-sec="chPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><b>تسجيل تعديل</b><small>اعتذار، إجازة، تأخير</small></button><button type="button" class="adm-tile" data-sec="logPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><b>سجل التحديثات</b><small>كل تعديل بمين وإمتى</small></button><button type="button" class="adm-tile" data-sec="accPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg><b>الحسابات</b><small>الموظفين والصلاحيات</small></button><button type="button" class="adm-tile" data-sec="drPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21a7 7 0 0 1 14 0M12 14v4M10 16h4"/></svg><b>دكتور جديد</b><small>إضافة وتحت التفاوض</small></button><button type="button" class="adm-tile" data-sec="ncPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="m9 14 2 2 4-4"/></svg><b>المتعاقدين الجدد</b><small>دكاترة لسه مبدأوش</small></button><button type="button" class="adm-tile" data-sec="flPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg><b>الأدوار</b><small>مين في أنهي أوضة</small></button><button type="button" class="adm-tile" data-sec="infoPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><b>التخصصات</b><small>الأسماء والتخصص الدقيق والخدمات</small></button><button type="button" class="adm-tile" data-sec="phPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/></svg><b>العلاج الطبيعي</b><small>مواعيد الجلسات</small></button><button type="button" class="adm-tile" data-sec="bkPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><b>نسخة البيانات</b><small>حفظ واسترجاع</small></button></div><button type="button" class="btn ghost sm adm-back" id="admBack" hidden>→ كل الأقسام</button>
     <div class="adm">
       <div class="panel" id="edPanel">
         <div class="ed-head"><h3>تعديل الجدول</h3><div class="seg" id="edMode" role="group" aria-label="نوع التعديل"><button type="button" data-m="week" aria-pressed="true">الأسبوعي</button><button type="button" data-m="day" aria-pressed="false">يوم معيّن</button></div></div>
@@ -1674,7 +1676,10 @@ html:has(#land:not([hidden])),html:has(#land:not([hidden])) body{overflow:hidden
             <div class="dr-acts"><button class="btn dr-go" type="submit" data-act="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>إضافة للجدول</button><button class="btn ghost" type="submit" data-act="draft">حفظ تحت التفاوض</button></div>
             <p class="note dr-hint">«إضافة للجدول» تنزّله على طول ويطلع إعلان انضمام جاهز. «تحت التفاوض» مسودة تشوفها الإدارة بس لحد ما تتفقوا.</p></section>
         </form>
-        <h3 class="sec" style="font-size:17px;margin-top:22px">دكاترة تحت التفاوض</h3>
+      </div>
+      <div class="panel" id="ncPanel">
+        <h3>المتعاقدين الجدد</h3>
+        <p class="note">دكاترة لسه مبدأوش. بتظبط بياناتهم ومواعيدهم هنا براحتك، ومش بيظهروا للجمهور غير لما تدوس «اعتماد».</p>
         <div id="drList"></div>
       </div>
       <div class="panel" id="rvPanel">
@@ -2056,7 +2061,7 @@ function renderAdmin(){
   $('#docList').innerHTML = D.doctors.map(d => doc(d.id)).concat(S.added.map(a => doc('A:'+a.id))).map(d => `<option value="${esc(d.n)}">`).join('');
   $('#specList').innerHTML = allSpecs().map(s => `<option value="${esc(s)}">`).join('');
   renderSpecs(); renderAdmStats();
-  $('#drList').innerHTML = negDocs().length ? negDocs().map(r => `<div class="draft"><div><b>${esc(r.nm)}</b> · ${esc(r.sp)} <span class="st">تحت التفاوض</span><div class="note">${slotsOf(r).map(x => DAYN[+x.w] + ' ' + range(x.s, x.e)).map(esc).join('، ')} · من ${esc(fmtDate(r.from))}${r.note ? ' · ' + esc(r.note) : ''}</div></div><div class="ctrls"><button type="button" class="btn sm" data-ok="${esc(r.id)}">اعتماد</button><button type="button" class="btn ghost sm" data-dd="${esc(r.id)}">حذف</button></div></div>`).join('') : '<div class="empty">مفيش دكاترة تحت التفاوض.</div>';
+  $('#drList').innerHTML = negDocs().length ? negDocs().map(r => `<div class="draft"><div><b>${esc(r.nm)}</b> · ${esc(r.sp)} <span class="st${r.st === 'con' ? ' con' : ''}">${r.st === 'con' ? 'متعاقد' : 'تحت التفاوض'}</span><div class="note">${slotsOf(r).map(x => DAYN[+x.w] + ' ' + range(x.s, x.e)).map(esc).join('، ')} · من ${esc(fmtDate(r.from))}${r.note ? ' · ' + esc(r.note) : ''}</div></div><div class="ctrls"><button type="button" class="btn ghost sm" data-ed="${esc(r.id)}">تعديل</button><button type="button" class="btn ghost sm" data-st="${esc(r.id)}">${r.st === 'con' ? 'رجّعه تحت التفاوض' : 'اتعاقد ✓'}</button><button type="button" class="btn sm" data-ok="${esc(r.id)}">اعتماد</button><button type="button" class="btn ghost sm" data-dd="${esc(r.id)}">حذف</button></div></div>`).join('') : '<div class="empty">مفيش دكاترة جداد لسه.</div>';
   const pending = D.doctors.filter(d => S.editing === d.id).map(d => doc(d.id));
   $('#rvList').innerHTML = pending.length ? pending.map(d => `<div class="rv" data-id="${d.id}"><div><b>${esc(d.n)}</b></div><select aria-label="النوع" data-f="g"><option value="m"${d.g==='m'?' selected':''}>طبيب</option><option value="f"${d.g==='f'?' selected':''}>طبيبة</option></select><input type="text" aria-label="الاسم" data-f="n" value="${esc(d.n)}"><button type="button" class="btn sm" data-rv="${d.id}">تم</button></div>`).join('') : '';
   $('#emCount').textContent = D.empty.length;
@@ -5116,7 +5121,7 @@ $('#drForm').onsubmit = async e => {
   if(!slots.length){ toast('علّم على يوم واحد على الأقل'); return; }
   if(slots.some(x => !x.s || !x.e)){ toast('اكتب ميعاد البداية والنهاية لكل يوم'); return; }
   if(slots.some(x => x.e <= x.s)){ toast('ميعاد النهاية لازم بعد البداية'); return; }
-  if(docIdByName(nm) && !confirm('فيه دكتور بنفس الاسم في الجدول. تكمّل؟')) return;
+  if(!S.drEdit && docIdByName(nm) && !confirm('فيه دكتور بنفس الاسم في الجدول. تكمّل؟')) return;
   try{ await addSpec($('#dSp').value); }catch(err){}
   const base = {nm, g:$('#dG').value, sp:$('#dSp').value.trim(), r:$('#dR').value, from:$('#dFrom').value, slots, created:Date.now()};
   try{
@@ -5125,16 +5130,32 @@ $('#drForm').onsubmit = async e => {
       await put('added', aid, base);
       await put('changes', uid(), {t:'joined', d:'A:'+aid, from:base.from, to:'', at:'', s:'', e:'', note:'', show:true, created:Date.now()});
       toast('اتضاف للجدول وطلع إعلان انضمام');
+      if(S.drEdit) await del('drafts', S.drEdit);
     } else {
-      await put('drafts', uid(), {...base, note:$('#dNote').value.trim()});
-      toast('اتحفظ تحت التفاوض');
+      const old = S.drEdit && S.drafts.find(x => x.id === S.drEdit);
+      await put('drafts', S.drEdit || uid(), {...base, note:$('#dNote').value.trim(), st: old?.st || '', ...(old ? {created: old.created || base.created} : {})});
+      toast(S.drEdit ? 'اتحفظ التعديل' : 'اتحفظ في المتعاقدين الجدد');
     }
-    e.target.reset(); $('#dFrom').value = todayStr(); buildDays();
+    const wasEd = !!S.drEdit; drEditEnd(); e.target.reset(); $('#dFrom').value = todayStr(); buildDays(); drPrev();
+    if(wasEd){ S.admSec = 'ncPanel'; render(); window.scrollTo(0, 0); }
   }catch(err){ fail(err); }
 };
+function drEditEnd(){ S.drEdit = null; const b = $('#drEdBar'); if(b) b.remove(); const k = document.querySelector('#drForm [data-act=draft]'); if(k) k.textContent = 'حفظ تحت التفاوض'; }
+function drEditStart(r){
+  drEditEnd(); S.drEdit = r.id; S.admSec = 'drPanel'; render(); window.scrollTo(0, 0);
+  const f = $('#drForm'); f.reset(); buildDays();
+  $('#dN').value = r.nm || ''; $('#dG').value = r.g || 'm'; $('#dSp').value = r.sp || ''; $('#dR').value = r.r || ''; $('#dFrom').value = r.from || todayStr(); $('#dNote').value = r.note || '';
+  slotsOf(r).forEach(x => { const row = document.querySelector(`#dDays .day-row[data-w="${+x.w}"]`); if(!row) return; row.classList.add('on'); row.querySelector('[data-k=on]').checked = true;
+    row.querySelectorAll('input[type=time],select').forEach(i => i.disabled = false); row.querySelector('[data-k=s]').value = x.s; row.querySelector('[data-k=e]').value = x.e; row.querySelector('[data-k=r]').value = x.r || r.r || ''; });
+  f.insertAdjacentHTML('afterbegin', `<div id="drEdBar" class="dr-edbar full"><span>بتعدّل <b>${esc(r.nm)}</b> من المتعاقدين الجدد</span><button type="button" class="btn ghost sm" id="drEdX">إلغاء التعديل</button></div>`);
+  $('#drEdX').onclick = () => { drEditEnd(); f.reset(); $('#dFrom').value = todayStr(); buildDays(); drPrev(); S.admSec = 'ncPanel'; render(); };
+  document.querySelector('#drForm [data-act=draft]').textContent = 'حفظ التعديل'; drPrev();
+}
 $('#drList').onclick = async e => {
-  const ok = e.target.closest('[data-ok]'), dd = e.target.closest('[data-dd]');
+  const ok = e.target.closest('[data-ok]'), dd = e.target.closest('[data-dd]'), ed = e.target.closest('[data-ed]'), st = e.target.closest('[data-st]');
+  if(ed){ const r = S.drafts.find(x => x.id === ed.dataset.ed); if(r) drEditStart(r); return; }
   try{
+    if(st){ const r = S.drafts.find(x => x.id === st.dataset.st); if(!r) return; const v = r.st === 'con' ? '' : 'con'; await put('drafts', r.id, {...strip(r), st: v}); toast(v ? 'اتعلّم متعاقد' : 'رجع تحت التفاوض'); return; }
     if(ok){ const r = S.drafts.find(x => x.id === ok.dataset.ok); if(!r) return;
       const aid = uid();
       await put('added', aid, {nm:r.nm, g:r.g, sp:r.sp, r:r.r, from:r.from, slots:slotsOf(r).map(x => ({w:+x.w, s:x.s, e:x.e, r:x.r || r.r})), created:Date.now()});
